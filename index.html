@@ -551,13 +551,21 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
   <button type="button" id="hide-done" aria-pressed="false">Hide ticked</button>
 </div>
 <div id="list"></div>
+<p id="status" class="small muted" role="status" aria-live="polite"></p>
+</section>
+
+<details class="panel" id="share-transfer">
+<summary>Share &amp; transfer</summary>
+<div id="share-transfer-body">
 <div class="progress-tools">
   <button type="button" id="export">Export progress</button>
   <button type="button" id="import">Import progress</button>
   <input type="file" id="import-file" accept=".json,application/json" hidden>
+  <button type="button" id="share-transfer-share">Share progress</button>
 </div>
-<p id="status" class="small muted" role="status" aria-live="polite"></p>
-</section>
+<p id="share-transfer-status" class="small muted" role="status" aria-live="polite" hidden></p>
+</div>
+</details>
 
 <section class="panel" id="challenges">
 <div class="section-head-row">
@@ -589,6 +597,23 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 </div>
 <div class="small muted" id="unlock-count"></div>
 <div id="unlock-list"></div>
+</details>
+
+<details class="panel" id="notes">
+<summary>Gaps, bundles &amp; source conflicts and category notes</summary>
+<h2 style="font-size:17px">Gaps, bundles &amp; source conflicts</h2>
+<p>Bundled to stay fast on a phone: Cocaine Flamingos, Meteorite fragments, Ahol street art, non-Keys basketball hoops, and unnamed Kenton treasure pins are bundled by sub-area with counts. Keys basketball hoops and all 7 Book Exchanges are listed individually. Each Kenton treasure is also listed on its own row with its spot inside the dive site.</p>
+<p>Known conflicts: the 9th Legendary Snapmatic animal is a crocodile west of Cottonmouth Lake (Insider Gaming) vs. an alligator between Wetman Bay and Cottonmouth Lake (GameLeap). Only GameLeap reports that Snapmatic animals despawn in rain. IGN lists marked bills fenced as $100,000; PowerPyx lists $250,000. Community finds are flagged on their rows.</p>
+<h2 style="font-size:17px;margin-top:14px">Category notes</h2>
+<dl>
+<dt>Safes &amp; codes</dt><dd>Only safes tied to 100% remain: those holding cards or luxury watches, bank safes, and safes that are key valuables at illegal operations. Opening safes is not a separate 100% requirement.</dd>
+<dt>Illegal ops &amp; stashes</dt><dd>All 39 illegal operations are required for 100%: loot every key valuable at each one. Tyrone's Kitty Litter labs count as optional tasks. Basic cash, drug stashes and sellable loot have been removed.</dd>
+<dt>Hidden packages (Flamingos)</dt><dd>Destroying Cocaine Flamingos counts toward 100%: 100 of 125 are needed. Only flamingos with black-and-white beaks count.</dd>
+<dt>Yellow loot boxes</dt><dd>Opening yellow loot boxes is not itself a 100% requirement. Only boxes where players reported collectible cards remain. Contents are random, so a box may instead hold cash or other loot.</dd>
+<dt>Meteorites &amp; SCOOP</dt><dd>SCOOP containers are not a separate 100% requirement; only containers reported to hold cards, magazines or a luxury watch remain. Other SCOOP containers with vehicles are still covered by the individual vehicle entries.</dd>
+<dt>Stunt jumps</dt><dd>All 130 stunt jumps have coordinates from GTA 6 Neon Map. 58 fall inside the regional map images; the other 72 remain in the checklist without pins. Most guides list 17 jumps in Mariana County, 55 in Vice-Dale, 13 in Leonard, 29 in Kelly and 16 in Lummox. IGN&#x27;s county table differs (16, 53, 13, 29 and 19). Some guides describe different ramps or landings for the same jump; clear conflicts are flagged on those rows. For 100% the game needs any 300 of 397 stunts. Since only 267 other stunts exist, at least 33 stunt jumps are necessary. The checklist does not include the other three stunt types.</dd>
+<dt>Under the bridge</dt><dd>All 202 Under the Bridge stunts have coordinates. 78 fall inside the regional map images; the other 124 remain in the checklist without pins. 4 positions differ by more than 150 map units between sources and are flagged on their rows. DEXO lists 203 bridge markers, including a duplicate Bonita Court Footbridge entry.</dd>
+</dl>
 </details>
 
 <details class="panel" id="about">
@@ -636,23 +661,6 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 </ul>
 </details>
 
-<details class="panel" id="notes">
-<summary>Gaps, bundles &amp; source conflicts and category notes</summary>
-<h2 style="font-size:17px">Gaps, bundles &amp; source conflicts</h2>
-<p>Bundled to stay fast on a phone: Cocaine Flamingos, Meteorite fragments, Ahol street art, non-Keys basketball hoops, and unnamed Kenton treasure pins are bundled by sub-area with counts. Keys basketball hoops and all 7 Book Exchanges are listed individually. Each Kenton treasure is also listed on its own row with its spot inside the dive site.</p>
-<p>Known conflicts: the 9th Legendary Snapmatic animal is a crocodile west of Cottonmouth Lake (Insider Gaming) vs. an alligator between Wetman Bay and Cottonmouth Lake (GameLeap). Only GameLeap reports that Snapmatic animals despawn in rain. IGN lists marked bills fenced as $100,000; PowerPyx lists $250,000. Community finds are flagged on their rows.</p>
-<h2 style="font-size:17px;margin-top:14px">Category notes</h2>
-<dl>
-<dt>Safes &amp; codes</dt><dd>Only safes tied to 100% remain: those holding cards or luxury watches, bank safes, and safes that are key valuables at illegal operations. Opening safes is not a separate 100% requirement.</dd>
-<dt>Illegal ops &amp; stashes</dt><dd>All 39 illegal operations are required for 100%: loot every key valuable at each one. Tyrone's Kitty Litter labs count as optional tasks. Basic cash, drug stashes and sellable loot have been removed.</dd>
-<dt>Hidden packages (Flamingos)</dt><dd>Destroying Cocaine Flamingos counts toward 100%: 100 of 125 are needed. Only flamingos with black-and-white beaks count.</dd>
-<dt>Yellow loot boxes</dt><dd>Opening yellow loot boxes is not itself a 100% requirement. Only boxes where players reported collectible cards remain. Contents are random, so a box may instead hold cash or other loot.</dd>
-<dt>Meteorites &amp; SCOOP</dt><dd>SCOOP containers are not a separate 100% requirement; only containers reported to hold cards, magazines or a luxury watch remain. Other SCOOP containers with vehicles are still covered by the individual vehicle entries.</dd>
-<dt>Stunt jumps</dt><dd>All 130 stunt jumps have coordinates from GTA 6 Neon Map. 58 fall inside the regional map images; the other 72 remain in the checklist without pins. Most guides list 17 jumps in Mariana County, 55 in Vice-Dale, 13 in Leonard, 29 in Kelly and 16 in Lummox. IGN&#x27;s county table differs (16, 53, 13, 29 and 19). Some guides describe different ramps or landings for the same jump; clear conflicts are flagged on those rows. For 100% the game needs any 300 of 397 stunts. Since only 267 other stunts exist, at least 33 stunt jumps are necessary. The checklist does not include the other three stunt types.</dd>
-<dt>Under the bridge</dt><dd>All 202 Under the Bridge stunts have coordinates. 78 fall inside the regional map images; the other 124 remain in the checklist without pins. 4 positions differ by more than 150 map units between sources and are flagged on their rows. DEXO lists 203 bridge markers, including a duplicate Bonita Court Footbridge entry.</dd>
-</dl>
-</details>
-
 <details class="panel" id="recent-achievements" hidden>
 <summary>Recent achievements</summary>
 <ul id="recent-list"></ul>
@@ -672,7 +680,7 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b3</p>
+<p class="small muted" id="build-info">Build 20261230-b4</p>
 </footer>
 </div>
 
@@ -2547,7 +2555,14 @@ function leonidaCountsForHundred(id) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function announce(msg) { $("status").textContent = msg; }
+  function announce(msg) {
+    $("status").textContent = msg;
+    var transferStatus = $("share-transfer-status");
+    if (transferStatus && /export|import|backup|restore|progress|QR/i.test(String(msg))) {
+      transferStatus.textContent = msg;
+      transferStatus.hidden = false;
+    }
+  }
 
   // ---------- ticks ----------
   var done = Object.create(null);
@@ -5177,7 +5192,7 @@ function leonidaSaveSections(next) {
 
   var pqwTools = pqwEl("div", { id: "pqw-backup-tools", class: "progress-tools" });
   pqwTools.innerHTML = '<button type="button" id="pqw-backup-now">Save a backup now</button><button type="button" id="pqw-restore" hidden>Restore backup</button><span class="small muted" id="pqw-backup-status" role="status"></span>';
-  var progressTools = document.querySelector("#map .progress-tools");
+  var progressTools = document.querySelector("#share-transfer-body .progress-tools");
   progressTools.parentNode.insertBefore(pqwTools, progressTools.nextSibling);
 
   var pqwNotices = pqwEl("div", { id: "pqw-notices" });
@@ -5788,7 +5803,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b3";
+ var BUILD_ID="20261230-b4";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
@@ -6749,6 +6764,7 @@ function qsShareDialog(adapter) {
   var pill = document.getElementById("hundred-pill");
   pill.parentNode.insertBefore(share, pill.nextSibling);
   share.addEventListener("click", function () { qsShareDialog(adapter); });
+  document.getElementById("share-transfer-share").addEventListener("click", function () { qsShareDialog(adapter); });
 })();
 
 </script>
