@@ -341,6 +341,13 @@ body.pqw-contrast #pins button.pin.icon-pin{outline:2px solid #fff;outline-offse
 .legend-item{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1.5px solid var(--border);border-radius:999px;padding:4px 10px 4px 7px;min-height:32px;font-size:12.5px;color:var(--ink);cursor:pointer;transition:opacity .12s,border-color .12s,background .12s}
 .legend-item.selected{border-color:var(--accent);background:rgba(14,124,123,.14);font-weight:700}
 .legend-item.dimmed{opacity:.42}
+.legend-item.cat-empty{opacity:.38;cursor:default;border-style:dashed;filter:grayscale(1)}
+.legend-item.cat-nothundred{opacity:.55;border-style:dashed}
+.legend-item .legend-count{opacity:.8;font-variant-numeric:tabular-nums}
+.legend-item .legend-flag{font-size:10.5px;font-weight:600;opacity:.85;border:1px solid currentColor;border-radius:999px;padding:0 5px;margin-left:2px}
+.legend-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font-size:13px;font-weight:600;color:var(--ink)}
+.legend-note[hidden]{display:none}
+.legend-note button{min-height:32px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--accent);background:var(--accent);color:var(--on-accent,#fff);font-size:12.5px;font-weight:700;cursor:pointer}
 .section-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .section-head-row h2{margin:0}
 #challenges{scroll-margin-top:76px}
@@ -707,7 +714,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b8</p>
+<p class="small muted" id="build-info">Build 20261230-b9</p>
 </footer>
 </div>
 
@@ -2651,17 +2658,24 @@ function leonidaCountsForHundred(id) {
     return showMode !== "hundred" || leonidaCountsForHundred(i.id);
   }
   function syncShowCategories() {
-    var options = ["All categories"];
-    CATS.forEach(function (c, ci) {
-      if (showMode !== "hundred" || regionItems().some(function (i) { return i.cat === ci && inView(i); })) options.push(c);
-    });
-    options.push("Challenges");
-    if (options.indexOf(cat) < 0) cat = "All categories";
+    var options = ["All categories"].concat(CATS, ["Challenges"]);
     var sel = $("category");
     var current = Array.prototype.map.call(sel.options, function (o) { return o.value; });
     if (current.join("\u0000") !== options.join("\u0000")) {
       fillSelect(sel, options, cat);
     }
+    var regionAll = regionItems();
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var ci = CATS.indexOf(o.value);
+      if (ci < 0) return;
+      var inRegion = regionAll.filter(function (i) { return i.cat === ci; });
+      var label = o.value;
+      o.disabled = false;
+      if (!inRegion.length) { label += " (none here)"; o.disabled = cat !== o.value; }
+      else if (showMode === "hundred" && !inRegion.some(inView)) label += " (not in 100%)";
+      o.textContent = label;
+    });
+    sel.value = cat;
     Array.prototype.forEach.call(document.querySelectorAll("[data-show]"), function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-show") === showMode));
     });
@@ -2699,6 +2713,19 @@ function leonidaCountsForHundred(id) {
     renderAll();
   });
   $("category").addEventListener("change", function () {
+    var ciPick = CATS.indexOf(this.value);
+    if (ciPick >= 0 && showMode === "hundred") {
+      var pickInfo = legendCatInfo(ciPick);
+      if (pickInfo.count && !pickInfo.inHundred) {
+        if (window.confirm("Switch Show to Everything?")) {
+          showMode = "everything";
+          try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) {}
+        } else {
+          this.value = cat;
+          return;
+        }
+      }
+    }
     cat = this.value;
     renderAll();
   });
@@ -4101,7 +4128,13 @@ document.addEventListener("click", function (e) {
     Array.prototype.forEach.call($("category").options, function (o) {
       var ci = CATS.indexOf(o.value);
       var yes = ci >= 0 ? completed.categories[mapIndex][ci] : o.value === "Challenges" ? challengesAll : completed.regions[mapIndex];
-      o.textContent = o.value + (yes ? " ✓" : "");
+      var suffix = "";
+      if (ci >= 0) {
+        var inRegionCat = regionItems().some(function (i) { return i.cat === ci; });
+        if (!inRegionCat) suffix = " (none here)";
+        else if (showMode === "hundred" && !regionItems().some(function (i) { return i.cat === ci && inView(i); })) suffix = " (not in 100%)";
+      }
+      o.textContent = o.value + suffix + (yes ? " ✓" : "");
       o.classList.toggle("completed-option", yes);
     });
     var regionComplete = completed.regions[mapIndex];
@@ -4126,11 +4159,37 @@ document.addEventListener("click", function (e) {
     }
   }
   function regionLegendCats() {
-    var region = regionItems().filter(inView);
+    var region = regionItems();
     return CATS.map(function (_, i) { return i; }).filter(function (i) { return region.some(function (it) { return it.cat === i; }); });
   }
+  function legendCatInfo(ci) {
+    var region = regionItems().filter(function (it) { return it.cat === ci; });
+    return { count: region.length, inHundred: region.some(inView) };
+  }
+  function renderLegendNote() {
+    var note = $("legend-note");
+    if (!note) {
+      note = document.createElement("div");
+      note.id = "legend-note";
+      note.className = "legend-note";
+      note.setAttribute("role", "status");
+      $("legend").parentNode.insertBefore(note, $("legend"));
+    }
+    var html = "";
+    if (showMode === "hundred") {
+      var shown = 0;
+      CATS.forEach(function (_, ci) { var info = legendCatInfo(ci); if (info.count && info.inHundred) shown++; });
+      html += '<span>Showing 100% items only \u00b7 ' + shown + ' of ' + CATS.length + ' categories</span><button type="button" data-show-all="1">Show everything</button>';
+    }
+    if (cat === "Challenges") {
+      html += '<span>Challenges view \u00b7 tap a category chip to leave it</span><button type="button" data-leave-challenges="1">Show categories</button>';
+    }
+    note.innerHTML = html;
+    note.hidden = !html;
+  }
   function renderLegend() {
-    var cats = cat === "Challenges" ? [] : regionLegendCats();
+    renderLegendNote();
+    var cats = CATS.map(function (_, i) { return i; });
     var k = kind();
     var completedCats = leonidaCompletedGroups(done).categories[mapIndex];
     var hasSelection = selectedCats.length > 0;
@@ -4139,10 +4198,16 @@ document.addEventListener("click", function (e) {
       : "";
     $("legend").innerHTML = ctrlHtml + cats.map(function (c) {
       var name = CATS[c];
-      var finished = completedCats[c];
-      var on = selectedCats.indexOf(name) >= 0;
-      var cls = "legend-item" + (finished ? " completed" : "") + (on ? " selected" : (hasSelection ? " dimmed" : ""));
-      return '<button type="button" class="' + cls + '" data-cat="' + c + '" aria-pressed="' + on + '"><span class="dot' + (markerMode !== "pins" ? ' icon-legend' : '') + '" style="' + (markerMode !== "pins" ? '--marker-color:' + esc(catColor(c, k)) : 'background:' + (finished ? "var(--faint)" : catColor(c, k))) + '">' + (markerMode !== "pins" ? markerIcon(c, catColor(c, k), finished, "") : "") + '</span>' + esc(name + (finished ? " ✓" : "")) + "</button>";
+      var info = legendCatInfo(c);
+      var empty = info.count === 0;
+      var notHundred = !empty && showMode === "hundred" && !info.inHundred;
+      var finished = completedCats[c] && !empty;
+      var on = !empty && selectedCats.indexOf(name) >= 0;
+      var cls = "legend-item" + (finished ? " completed" : "") + (on ? " selected" : (hasSelection && !empty ? " dimmed" : "")) + (empty ? " cat-empty" : "") + (notHundred ? " cat-nothundred" : "");
+      var label = esc(name) + ' <span class="legend-count">\u00b7 ' + info.count + "</span>" + (finished ? " \u2713" : "") + (notHundred ? ' <span class="legend-flag">not in 100%</span>' : "");
+      var dis = empty ? ' disabled aria-disabled="true"' : "";
+      var title = empty ? ' title="No items in this region"' : notHundred ? ' title="Not part of the in-game 100%. Tap to switch Show to Everything."' : "";
+      return '<button type="button" class="' + cls + '" data-cat="' + c + '" aria-pressed="' + on + '"' + dis + title + '><span class="dot' + (markerMode !== "pins" ? ' icon-legend' : '') + '" style="' + (markerMode !== "pins" ? '--marker-color:' + esc(catColor(c, k)) : 'background:' + (finished ? "var(--faint)" : catColor(c, k))) + '">' + (markerMode !== "pins" ? markerIcon(c, catColor(c, k), finished, "") : "") + '</span>' + label + "</button>";
     }).join("");
   }
   $("marker-style").value = markerMode;
@@ -4152,6 +4217,20 @@ document.addEventListener("click", function (e) {
       window.localStorage.setItem(MARKER_KEY, markerMode);
       window.localStorage.setItem(MARKER_USER_KEY, "1");
     } catch (e) {}
+    renderAll();
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("#legend-note button") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-show-all")) {
+      showMode = "everything";
+      try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) {}
+    } else if (t.hasAttribute("data-leave-challenges")) {
+      cat = "All categories";
+      $("category").value = cat;
+      selectedCats = [];
+      if (window.__pqwSyncCats) window.__pqwSyncCats(selectedCats);
+    }
     renderAll();
   });
   $("legend").addEventListener("click", function (e) {
@@ -4175,8 +4254,27 @@ document.addEventListener("click", function (e) {
     }
     var b = e.target.closest("button[data-cat]");
     if (!b) return;
-    var name = CATS[Number(b.getAttribute("data-cat"))];
+    if (b.disabled) return;
+    if (cat === "Challenges") {
+      cat = "All categories";
+      selectedCats = [];
+      activeChallenge = "";
+    }
+    var ciTap = Number(b.getAttribute("data-cat"));
+    var name = CATS[ciTap];
     if (!name) return;
+    var tapInfo = legendCatInfo(ciTap);
+    if (showMode === "hundred" && tapInfo.count && !tapInfo.inHundred) {
+      if (!window.confirm("Switch Show to Everything?")) return;
+      showMode = "everything";
+      try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) {}
+      if (selectedCats.indexOf(name) < 0) selectedCats = selectedCats.concat([name]);
+      syncCatDropdownFromChips();
+      itemChoice = "";
+      if (window.__pqwSyncCats) window.__pqwSyncCats(selectedCats);
+      renderAll();
+      return;
+    }
     if (selectedCats.indexOf(name) >= 0) selectedCats = selectedCats.filter(function (x) { return x !== name; });
     else selectedCats = selectedCats.concat([name]);
     syncCatDropdownFromChips();
@@ -5501,7 +5599,15 @@ function leonidaSaveSections(next) {
     catch (e) { pqwSaveFailed = true; pqwRenderNotices(); }
   }
   var pqwPicked = Array.isArray(pqw.cats) ? pqw.cats.filter(function (c) { return CATS.indexOf(c) >= 0; }) : [];
-  var pqwOnly100 = pqw.only100 === true;
+  // The separate "100% only" button was removed; a saved "on" state becomes Show: In-game 100%.
+  if (pqw.only100 === true) {
+    showMode = "hundred";
+    try { window.localStorage.setItem(SHOW_KEY, "hundred"); } catch (e) {}
+  }
+  if (Object.prototype.hasOwnProperty.call(pqw, "only100")) {
+    delete pqw.only100;
+    try { window.localStorage.setItem(PQW_KEY, JSON.stringify(pqw)); } catch (e) {}
+  }
   var pqwContrast = pqw.highContrast === true;
   var pqwPinSize = typeof pqw.pinSize === "number" && pqw.pinSize >= 0.7 && pqw.pinSize <= 2 ? pqw.pinSize : 1;
   var pqwHereMode = false;
@@ -5522,7 +5628,6 @@ function leonidaSaveSections(next) {
     '<div class="pqw-row">' +
       '<label class="pqw-search-label" for="pqw-search">Search all of Leonida' +
         '<input type="search" id="pqw-search" placeholder="Item, street, or landmark" aria-label="Search all of Leonida" autocomplete="off"></label>' +
-      '<button type="button" id="pqw-only100" aria-pressed="false" title="Show only unticked items that count toward the in-game 100%">100% only</button>' +
       '<button type="button" id="pqw-here-mode" aria-pressed="false">You are here</button>' +
     '</div>' +
     '<div id="pqw-results" role="listbox" aria-label="Search results" hidden></div>' +
@@ -5568,7 +5673,6 @@ function leonidaSaveSections(next) {
       });
       void ci;
     }
-    if (pqwOnly100) list = list.filter(function (i) { return leonidaCountsForHundred(i.id) && !done[i.id]; });
     return list;
   };
 
@@ -5581,16 +5685,9 @@ function leonidaSaveSections(next) {
     selectedCats = pqwPicked.slice();
   }
   function pqwSyncButtons() {
-    $("pqw-only100").setAttribute("aria-pressed", String(pqwOnly100));
     $("pqw-here-mode").setAttribute("aria-pressed", String(pqwHereMode));
     $("pqw-here-mode").textContent = pqwHereMode ? "Tap the map to place" : "You are here";
   }
-  $("pqw-only100").addEventListener("click", function () {
-    pqwOnly100 = !pqwOnly100;
-    pqwSave({ only100: pqwOnly100 });
-    pqwSyncButtons();
-    renderAll();
-  });
   $("pqw-here-mode").addEventListener("click", function () {
     pqwHereMode = !pqwHereMode;
     pqwSyncButtons();
@@ -6150,7 +6247,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b8";
+ var BUILD_ID="20261230-b9";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
