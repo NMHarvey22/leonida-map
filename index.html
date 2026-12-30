@@ -177,6 +177,13 @@ option.completed-option,select.completed-select{color:#777;background:#e5e7eb}
 .route-main .row-name,.route-main .row-how{display:block}
 @media(max-width:520px){.app-header h1{font-size:14px;letter-spacing:-.3px}.item-row #item-sort{flex-basis:76px;width:76px}}
 
+.challenge-group{margin-top:10px}
+.challenge-group>summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;box-sizing:border-box;background:var(--soft);border-radius:8px;cursor:pointer;font-size:15px;font-weight:650;list-style:none}
+.challenge-group>summary::-webkit-details-marker{display:none}
+.challenge-group>summary::before{content:"▸";flex:0 0 auto}
+.challenge-group[open]>summary::before{content:"▾"}
+.challenge-group>summary strong{margin-left:auto;font-size:13px}
+.challenge-group.completed>summary{color:var(--faint);filter:grayscale(1);opacity:.72}
 </style>
 </head>
 <body>
@@ -295,9 +302,7 @@ option.completed-option,select.completed-select{color:#777;background:#e5e7eb}
 <section class="panel" id="challenges">
 <h2>Challenges</h2>
 <p>80 in-game challenges in 8 categories of 10. <strong>Any 70 count toward 100% completion</strong>; you can skip 10. Complete 50 for the One Last Thing trophy. Each category unlocks cheats at 5 and 10 challenges. Ticks save on this device.</p>
-<div class="filters"><div class="field"><label for="challenge-filter">Challenge category</label><select id="challenge-filter" aria-label="Challenge category"></select></div></div>
 <div class="small muted" id="challenge-total"></div>
-<div class="challenge-progress-grid" id="challenge-progress"></div>
 <div id="challenge-list"></div>
 <p class="small muted" style="margin-top:10px">Sources: <a href="https://www.powerpyx.com/gta-6-all-challenges-guide/" target="_blank" rel="noopener noreferrer">PowerPyx</a>, <a href="https://gtaplaybook.com/gta6/challenges/" target="_blank" rel="noopener noreferrer">GTA Playbook</a> and <a href="https://gtavi-vice.com/guides/gta-6-challenges" target="_blank" rel="noopener noreferrer">GTAVI Vice</a>. Choose Challenges in the Category dropdown above the map to see challenge locations on that regional map.</p>
 </section>
@@ -1972,7 +1977,7 @@ function leonidaHundredPercent(done, challenges) {
     if (!b) return;
     if (b.hasAttribute("data-challenge")) {
       activeChallenge = b.getAttribute("data-challenge");
-      challengeFilter = "All challenges";
+      CHALLENGES.forEach(function (c) { if (c.id === activeChallenge) collapsedChallengeCats[c.cat] = false; });
       renderChallenges();
       var ch = document.querySelector('#challenge-list [data-challenge-row="' + cssEscape(activeChallenge) + '"]');
       if (ch) ch.scrollIntoView({block:"center"});
@@ -2378,43 +2383,39 @@ function leonidaHundredPercent(done, challenges) {
 
 
   // ---------- completion settings, challenges, recent achievements ----------
-  var challengeFilter = "All challenges";
-  fillSelect($("challenge-filter"), ["All challenges"].concat(CHALLENGE_CATS), challengeFilter);
+  var collapsedChallengeCats = {};
   function renderChallenges() {
     var state = leonidaGetChallenges();
     var counts = leonidaChallengeBefore(state);
     $("challenge-total").textContent = counts.all + " of 80 challenges complete · " + Math.min(counts.all, 70) + " of 70 needed for 100%";
-    $("challenge-progress").innerHTML = CHALLENGE_CATS.map(function (c) {
-      return '<button type="button" class="challenge-progress' + (counts[c] === 10 ? " completed" : "") + '" data-challenge-cat="' + esc(c) + '" aria-pressed="' + (challengeFilter === c) + '"><span>' + esc(c + (counts[c] === 10 ? " ✓" : "")) + '</span><strong>' + counts[c] + '/10</strong></button>';
-    }).join("");
-    $("challenge-filter").value = challengeFilter;
-    var rows = CHALLENGES.filter(function (c) {
-      return (challengeFilter === "All challenges" || c.cat === challengeFilter) && !(hideDone && state[c.id]);
-    });
-    $("challenge-list").innerHTML = rows.map(function (c) {
+    $("challenge-list").innerHTML = CHALLENGE_CATS.map(function (c0) {
+      var rows = CHALLENGES.filter(function (c) {
+        return c.cat === c0 && !(hideDone && state[c.id]);
+      });
+      var html = rows.map(function (c) {
       var checked = !!state[c.id];
       return '<div class="unlock-row challenge-row' + (activeChallenge === c.id ? " active" : "") + '" data-challenge-row="' + esc(c.id) + '">' +
         '<button type="button" class="tick unlock-tick" data-challenge-tick="' + esc(c.id) + '" aria-pressed="' + checked + '" aria-label="' + esc((checked ? "Untick " : "Tick ") + c.name) + '">' + (checked ? "✓" : "") + '</button>' +
         '<div class="unlock-main"><div class="row-name' + (checked ? " checked" : "") + '">' + esc(c.name) + ' <span class="row-pin">· ' + esc(c.cat) + '</span></div>' +
         '<div class="challenge-req">' + esc(c.req) + '</div><div class="row-how">Tip: ' + esc(c.tip) + '</div>' +
         (c.flag ? '<div class="row-flag">' + esc(c.flag) + '</div>' : "") + '</div></div>';
-    }).join("") || '<div class="muted">Every challenge in this filter is ticked.</div>';
+      }).join("") || '<div class="muted">Every challenge in this category is ticked.</div>';
+      return '<details class="challenge-group' + (counts[c0] === 10 ? " completed" : "") + '" data-challenge-group="' + esc(c0) + '"' + (collapsedChallengeCats[c0] ? "" : " open") + '>' +
+        '<summary><span>' + esc(c0 + (counts[c0] === 10 ? " ✓" : "")) + '</span><strong>' + counts[c0] + '/10</strong></summary>' + html + '</details>';
+    }).join("");
   }
-  $("challenge-filter").addEventListener("change", function () { challengeFilter = this.value; renderChallenges(); });
-  $("challenge-progress").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-challenge-cat]");
-    if (!b) return;
-    var c = b.getAttribute("data-challenge-cat");
-    challengeFilter = challengeFilter === c ? "All challenges" : c;
-    renderChallenges();
-  });
+  $("challenge-list").addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (!d || !d.hasAttribute || !d.hasAttribute("data-challenge-group") || !d.isConnected) return;
+    collapsedChallengeCats[d.getAttribute("data-challenge-group")] = !d.open;
+  }, true);
   $("challenge-list").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-challenge-tick]");
     if (b) leonidaToggleChallenge(b.getAttribute("data-challenge-tick"));
   });
   $("hide-done").addEventListener("click", renderChallenges);
   $("category").addEventListener("change", function () {
-    if (cat === "Challenges") { challengeFilter = "All challenges"; renderChallenges(); }
+    if (cat === "Challenges") { renderChallenges(); }
   });
 
   function renderRecent() {
