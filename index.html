@@ -317,7 +317,29 @@ body.pqw-large .row,body.pqw-large .small,body.pqw-large p,body.pqw-large li,bod
 #missables .tick{position:relative}
 #missables .tick::after{content:"";position:absolute;inset:-8px -5px}
 #missables [data-missable-row]{padding-top:10px;padding-bottom:10px}
-
+#update-banner{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;background:#0e7c7b;color:#fff;font-size:14px;font-weight:700;cursor:pointer;border:none;width:100%;text-align:center}
+#update-banner[hidden]{display:none}
+#legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 6px}
+.legend-controls{display:inline-flex;gap:4px;margin-right:4px}
+.legend-ctrl{padding:4px 9px;min-height:30px;font-size:12px;font-weight:600;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--ink);cursor:pointer}
+.legend-ctrl:hover{border-color:var(--accent)}
+.legend-item{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1.5px solid var(--border);border-radius:999px;padding:4px 10px 4px 7px;min-height:32px;font-size:12.5px;color:var(--ink);cursor:pointer;transition:opacity .12s,border-color .12s,background .12s}
+.legend-item.selected{border-color:var(--accent);background:rgba(14,124,123,.14);font-weight:700}
+.legend-item.dimmed{opacity:.42}
+.section-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.section-head-row h2{margin:0}
+.section-collapse-btn{min-height:34px;padding:5px 12px;font-size:12.5px;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--soft);color:var(--ink);cursor:pointer}
+details.panel>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"Expand ▸";font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--soft);color:var(--ink);margin-left:auto;flex:0 0 auto}
+details.panel[open]>summary::after{content:"Collapse ▾"}
+.ch-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+@media(min-width:640px){.ch-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ch-tile{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;min-height:44px;border-radius:10px;border:1.5px solid var(--border);background:var(--soft);color:var(--ink);font-size:14px;cursor:pointer;text-align:left;transition:border-color .12s,background .12s}
+.ch-tile strong{font-size:13.5px}
+.ch-tile[aria-pressed="true"]{border-color:var(--accent);background:rgba(14,124,123,.14);font-weight:700}
+.ch-tile.completed{color:var(--faint)}
+.empty-hint{padding:14px 12px;margin:8px 0;border-radius:8px;background:var(--soft);color:var(--muted);font-size:13.5px;border:1px dashed var(--border)}
 </style>
 </head>
 <body>
@@ -325,6 +347,7 @@ body.pqw-large .row,body.pqw-large .small,body.pqw-large p,body.pqw-large li,bod
  <g transform="translate(-.4 3.8) scale(.88)"><path d="M8.5 1.5h15c4.2 0 6.8 2.6 6.8 6.8v12.1c0 3.5-1.7 5.7-4.8 6.5l-7.1 1.4L16 30.7l-2.4-2.4-7.1-1.4c-3.1-.8-4.8-3-4.8-6.5V8.3c0-4.2 2.6-6.8 6.8-6.8Z" fill="#f5f1e8" stroke="#14131a" stroke-width="1.8" stroke-linejoin="round" /></g>
  <text x="13.7" y="16.8" text-anchor="middle" dominant-baseline="central" fill="#14131a" font-family="Barlow Condensed,Arial Narrow,Arial,sans-serif" font-size="17" font-weight="800">12</text></symbol></defs></svg>
 
+<button type="button" id="update-banner" hidden>New version available — tap to update</button>
 <div class="wrap">
 <header class="app-header">
 <h1>GTA 6 Trackable Map</h1>
@@ -338,7 +361,7 @@ body.pqw-large .row,body.pqw-large .small,body.pqw-large p,body.pqw-large li,bod
 <section class="panel" id="map">
 <div class="filters">
   <div class="field"><label for="region">Region / area</label><select id="region" aria-label="Region / area"></select></div>
-  <div class="field cat-field"><span id="cat-swatch" aria-hidden="true"></span><div class="field"><label for="category">Category</label><select id="category" aria-label="Category"></select></div></div>
+  <div class="field"><label for="category">Category</label><select id="category" aria-label="Category"></select></div>
   <div class="field item-field" id="item-field" hidden>
     <label for="item">Item</label>
     <div class="item-row">
@@ -384,8 +407,7 @@ body.pqw-large .row,body.pqw-large .small,body.pqw-large p,body.pqw-large li,bod
         <option value="pins">Color pins</option>
       </select>
     </label>
-    <button type="button" id="customize" style="margin-top:8px;font-size:13px;min-height:36px">Customize this map style</button>
-    <div id="custom-colors" hidden>
+    <div id="custom-colors">
       <div class="subhead">Custom map colors</div>
       <div class="color-grid">
         <label class="color-row"><span>Water</span><input type="color" id="layer-0" aria-label="Water color"></label>
@@ -461,12 +483,17 @@ body.pqw-large .row,body.pqw-large .small,body.pqw-large p,body.pqw-large li,bod
 </section>
 
 <section class="panel" id="challenges">
-<h2>Challenges</h2>
+<div class="section-head-row">
+  <h2>Challenges <span class="small muted" id="challenges-head-count" style="font-weight:400"></span></h2>
+  <button type="button" class="section-collapse-btn" id="challenges-collapse" aria-expanded="true" aria-controls="challenges-body">Collapse ▾</button>
+</div>
+<div id="challenges-body">
 <p>80 in-game challenges in 8 categories of 10. <strong>Any 70 count toward 100% completion</strong>; you can skip 10. Complete 50 for the One Last Thing trophy. Each category unlocks cheats at 5 and 10 challenges. Ticks save on this device.</p>
 <div class="small muted" id="challenge-total"></div>
-<div class="section-controls" data-section-controls="challenges"><button type="button" data-challenges-all="close">Collapse all</button><button type="button" data-challenges-all="open">Expand all</button></div>
+<div class="ch-tiles" id="challenge-tiles" role="group" aria-label="Challenge categories"></div>
 <div id="challenge-list"></div>
 <p class="small muted" style="margin-top:10px">Sources: <a href="https://www.powerpyx.com/gta-6-all-challenges-guide/" target="_blank" rel="noopener noreferrer">PowerPyx</a>, <a href="https://gtaplaybook.com/gta6/challenges/" target="_blank" rel="noopener noreferrer">GTA Playbook</a> and <a href="https://gtavi-vice.com/guides/gta-6-challenges" target="_blank" rel="noopener noreferrer">GTAVI Vice</a>. Choose Challenges in the Category dropdown above the map to see challenge locations on that regional map.</p>
+</div>
 </section>
 <details class="panel" id="missables" data-missables="1">
 <summary><span>Missables</span> <span class="small muted" id="missables-total"></span></summary>
@@ -568,6 +595,7 @@ body.pqw-large .row,body.pqw-large .small,body.pqw-large p,body.pqw-large li,bod
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
+<p class="small muted" id="build-info">Build 20261230-a1</p>
 </footer>
 </div>
 
@@ -2688,10 +2716,18 @@ function leonidaCountsForHundred(id) {
 
   // ---------- marker appearance (view only) ----------
   var MARKER_KEY = "gta6-leonida-map-markers-v1";
+  var MARKER_USER_KEY = "gta6-leonida-public-marker-user-v1";
+  var VALID_MARKERS = ["icons", "neon-border", "classic", "radar", "lookalike", "pins"];
   var markerMode = "icons";
   try {
     var savedMarker = window.localStorage.getItem(MARKER_KEY);
-    if (["icons", "neon-border", "classic", "radar", "lookalike", "pins"].indexOf(savedMarker) >= 0) markerMode = savedMarker;
+    var userPickedMarker = window.localStorage.getItem(MARKER_USER_KEY) === "1";
+    if (userPickedMarker && VALID_MARKERS.indexOf(savedMarker) >= 0) {
+      markerMode = savedMarker;
+    } else {
+      markerMode = "icons";
+      window.localStorage.setItem(MARKER_KEY, "icons");
+    }
   } catch (e) {}
   var MARKER_SLUGS = {"0":"cards","1":"magazines-books","2":"style-magazines","3":"book-exchanges","4":"basketball-hoops","5":"safes-codes","6":"illegal-ops-stashes","7":"hidden-packages-flamingos","8":"yellow-loot-boxes","9":"weapons","10":"cars-boats","11":"watches-clothing","12":"scuba-gear","13":"underwater-treasure","14":"fishing","15":"hunting-legendary-animals","16":"waink-scans","17":"meteorites-scoop","18":"messages-meditation","19":"street-art-murals","20":"easter-eggs-oddities","21":"garages","22":"side-missions-stranger-events","23":"stunt-jumps","24":"under-the-bridge"};
   function markerIcon(ci, color, collected, cls) {
@@ -2741,7 +2777,18 @@ function leonidaCountsForHundred(id) {
     applyCategoryColors(colorPrefs);
     var k = kind();
     var showCollected = colorPrefs.showCollectedPins === true;
-    var visible = currentPins().filter(function (p) { return !done[p.item.id] || showCollected; });
+    var visible = currentPins().filter(function (p) { return !done[p.item.id] || showCollected || active === p.item.id; });
+    if (active && byId[active] && !visible.some(function (p) { return p.item.id === active; })) {
+      var actIt = byId[active];
+      if (actIt.x !== undefined && actIt.y !== undefined) {
+        var am = currentMap(), amm = am.m;
+        var apx = amm[0] * actIt.x + amm[1] * actIt.y + amm[2];
+        var apy = amm[3] * actIt.x + amm[4] * actIt.y + amm[5];
+        if (apx >= -4 && apy >= -4 && apx <= am.w + 4 && apy <= am.h + 4) {
+          visible.push({ item: actIt, px: apx / am.w * 100, py: apy / am.h * 100 });
+        }
+      }
+    }
     var ring = (colorPrefs.style === "original" ? k === "dark" : mapIsDark(colorPrefs)) ? PALETTE.pinRing.dark : PALETTE.pinRing.light;
     var html = visible.map(function (p) {
       var isDone = !!done[p.item.id];
@@ -2774,6 +2821,8 @@ function leonidaCountsForHundred(id) {
   });
 
   function setActive(id, scrollRow) {
+    if (id && !active && !activeChallenge) captureCardPrevView();
+    if (!id) { closeCompactCard(); return; }
     active = id;
     activeChallenge = "";
     try {
@@ -3311,11 +3360,33 @@ function leonidaClearCardSpace(inner) {
     box.innerHTML = "";
     layer.hidden = true;
   }
+  var cardPrevView = null;
+  function captureCardPrevView() {
+    if (cardPrevView) return;
+    var sc = $("map-scroll");
+    cardPrevView = { zoom: zoom, scrollLeft: sc ? sc.scrollLeft : 0, scrollTop: sc ? sc.scrollTop : 0 };
+  }
   function closeCompactCard() {
     clearCompactCard();
     active = "";
     activeChallenge = "";
+    if (itemChoice) {
+      itemChoice = "";
+      try { renderItemDropdown(); } catch (e) {}
+    }
+    var prev = cardPrevView;
+    cardPrevView = null;
     try { renderPins(); renderList(); } catch (error) { console.error("Could not refresh map", error); }
+    if (prev) {
+      if (prev.zoom !== zoom) setZoom(prev.zoom);
+      var sc = $("map-scroll");
+      if (sc) {
+        window.requestAnimationFrame(function () {
+          sc.scrollLeft = prev.scrollLeft;
+          sc.scrollTop = prev.scrollTop;
+        });
+      }
+    }
   }
   function alignCompactCard() {
     var box = $("active-card"), layer = $("public-card-layer"), scroll = $("map-scroll");
@@ -3472,46 +3543,74 @@ function leonidaClearCardSpace(inner) {
   }
 
   // ---------- legend + list ----------
-  function renderLegend() {
-    var ci = catIndex();
-    var region = regionItems().filter(inView);
-    var cats = ci >= 0 ? [ci] : CATS.map(function (_, i) { return i; }).filter(function (i) { return region.some(function (it) { return it.cat === i; }); });
-    var k = kind();
-    if (cat === "Challenges") cats = [];
-    var completedCats = leonidaCompletedGroups(done).categories[mapIndex];
-    $("legend").innerHTML = cats.map(function (c) {
-      var finished = completedCats[c];
-      return '<button type="button" class="legend-item' + (finished ? " completed" : "") + '" data-cat="' + c + '"><span class="dot' + (markerMode !== "pins" ? ' icon-legend' : '') + '" style="' + (markerMode !== "pins" ? '--marker-color:' + esc(catColor(c, k)) : 'background:' + (finished ? "var(--faint)" : catColor(c, k))) + '">' + (markerMode !== "pins" ? markerIcon(c, catColor(c, k), finished, "") : "") + '</span>' + esc(CATS[c] + (finished ? " ✓" : "")) + "</button>";
-    }).join("");
-    var sw = $("cat-swatch");
-    sw.className = "";
-    sw.innerHTML = "";
-    sw.removeAttribute("style");
-    if (ci >= 0) {
-      sw.style.background = catColor(ci, k);
-      sw.style.borderColor = catColor(ci, k);
+  var selectedCats = [];
+  function syncCatDropdownFromChips() {
+    if (cat === "Challenges") return;
+    if (selectedCats.length === 1) {
+      cat = selectedCats[0];
+      $("category").value = cat;
     } else {
-      sw.style.background = "transparent";
-      sw.style.borderColor = "";
+      cat = "All categories";
+      $("category").value = "All categories";
     }
-    if (markerMode !== "pins" && (ci >= 0 || cat === "Challenges")) {
-      sw.className = "icon-field-swatch";
-      sw.style.setProperty("--marker-color", ci >= 0 ? catColor(ci, k) : "var(--accent)");
-      sw.innerHTML = markerIcon(ci >= 0 ? ci : -2, ci >= 0 ? catColor(ci, k) : "var(--accent)", false, "");
-    }
+  }
+  function regionLegendCats() {
+    var region = regionItems().filter(inView);
+    return CATS.map(function (_, i) { return i; }).filter(function (i) { return region.some(function (it) { return it.cat === i; }); });
+  }
+  function renderLegend() {
+    var cats = cat === "Challenges" ? [] : regionLegendCats();
+    var k = kind();
+    var completedCats = leonidaCompletedGroups(done).categories[mapIndex];
+    var hasSelection = selectedCats.length > 0;
+    var ctrlHtml = cats.length
+      ? '<span class="legend-controls"><button type="button" class="legend-ctrl" data-legend-all="1">All</button><button type="button" class="legend-ctrl" data-legend-none="1">None</button></span>'
+      : "";
+    $("legend").innerHTML = ctrlHtml + cats.map(function (c) {
+      var name = CATS[c];
+      var finished = completedCats[c];
+      var on = selectedCats.indexOf(name) >= 0;
+      var cls = "legend-item" + (finished ? " completed" : "") + (on ? " selected" : (hasSelection ? " dimmed" : ""));
+      return '<button type="button" class="' + cls + '" data-cat="' + c + '" aria-pressed="' + on + '"><span class="dot' + (markerMode !== "pins" ? ' icon-legend' : '') + '" style="' + (markerMode !== "pins" ? '--marker-color:' + esc(catColor(c, k)) : 'background:' + (finished ? "var(--faint)" : catColor(c, k))) + '">' + (markerMode !== "pins" ? markerIcon(c, catColor(c, k), finished, "") : "") + '</span>' + esc(name + (finished ? " ✓" : "")) + "</button>";
+    }).join("");
   }
   $("marker-style").value = markerMode;
   $("marker-style").addEventListener("change", function () {
-    markerMode = ["icons", "neon-border", "classic", "radar", "lookalike", "pins"].indexOf(this.value) >= 0 ? this.value : "icons";
-    try { window.localStorage.setItem(MARKER_KEY, markerMode); } catch (e) {}
+    markerMode = VALID_MARKERS.indexOf(this.value) >= 0 ? this.value : "icons";
+    try {
+      window.localStorage.setItem(MARKER_KEY, markerMode);
+      window.localStorage.setItem(MARKER_USER_KEY, "1");
+    } catch (e) {}
     renderAll();
   });
   $("legend").addEventListener("click", function (e) {
+    var allBtn = e.target.closest("button[data-legend-all]");
+    if (allBtn) {
+      selectedCats = regionLegendCats().map(function (c) { return CATS[c]; });
+      syncCatDropdownFromChips();
+      itemChoice = "";
+      if (window.__pqwSyncCats) window.__pqwSyncCats(selectedCats);
+      renderAll();
+      return;
+    }
+    var noneBtn = e.target.closest("button[data-legend-none]");
+    if (noneBtn) {
+      selectedCats = [];
+      syncCatDropdownFromChips();
+      itemChoice = "";
+      if (window.__pqwSyncCats) window.__pqwSyncCats(selectedCats);
+      renderAll();
+      return;
+    }
     var b = e.target.closest("button[data-cat]");
     if (!b) return;
-    var c = Number(b.getAttribute("data-cat"));
-    cat = catIndex() === c ? "All categories" : CATS[c];
-    $("category").value = cat;
+    var name = CATS[Number(b.getAttribute("data-cat"))];
+    if (!name) return;
+    if (selectedCats.indexOf(name) >= 0) selectedCats = selectedCats.filter(function (x) { return x !== name; });
+    else selectedCats = selectedCats.concat([name]);
+    syncCatDropdownFromChips();
+    itemChoice = "";
+    if (window.__pqwSyncCats) window.__pqwSyncCats(selectedCats);
     renderAll();
   });
 
@@ -3544,7 +3643,14 @@ function leonidaSaveSections(next) {
     var region = regionItems().filter(inView);
     var shownDone = filtered.filter(function (i) { return done[i.id]; }).length;
     var regionDone = region.filter(function (i) { return done[i.id]; }).length;
-    $("counts").textContent = shownDone + " of " + filtered.length + " shown ticked · " + regionDone + " of " + region.length + " in " + currentMap().label;
+    var nothingPicked = selectedCats.length === 0 && cat === "All categories" && !query.trim();
+    $("counts").textContent = nothingPicked
+      ? regionDone + " of " + region.length + " ticked in " + currentMap().label + " · pick a category to view the checklist"
+      : shownDone + " of " + filtered.length + " shown ticked · " + regionDone + " of " + region.length + " in " + currentMap().label;
+    if (nothingPicked) {
+      $("list").innerHTML = '<div class="empty-hint">Pick a category chip under the map (or choose a category above) to view checklist items.</div>';
+      return;
+    }
     var html = "";
     CATS.forEach(function (c, ci) {
       var rows = filtered.filter(function (i) { return i.cat === ci; });
@@ -3645,14 +3751,10 @@ function leonidaSaveSections(next) {
     $("show-numbers").checked = draft.showMapNumbers === true;
     $("show-collected").checked = draft.showCollectedPins === true;
     $("auto-match-icons").checked = draft.autoMatch !== false;
-    var custom = draft.style === "custom";
-    $("customize").hidden = custom;
-    $("custom-colors").hidden = !custom;
-    if (custom) {
-      COLOR_LAYERS.forEach(function (layer) {
-        $("layer-" + layer.index).value = base[layer.index].toLowerCase();
-      });
-    }
+    $("custom-colors").hidden = false;
+    COLOR_LAYERS.forEach(function (layer) {
+      $("layer-" + layer.index).value = base[layer.index].toLowerCase();
+    });
     var k = kind();
     $("cat-colors").innerHTML = CATS.map(function (name, i) {
       var value = leonidaColorPanelValue(draft, i, k).toLowerCase();
@@ -3702,7 +3804,7 @@ function leonidaSaveSections(next) {
     var d = colorDraftPrefs();
     stageColors(id === "custom" ? draftCustomMap(false) : Object.assign({}, d, { style: id }));
   });
-  $("customize").addEventListener("click", function () { stageColors(draftCustomMap(true)); });
+  // Custom terrain color swatches are always shown inline; editing any swatch switches draft to custom.
   $("reset-colors").addEventListener("click", function () {
     applySavedColors(Object.assign({}, defaultColorPrefs(), { showMapNumbers: colorPrefs.showMapNumbers === true, showCollectedPins: colorPrefs.showCollectedPins === true }));
     $("colors-status").textContent = "Default colors restored";
@@ -3716,7 +3818,7 @@ function leonidaSaveSections(next) {
   });
   function setDraftLayer(index, value) {
     if (!isHex(value)) return;
-    var d = leonidaCloneColors(colorDraftPrefs());
+    var d = draftCustomMap(false);
     var base = baseForPrefs(d).slice();
     base[index] = value;
     if (index === 0) {
@@ -3724,6 +3826,8 @@ function leonidaSaveSections(next) {
       base[2] = mixColor(value, "#ffffff", 0.42);
     }
     d.custom = base;
+    d.style = "custom";
+    if ($("map-style")) $("map-style").value = "custom";
     stageColors(d, false);
   }
   function setDraftCategory(i, value) {
@@ -3936,53 +4040,72 @@ function leonidaSaveSections(next) {
 
 
   // ---------- completion settings, challenges, recent achievements ----------
-  var collapsedChallengeCats = {};
-  CHALLENGE_CATS.forEach(function (g) { collapsedChallengeCats[g] = leonidaSections()["challenge:" + g] === false; });
-  function saveChallengeSections() {
+  var selectedChallengeCat = "";
+  var challengesSectionOpen = leonidaSections()["section:challenges"] !== false;
+  function syncChallengesCollapse() {
+    var body = $("challenges-body");
+    var btn = $("challenges-collapse");
+    if (body) body.hidden = !challengesSectionOpen;
+    if (btn) {
+      btn.setAttribute("aria-expanded", String(challengesSectionOpen));
+      btn.textContent = challengesSectionOpen ? "Collapse ▾" : "Expand ▸";
+    }
+  }
+  $("challenges-collapse").addEventListener("click", function () {
+    challengesSectionOpen = !challengesSectionOpen;
     var next = Object.assign({}, leonidaSections());
-    CHALLENGE_CATS.forEach(function (g) { next["challenge:" + g] = !collapsedChallengeCats[g]; });
+    next["section:challenges"] = challengesSectionOpen;
     leonidaSaveSections(next);
+    syncChallengesCollapse();
+  });
+  function selectChallengeTile(catName) {
+    selectedChallengeCat = catName || "";
+    if (selectedChallengeCat && !challengesSectionOpen) {
+      challengesSectionOpen = true;
+      var next = Object.assign({}, leonidaSections());
+      next["section:challenges"] = true;
+      leonidaSaveSections(next);
+      syncChallengesCollapse();
+    }
+    renderChallenges();
   }
   function renderChallenges() {
     var state = leonidaGetChallenges();
     var counts = leonidaChallengeBefore(state);
+    if ($("challenges-head-count")) $("challenges-head-count").textContent = "· " + counts.all + "/80";
     $("challenge-total").textContent = counts.all + " of 80 challenges complete · " + Math.min(counts.all, 70) + " of 70 needed for 100%";
-    $("challenge-list").innerHTML = CHALLENGE_CATS.map(function (c0) {
-      var rows = CHALLENGES.filter(function (c) {
-        return c.cat === c0 && !(hideDone && state[c.id]);
-      });
-      var html = rows.map(function (c) {
+    syncChallengesCollapse();
+    $("challenge-tiles").innerHTML = CHALLENGE_CATS.map(function (c0) {
+      var on = selectedChallengeCat === c0;
+      var done10 = counts[c0] === 10;
+      return '<button type="button" class="ch-tile' + (done10 ? " completed" : "") + '" data-challenge-tile="' + esc(c0) + '" aria-pressed="' + on + '"><span>' + esc(c0 + (done10 ? " ✓" : "")) + '</span><strong>' + counts[c0] + '/10</strong></button>';
+    }).join("");
+    if (!selectedChallengeCat) {
+      $("challenge-list").innerHTML = '<div class="empty-hint">Tap a category tile above to view its challenges.</div>';
+      return;
+    }
+    var rows = CHALLENGES.filter(function (c) {
+      return c.cat === selectedChallengeCat && !(hideDone && state[c.id]);
+    });
+    $("challenge-list").innerHTML = rows.map(function (c) {
       var checked = !!state[c.id];
       return '<div class="unlock-row challenge-row' + (activeChallenge === c.id ? " active" : "") + '" data-challenge-row="' + esc(c.id) + '">' +
         '<button type="button" class="tick unlock-tick" data-challenge-tick="' + esc(c.id) + '" aria-pressed="' + checked + '" aria-label="' + esc((checked ? "Untick " : "Tick ") + c.name) + '">' + (checked ? "✓" : "") + '</button>' +
         '<div class="unlock-main"><div class="row-name' + (checked ? " checked" : "") + '">' + esc(c.name) + ' <span class="row-pin">· ' + esc(c.cat) + '</span></div>' +
         '<div class="challenge-req">' + esc(c.req) + '</div><div class="row-how">Tip: ' + esc(c.tip) + '</div>' +
         (c.flag ? '<div class="row-flag">' + esc(c.flag) + '</div>' : "") + '</div></div>';
-      }).join("") || '<div class="muted">Every challenge in this category is ticked.</div>';
-      return '<details class="challenge-group' + (counts[c0] === 10 ? " completed" : "") + '" data-challenge-group="' + esc(c0) + '"' + (collapsedChallengeCats[c0] ? "" : " open") + '>' +
-        '<summary><span>' + esc(c0 + (counts[c0] === 10 ? " ✓" : "")) + '</span><strong>' + counts[c0] + '/10</strong></summary>' + html + '</details>';
-    }).join("");
+    }).join("") || '<div class="muted">Every challenge in this category is ticked.</div>';
   }
-  $("challenge-list").addEventListener("toggle", function (e) {
-    var d = e.target;
-    if (!d || !d.hasAttribute || !d.hasAttribute("data-challenge-group") || !d.isConnected) return;
-      var group = d.getAttribute("data-challenge-group");
-      if (!!collapsedChallengeCats[group] === !d.open) return;
-      collapsedChallengeCats[group] = !d.open;
-      saveChallengeSections();
-  }, true);
+  $("challenge-tiles").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-challenge-tile]");
+    if (!b) return;
+    var c0 = b.getAttribute("data-challenge-tile");
+    selectedChallengeCat = selectedChallengeCat === c0 ? "" : c0;
+    renderChallenges();
+  });
   $("challenge-list").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-challenge-tick]");
     if (b) leonidaToggleChallenge(b.getAttribute("data-challenge-tick"));
-  });
-  document.querySelector('[data-section-controls="challenges"]').addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-challenges-all]");
-    if (!b) return;
-    var open = b.getAttribute("data-challenges-all") === "open";
-    CHALLENGE_CATS.forEach(function (g) { collapsedChallengeCats[g] = !open; });
-    saveChallengeSections();
-    leonidaMissableSetAll(open);
-    Array.prototype.forEach.call($("challenge-list").querySelectorAll("details[data-challenge-group]"), function (d) { d.open = open; });
   });
   $("hide-done").addEventListener("click", renderChallenges);
   $("category").addEventListener("change", function () {
@@ -4165,6 +4288,7 @@ function leonidaSaveSections(next) {
   }
 
   function showChallengeDetail(id) {
+    if (id && !active && !activeChallenge) captureCardPrevView();
     var c = CHALLENGES.find(function (x) { return x.id === id; });
     activeChallenge = id;
     active = "";
@@ -4542,15 +4666,7 @@ function leonidaSaveSections(next) {
     renderPins();
     updateProgressBars();
   });
-  $("pins").addEventListener("click", function (e) {
-    var b = e.target.closest ? e.target.closest("button.pin") : null;
-    if (!b) return;
-    var id = b.getAttribute("data-challenge") || b.getAttribute("data-id");
-    if (!id || !itemCategoryChosen()) return;
-    itemChoice = id;
-    renderItemDropdown();
-    if (b.hasAttribute("data-challenge")) showChallengeDetail(id);
-  });
+  // Pin clicks open the card via the base #pins listener without touching the Item dropdown.
 
   $("hundred-pill").addEventListener("click", function () {
     var target = $("completion");
@@ -4705,7 +4821,6 @@ function leonidaSaveSections(next) {
       '<button type="button" id="pqw-here-mode" aria-pressed="false">You are here</button>' +
     '</div>' +
     '<div id="pqw-results" role="listbox" aria-label="Search results" hidden></div>' +
-    '<details id="pqw-cats"><summary id="pqw-cats-summary">Categories</summary><div id="pqw-cat-chips" role="group" aria-label="Show several categories"></div></details>' +
     '<div class="pqw-row pqw-access">' +
       '<label>Pin size <input type="range" id="pqw-pin-size" min="0.7" max="2" step="0.1" aria-label="Pin size"></label>' +
       '<label><input type="checkbox" id="pqw-contrast"> High-contrast pin outline</label>' +
@@ -4753,34 +4868,19 @@ function leonidaSaveSections(next) {
     return list;
   };
 
+  selectedCats = pqwPicked.slice();
+  window.__pqwSyncCats = function (next) {
+    pqwPicked = Array.isArray(next) ? next.slice() : [];
+    pqwSave({ cats: pqwPicked });
+  };
   function pqwRenderChips() {
-    var box = $("pqw-cat-chips");
-    box.innerHTML = CATS.map(function (c) {
-      var on = pqwPicked.indexOf(c) >= 0;
-      return '<button type="button" class="pqw-chip" data-pqw-cat="' + esc(c) + '" aria-pressed="' + on + '"><span class="pqw-dot" style="background:' + esc(catColor(CATS.indexOf(c), kind())) + '" aria-hidden="true"></span>' + esc(c) + "</button>";
-    }).join("") + (pqwPicked.length ? '<button type="button" class="pqw-chip" id="pqw-cats-clear">Clear categories</button>' : "");
-    $("pqw-cats-summary").textContent = "Categories" + (pqwPicked.length ? " (" + pqwPicked.length + " selected)" : "");
+    selectedCats = pqwPicked.slice();
   }
   function pqwSyncButtons() {
     $("pqw-only100").setAttribute("aria-pressed", String(pqwOnly100));
     $("pqw-here-mode").setAttribute("aria-pressed", String(pqwHereMode));
     $("pqw-here-mode").textContent = pqwHereMode ? "Tap the map to place" : "You are here";
   }
-  $("pqw-cat-chips").addEventListener("click", function (e) {
-    var b = e.target.closest("button");
-    if (!b) return;
-    if (b.id === "pqw-cats-clear") pqwPicked = [];
-    else {
-      var c = b.getAttribute("data-pqw-cat");
-      if (!c) return;
-      pqwPicked = pqwPicked.indexOf(c) >= 0 ? pqwPicked.filter(function (x) { return x !== c; }) : pqwPicked.concat([c]);
-    }
-    if (pqwPicked.length && cat === "Challenges") { cat = "All categories"; $("category").value = cat; }
-    itemChoice = "";
-    pqwSave({ cats: pqwPicked });
-    pqwRenderChips();
-    renderAll();
-  });
   $("pqw-only100").addEventListener("click", function () {
     pqwOnly100 = !pqwOnly100;
     pqwSave({ only100: pqwOnly100 });
@@ -4793,10 +4893,16 @@ function leonidaSaveSections(next) {
     announce(pqwHereMode ? "Tap the map to place your You are here marker." : "You are here placement cancelled.");
   });
   $("category").addEventListener("change", function () {
-    if (pqwPicked.length) { pqwPicked = []; pqwSave({ cats: [] }); pqwRenderChips(); renderAll(); }
-  });
-  $("legend").addEventListener("click", function (e) {
-    if (pqwPicked.length && e.target.closest && e.target.closest("button[data-cat]")) { pqwPicked = []; pqwSave({ cats: [] }); pqwRenderChips(); renderAll(); }
+    var val = this.value;
+    if (val === "All categories" || val === "Challenges") {
+      pqwPicked = [];
+      selectedCats = [];
+    } else if (CATS.indexOf(val) >= 0) {
+      pqwPicked = [val];
+      selectedCats = [val];
+    }
+    pqwSave({ cats: pqwPicked });
+    renderAll();
   });
 
   // ----- accessibility -----
@@ -4898,7 +5004,18 @@ function leonidaSaveSections(next) {
     if (buttons.length < 2) { pqwScalePins(buttons); return; }
     var m = currentMap();
     var showCollected = colorPrefs.showCollectedPins === true;
-    var visible = currentPins().filter(function (p) { return !done[p.item.id] || showCollected; });
+    var visible = currentPins().filter(function (p) { return !done[p.item.id] || showCollected || active === p.item.id; });
+    if (active && byId[active] && !visible.some(function (p) { return p.item.id === active; })) {
+      var actIt = byId[active];
+      if (actIt.x !== undefined && actIt.y !== undefined) {
+        var am = currentMap(), amm = am.m;
+        var apx = amm[0] * actIt.x + amm[1] * actIt.y + amm[2];
+        var apy = amm[3] * actIt.x + amm[4] * actIt.y + amm[5];
+        if (apx >= -4 && apy >= -4 && apx <= am.w + 4 && apy <= am.h + 4) {
+          visible.push({ item: actIt, px: apx / am.w * 100, py: apy / am.h * 100 });
+        }
+      }
+    }
     if (visible.length !== buttons.length) { pqwScalePins(buttons); return; }
     var inner = $("map-inner");
     var screenPerMapPx = inner.clientWidth > 0 ? inner.clientWidth / m.w : 1;
@@ -5126,12 +5243,13 @@ function leonidaSaveSections(next) {
     $("pqw-results").hidden = true;
     var ch = b.getAttribute("data-pqw-challenge");
     if (ch) {
-      cat = "Challenges"; $("category").value = cat;
-      pqwPicked = []; pqwRenderChips();
-      renderAll();
+      var chObj = CHALLENGES.find(function (x) { return x.id === ch; });
+      if (chObj) {
+        selectChallengeTile(chObj.cat);
+        var chRow = document.querySelector('[data-challenge-row="' + cssEscape(ch) + '"]');
+        if (chRow) chRow.scrollIntoView({ block: "center" });
+      }
       showChallengeDetail(ch);
-      focusMapPoint(itemPixel(ch));
-      $("map-scroll").scrollIntoView({ block: "center" });
       return;
     }
     var id = b.getAttribute("data-pqw-hit");
@@ -5142,27 +5260,12 @@ function leonidaSaveSections(next) {
       mapIndex = idx;
       $("region").value = MAPS[idx].label;
       updateMapImage();
+      renderAll();
     }
-    pqwPicked = [];
-    pqwSave({ cats: [] });
-    cat = CATS[it.cat];
-    if (showMode === "hundred" && !leonidaCountsForHundred(id)) {
-      showMode = "everything";
-      try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) {}
-    }
-    if (pqwOnly100 && (!leonidaCountsForHundred(id) || done[id])) { pqwOnly100 = false; pqwSave({ only100: false }); }
-    syncShowCategories();
-    $("category").value = cat;
-    pqwRenderChips();
-    pqwSyncButtons();
-    itemChoice = "";
-    active = "";
-    renderAll();
-    setActive(id, true);
-    var row = document.querySelector('#list [data-row="' + cssEscape(id) + '"]');
-    void row;
-    focusMapPoint(itemPixel(id));
-    pqwSaveView();
+    setActive(id, false);
+    var pt = itemPixel(id);
+    if (pt) focusMapPoint(pt);
+    $("map-scroll").scrollIntoView({ block: "center" });
     announce("Showing " + it.name + " in " + MAPS[mapIndex].label + ".");
   });
 
@@ -5347,23 +5450,59 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
+ var BUILD_ID="20261230-a1";
  var status=document.getElementById('offline-status');
+ var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
  if(!('serviceWorker' in navigator)){
    status.textContent="This browser does not support offline app storage.";
    return;
  }
+ var hadController=!!navigator.serviceWorker.controller;
+ var waitingWorker=null;
+ var reloaded=false;
+ function showBanner(w){
+   if(!banner)return;
+   waitingWorker=w||waitingWorker;
+   banner.hidden=false;
+ }
+ if(banner){
+   banner.addEventListener('click',function(){
+     banner.textContent="Updating…";
+     if(waitingWorker){
+       try{waitingWorker.postMessage({type:'SKIP_WAITING'});}catch(e){}
+     }
+     window.setTimeout(function(){window.location.reload();},350);
+   });
+ }
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+   if(!hadController||reloaded)return;
+   try{
+     if(window.sessionStorage.getItem('leonida-sw-reloaded')===BUILD_ID)return;
+     window.sessionStorage.setItem('leonida-sw-reloaded',BUILD_ID);
+   }catch(e){}
+   reloaded=true;
+   window.location.reload();
+ });
  window.addEventListener('load',function(){
-   navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(function(reg){
+   navigator.serviceWorker.register('./sw.js?v='+encodeURIComponent(BUILD_ID),{scope:'./',updateViaCache:'none'}).then(function(reg){
      function watch(w){
        if(!w)return;
-       function check(){if(w.state==='activated')ready();}
+       function check(){
+         if(w.state==='activated')ready();
+         if(w.state==='installed'&&hadController)showBanner(w);
+       }
        w.addEventListener('statechange',check);check();
      }
      if(reg.active)ready();
      else status.textContent="Saving maps for offline use…";
+     if(reg.waiting&&hadController)showBanner(reg.waiting);
      watch(reg.installing||reg.waiting);
      reg.addEventListener('updatefound',function(){watch(reg.installing);});
+     reg.update().catch(function(){});
+     document.addEventListener('visibilitychange',function(){
+       if(document.visibilityState==='visible')reg.update().catch(function(){});
+     });
    }).catch(function(err){
      status.textContent="Offline app storage is unavailable. Open this site over HTTPS to install it.";
      console.warn('Service worker registration failed:',err);
