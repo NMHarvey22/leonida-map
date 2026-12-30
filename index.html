@@ -714,7 +714,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b10</p>
+<p class="small muted" id="build-info">Build 20261230-b11</p>
 </footer>
 </div>
 
@@ -2658,23 +2658,18 @@ function leonidaCountsForHundred(id) {
     return showMode !== "hundred" || leonidaCountsForHundred(i.id);
   }
   function syncShowCategories() {
-    var options = ["All categories"].concat(CATS, ["Challenges"]);
+    var regionShown = regionItems().filter(inView);
+    var options = ["All categories"];
+    CATS.forEach(function (c, ci) {
+      if (regionShown.some(function (i) { return i.cat === ci; })) options.push(c);
+    });
+    options.push("Challenges");
+    if (options.indexOf(cat) < 0) cat = "All categories";
     var sel = $("category");
     var current = Array.prototype.map.call(sel.options, function (o) { return o.value; });
     if (current.join("\u0000") !== options.join("\u0000")) {
       fillSelect(sel, options, cat);
     }
-    var regionAll = regionItems();
-    Array.prototype.forEach.call(sel.options, function (o) {
-      var ci = CATS.indexOf(o.value);
-      if (ci < 0) return;
-      var inRegion = regionAll.filter(function (i) { return i.cat === ci; });
-      var label = o.value;
-      o.disabled = false;
-      if (!inRegion.length) { label += " (none here)"; o.disabled = cat !== o.value; }
-      else if (showMode === "hundred" && !inRegion.some(inView)) label += " (not in 100%)";
-      o.textContent = label;
-    });
     sel.value = cat;
     Array.prototype.forEach.call(document.querySelectorAll("[data-show]"), function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-show") === showMode));
@@ -2713,19 +2708,6 @@ function leonidaCountsForHundred(id) {
     renderAll();
   });
   $("category").addEventListener("change", function () {
-    var ciPick = CATS.indexOf(this.value);
-    if (ciPick >= 0 && showMode === "hundred") {
-      var pickInfo = legendCatInfo(ciPick);
-      if (pickInfo.count && !pickInfo.inHundred) {
-        if (window.confirm("Switch Show to Everything?")) {
-          showMode = "everything";
-          try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) {}
-        } else {
-          this.value = cat;
-          return;
-        }
-      }
-    }
     cat = this.value;
     renderAll();
   });
@@ -4009,6 +3991,7 @@ document.addEventListener("click", function (e) {
       var sbVehicleHtml = sbShow ? leonidaSbHtml(item, 'vehicle') : '';
       var sbDetailsHtml = sbShow ? leonidaSbHtml(item, 'details') : '';
       var wpBtn = (roadState && roadState.on && !challenge && item && item.x !== undefined && item.y !== undefined) ? '<button type="button" class="lc-wp" data-card-waypoint="' + esc(id) + '">+ Waypoint</button>' : '';
+      var tripBtn = (!challenge && item && item.x !== undefined && item.y !== undefined) ? '<button type="button" class="lc-wp" data-card-addtrip="' + esc(id) + '">+ Add to trip</button>' : '';
       var sbSame = box.getAttribute('data-card-id') === id && !box.hidden;
       var sbOldContent = sbSame ? box.querySelector('.lc-content') : null;
       var sbScroll = sbOldContent ? sbOldContent.scrollTop : 0;
@@ -4022,6 +4005,7 @@ document.addEventListener("click", function (e) {
         (leonidaCardTags(item, challenge).length ? '<div class="lc-tags" data-card-tags="">' + leonidaCardTags(item, challenge).map(function (tag) { return '<span class="lc-tag">' + esc(tag) + '</span>'; }).join("") + '</div>' : '') + '</div>' +
         '<div class="lc-actions"><button type="button" class="lc-collect" aria-pressed="' + String(checked) + '" ' + attr + '="' + esc(id) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Collected</span></button>' +
         wpBtn +
+        tripBtn +
         '<button type="button" class="lc-close" data-card-close="" aria-label="Close item card">Close</button></div></div>';
       box.className = "lc-card";
       box.style.borderLeftColor = "";
@@ -4129,13 +4113,7 @@ document.addEventListener("click", function (e) {
     Array.prototype.forEach.call($("category").options, function (o) {
       var ci = CATS.indexOf(o.value);
       var yes = ci >= 0 ? completed.categories[mapIndex][ci] : o.value === "Challenges" ? challengesAll : completed.regions[mapIndex];
-      var suffix = "";
-      if (ci >= 0) {
-        var inRegionCat = regionItems().some(function (i) { return i.cat === ci; });
-        if (!inRegionCat) suffix = " (none here)";
-        else if (showMode === "hundred" && !regionItems().some(function (i) { return i.cat === ci && inView(i); })) suffix = " (not in 100%)";
-      }
-      o.textContent = o.value + suffix + (yes ? " ✓" : "");
+      o.textContent = o.value + (yes ? " ✓" : "");
       o.classList.toggle("completed-option", yes);
     });
     var regionComplete = completed.regions[mapIndex];
@@ -4165,7 +4143,20 @@ document.addEventListener("click", function (e) {
   }
   function legendCatInfo(ci) {
     var region = regionItems().filter(function (it) { return it.cat === ci; });
-    return { count: region.length, inHundred: region.some(inView) };
+    var shown = region.filter(inView);
+    return { count: shown.length, total: region.length, inHundred: shown.length > 0 };
+  }
+  // Drop chip selections for categories that are hidden (no items to show). Never touches ticks.
+  function dropHiddenCatSelections() {
+    if (!selectedCats.length) return;
+    var kept = selectedCats.filter(function (name) {
+      var ci = CATS.indexOf(name);
+      return ci >= 0 && legendCatInfo(ci).count > 0;
+    });
+    if (kept.length === selectedCats.length) return;
+    selectedCats = kept;
+    if (window.__pqwSyncCats) window.__pqwSyncCats(selectedCats);
+    syncCatDropdownFromChips();
   }
   function renderLegendNote() {
     var note = $("legend-note");
@@ -4189,8 +4180,9 @@ document.addEventListener("click", function (e) {
     note.hidden = !html;
   }
   function renderLegend() {
+    dropHiddenCatSelections();
     renderLegendNote();
-    var cats = CATS.map(function (_, i) { return i; });
+    var cats = CATS.map(function (_, i) { return i; }).filter(function (i) { return legendCatInfo(i).count > 0; });
     var k = kind();
     var completedCats = leonidaCompletedGroups(done).categories[mapIndex];
     var hasSelection = selectedCats.length > 0;
@@ -4200,15 +4192,11 @@ document.addEventListener("click", function (e) {
     $("legend").innerHTML = ctrlHtml + cats.map(function (c) {
       var name = CATS[c];
       var info = legendCatInfo(c);
-      var empty = info.count === 0;
-      var notHundred = !empty && showMode === "hundred" && !info.inHundred;
-      var finished = completedCats[c] && !empty;
-      var on = !empty && selectedCats.indexOf(name) >= 0;
-      var cls = "legend-item" + (finished ? " completed" : "") + (on ? " selected" : (hasSelection && !empty ? " dimmed" : "")) + (empty ? " cat-empty" : "") + (notHundred ? " cat-nothundred" : "");
-      var label = esc(name) + ' <span class="legend-count">\u00b7 ' + info.count + "</span>" + (finished ? " \u2713" : "") + (notHundred ? ' <span class="legend-flag">not in 100%</span>' : "");
-      var dis = empty ? ' disabled aria-disabled="true"' : "";
-      var title = empty ? ' title="No items in this region"' : notHundred ? ' title="Not part of the in-game 100%. Tap to switch Show to Everything."' : "";
-      return '<button type="button" class="' + cls + '" data-cat="' + c + '" aria-pressed="' + on + '"' + dis + title + '><span class="dot' + (markerMode !== "pins" ? ' icon-legend' : '') + '" style="' + (markerMode !== "pins" ? '--marker-color:' + esc(catColor(c, k)) : 'background:' + (finished ? "var(--faint)" : catColor(c, k))) + '">' + (markerMode !== "pins" ? markerIcon(c, catColor(c, k), finished, "") : "") + '</span>' + label + "</button>";
+      var finished = completedCats[c];
+      var on = selectedCats.indexOf(name) >= 0;
+      var cls = "legend-item" + (finished ? " completed" : "") + (on ? " selected" : (hasSelection ? " dimmed" : ""));
+      var label = esc(name) + ' <span class="legend-count">\u00b7 ' + info.count + "</span>" + (finished ? " \u2713" : "");
+      return '<button type="button" class="' + cls + '" data-cat="' + c + '" aria-pressed="' + on + '"><span class="dot' + (markerMode !== "pins" ? ' icon-legend' : '') + '" style="' + (markerMode !== "pins" ? '--marker-color:' + esc(catColor(c, k)) : 'background:' + (finished ? "var(--faint)" : catColor(c, k))) + '">' + (markerMode !== "pins" ? markerIcon(c, catColor(c, k), finished, "") : "") + '</span>' + label + "</button>";
     }).join("");
   }
   $("marker-style").value = markerMode;
@@ -4255,7 +4243,6 @@ document.addEventListener("click", function (e) {
     }
     var b = e.target.closest("button[data-cat]");
     if (!b) return;
-    if (b.disabled) return;
     if (cat === "Challenges") {
       cat = "All categories";
       selectedCats = [];
@@ -4264,18 +4251,6 @@ document.addEventListener("click", function (e) {
     var ciTap = Number(b.getAttribute("data-cat"));
     var name = CATS[ciTap];
     if (!name) return;
-    var tapInfo = legendCatInfo(ciTap);
-    if (showMode === "hundred" && tapInfo.count && !tapInfo.inHundred) {
-      if (!window.confirm("Switch Show to Everything?")) return;
-      showMode = "everything";
-      try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) {}
-      if (selectedCats.indexOf(name) < 0) selectedCats = selectedCats.concat([name]);
-      syncCatDropdownFromChips();
-      itemChoice = "";
-      if (window.__pqwSyncCats) window.__pqwSyncCats(selectedCats);
-      renderAll();
-      return;
-    }
     if (selectedCats.indexOf(name) >= 0) selectedCats = selectedCats.filter(function (x) { return x !== name; });
     else selectedCats = selectedCats.concat([name]);
     syncCatDropdownFromChips();
@@ -4870,6 +4845,7 @@ function leonidaSaveSections(next) {
 
   // ---------- Road Trip, Item dropdown, progress header ----------
   var roadState = roadTripLoad();
+  var rtPickMode = false;
   roadState.on = false;
   var roadMode = "";
   var selectedWaypoint = -1;
@@ -5189,7 +5165,7 @@ function leonidaSaveSections(next) {
   var baseRenderPins = renderPins;
   renderPins = function () {
     renderItemDropdown();
-    if (roadState.on) {
+    if (roadState.on && !rtPickMode) {
       applyCategoryColors(colorPrefs);
       var hits = routeHits();
       renderRoadPins(hits);
@@ -5792,7 +5768,7 @@ function leonidaSaveSections(next) {
   function pqwAfterPins() {
     var pinsEl = $("pins");
     pqwDrawHere();
-    if (cat === "Challenges" || roadState.on) return;
+    if (cat === "Challenges" || (roadState.on && !rtPickMode)) return;
     if (itemChoice && itemCategoryChosen()) return;
     var buttons = Array.prototype.slice.call(pinsEl.querySelectorAll("button.pin[data-id]"));
     if (buttons.length < 2) { pqwScalePins(buttons); return; }
@@ -6241,6 +6217,413 @@ function leonidaSaveSections(next) {
     } catch (error) { console.error("Could not restore saved view", error); }
     pqwRestoring = false;
   })();
+
+  // ---------- Road Trip: multi-item route builder ("Pick items") ----------
+  var RTM_KEY = "gta6-leonida-public-roadtrip-multi-v1";
+  var RTM_CAP = 25;
+  var rtm = { pick: false, sel: [], built: false, slug: "", order: [], start: null, end: null, before: null };
+  var rtmMsg = "";
+  function rtmLoad() {
+    try {
+      var o = JSON.parse(window.localStorage.getItem(RTM_KEY) || "null");
+      if (o && typeof o === "object") {
+        rtm.built = o.built === true;
+        rtm.slug = typeof o.slug === "string" ? o.slug : "";
+        rtm.order = Array.isArray(o.order) ? o.order.filter(function (id) { return typeof id === "string"; }) : [];
+        rtm.start = o.start && isFinite(o.start.px) ? { px: +o.start.px, py: +o.start.py, label: String(o.start.label || "Start") } : null;
+        rtm.end = o.end && isFinite(o.end.px) ? { px: +o.end.px, py: +o.end.py } : null;
+      }
+    } catch (e) {}
+  }
+  function rtmSave() {
+    try { window.localStorage.setItem(RTM_KEY, JSON.stringify({ built: rtm.built, slug: rtm.slug, order: rtm.order, start: rtm.start, end: rtm.end })); } catch (e) {}
+  }
+  rtmLoad();
+  function rtmItemPoint(id) {
+    var it = byId[id];
+    if (!it || it.x === undefined || it.y === undefined) return null;
+    return roadTripMapPoint(currentMap(), it.x, it.y);
+  }
+  function rtmHere() {
+    try {
+      var h = typeof pqwHereFor === "function" ? pqwHereFor(currentMap().slug) : null;
+      return h ? roadTripMapPoint(currentMap(), h.x, h.y) : null;
+    } catch (e) { return null; }
+  }
+  function rtmIndex(id) { return rtm.sel.indexOf(id); }
+  function rtmToggle(id) {
+    var it = byId[id];
+    if (!it) return;
+    var i = rtmIndex(id);
+    if (i >= 0) rtm.sel.splice(i, 1);
+    else {
+      if (it.x === undefined || it.y === undefined) { rtmSay("This item has no map location, so it can't be a stop."); return; }
+      if (rtm.sel.length >= RTM_CAP) { rtmSay("A trip can have up to " + RTM_CAP + " stops. Remove one to add another."); return; }
+      rtm.sel.push(id);
+    }
+    rtmMsg = "";
+    rtmRefresh();
+  }
+  function rtmSay(msg) { rtmMsg = msg; rtmRenderFloat(); if (typeof announce === "function") announce(msg); }
+  function rtmEnter() {
+    if (!roadState.on) { roadState.on = true; roadTripSave(roadState); }
+    roadMode = "";
+    rtm.pick = true;
+    rtmMsg = "";
+    if (active || activeChallenge) { active = ""; activeChallenge = ""; try { closeCompactCard(); } catch (e) {} }
+    var menu = $("rt-menu"); if (menu) menu.hidden = true;
+    rtmRefresh();
+    announce("Pick items: tap pins or the + on checklist rows, then Build route.");
+  }
+  function rtmCancelPick() {
+    rtm.pick = false;
+    rtm.sel = [];
+    rtmMsg = "";
+    pqwCloseClusterListSafe();
+    rtmRefresh();
+  }
+  function pqwCloseClusterListSafe() { try { if (typeof pqwCloseClusterList === "function") pqwCloseClusterList(); } catch (e) {} }
+  function rtmRefresh() {
+    renderPins();
+    renderRoadTrip();
+    try { renderList(); } catch (e) {}
+    rtmDecorate();
+  }
+  // straight-line ordering: nearest neighbor + 2-opt
+  function rtmDist(a, b) { return Math.hypot(a.px - b.px, a.py - b.py); }
+  function rtmOptimize(start, stops, end) {
+    var left = stops.slice(), order = [], cur = start;
+    while (left.length) {
+      var bi = 0, bd = Infinity;
+      for (var i = 0; i < left.length; i++) { var d = rtmDist(cur, left[i]); if (d < bd) { bd = d; bi = i; } }
+      cur = left[bi]; order.push(left.splice(bi, 1)[0]);
+    }
+    function cost(o) {
+      var c = 0, p = start;
+      for (var k = 0; k < o.length; k++) { c += rtmDist(p, o[k]); p = o[k]; }
+      if (end) c += rtmDist(p, end);
+      return c;
+    }
+    var improved = true, guard = 0;
+    while (improved && guard++ < 60) {
+      improved = false;
+      for (var a = 0; a < order.length - 1; a++) {
+        for (var b = a + 1; b < order.length; b++) {
+          var cand = order.slice(0, a).concat(order.slice(a, b + 1).reverse(), order.slice(b + 1));
+          if (cost(cand) < cost(order) - 1e-6) { order = cand; improved = true; }
+        }
+      }
+    }
+    return order;
+  }
+  function rtmChooseStart(stops) {
+    var here = rtmHere();
+    if (here) return { px: here.px, py: here.py, label: "You are here" };
+    var pts = roadPoints();
+    if (pts.length && !(rtm.built && rtm.slug === currentMap().slug)) return { px: pts[0].px, py: pts[0].py, label: "Start" };
+    if (rtm.built && rtm.slug === currentMap().slug && rtm.start && rtm.start.label !== "First stop") return rtm.start;
+    return { px: stops[0].px, py: stops[0].py, label: "First stop" };
+  }
+  function rtmChooseEnd() {
+    var pts = roadPoints();
+    if (pts.length > 1 && !(rtm.built && rtm.slug === currentMap().slug)) return { px: pts[pts.length - 1].px, py: pts[pts.length - 1].py };
+    if (rtm.built && rtm.slug === currentMap().slug && rtm.end) return rtm.end;
+    return null;
+  }
+  function rtmApplyRoute() {
+    var pts = [];
+    var stops = rtm.order.map(rtmItemPoint).filter(Boolean);
+    if (rtm.start && rtm.start.label !== "First stop") pts.push({ px: rtm.start.px, py: rtm.start.py });
+    pts = pts.concat(stops);
+    if (rtm.end) pts.push({ px: rtm.end.px, py: rtm.end.py });
+    roadState.routes[rtm.slug] = { points: pts };
+    roadTripSave(roadState);
+  }
+  function rtmBuild(ids, reopt) {
+    var stops = ids.map(function (id) { var p = rtmItemPoint(id); return p ? { id: id, px: p.px, py: p.py } : null; }).filter(Boolean);
+    if (!stops.length) { rtmSay("Select at least one item first."); return; }
+    if (stops.length > RTM_CAP) { rtmSay("A trip can have up to " + RTM_CAP + " stops."); return; }
+    var start = reopt && rtm.start ? rtm.start : rtmChooseStart(stops);
+    var end = reopt ? rtm.end : rtmChooseEnd();
+    if (!rtm.built || rtm.slug !== currentMap().slug) rtm.before = roadPoints();
+    var ordered = rtmOptimize(start, stops, end);
+    rtm.order = ordered.map(function (s) { return s.id; });
+    rtm.start = start; rtm.end = end;
+    rtm.slug = currentMap().slug;
+    rtm.built = true;
+    rtm.pick = false;
+    rtm.sel = [];
+    rtmMsg = "";
+    rtmApplyRoute();
+    rtmSave();
+    rtSheetOpen = true;
+    rtmRefresh();
+  }
+  function rtmActiveHere() { return rtm.built && roadState.on && rtm.slug === currentMap().slug; }
+  function rtmClearTrip(restore) {
+    if (restore && rtm.before) { roadState.routes[rtm.slug] = { points: rtm.before }; roadTripSave(roadState); }
+    else if (rtm.slug) { roadState.routes[rtm.slug] = { points: [] }; roadTripSave(roadState); }
+    rtm.built = false; rtm.order = []; rtm.start = null; rtm.end = null; rtm.before = null;
+    rtmSave();
+    rtmRefresh();
+  }
+  function rtmMiles(px) {
+    var units = px / roadTripPixelsPerUnit(currentMap());
+    var mi = units / 1609.344;
+    return mi < 0.1 ? Math.round(units) + " m" : mi.toFixed(mi < 10 ? 2 : 1) + " mi";
+  }
+  function rtmLegLengths() {
+    var legs = [], prev = null;
+    if (rtm.start && rtm.start.label !== "First stop") prev = rtm.start;
+    var nodes = [];
+    rtm.order.forEach(function (id) { var p = rtmItemPoint(id); if (p) nodes.push(p); });
+    var out = [];
+    nodes.forEach(function (p) {
+      if (!prev) { out.push(0); prev = p; return; }
+      var r = roadTripRoute(currentMap().slug, [prev, p]);
+      out.push(roadTripLength(r.points));
+      prev = p;
+    });
+    var tail = 0;
+    if (rtm.end && prev) tail = roadTripLength(roadTripRoute(currentMap().slug, [prev, rtm.end]).points);
+    return { legs: out, tail: tail };
+  }
+
+  // UI elements
+  var rtmFloat = document.createElement("div");
+  rtmFloat.id = "rtm-float"; rtmFloat.hidden = true; rtmFloat.setAttribute("role", "status");
+  document.querySelector("#map .map-wrap").appendChild(rtmFloat);
+  var rtmStyle = document.createElement("style");
+  rtmStyle.textContent = "#rtm-float{position:absolute;left:8px;right:8px;top:56px;z-index:44;max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;border:1px solid var(--border);background:var(--panel,#fff);color:var(--ink,#111);box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:13px;font-weight:650}" +
+    "#rtm-float[hidden]{display:none}#rtm-float .rtm-count{flex:1 1 auto;min-width:80px}#rtm-float button{min-height:36px;padding:4px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--soft);color:var(--ink);font-weight:700;cursor:pointer}#rtm-float button.rtm-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}#rtm-float .rtm-msg{flex:1 1 100%;font-weight:500;font-size:12px}" +
+    ".rtm-badge{position:absolute;z-index:7;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#ff4fb0;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;line-height:14px;text-align:center;pointer-events:none;transform:translate(4px,-22px);box-sizing:border-box}" +
+    ".rtm-add{flex:0 0 auto;align-self:center;min-width:36px;min-height:36px;margin-right:4px;border-radius:8px;border:1.5px solid var(--accent);background:var(--soft);color:var(--ink);font-weight:800;cursor:pointer}.rtm-add[aria-pressed=true]{background:#ff4fb0;border-color:#ff4fb0;color:#fff}" +
+    ".rtm-crow{display:flex;gap:6px;align-items:center}.rtm-crow .pqw-cluster-row{flex:1}" +
+    ".rtm-stop{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border)}.rtm-stop.done{opacity:.5}.rtm-stop .rtm-n{flex:0 0 26px;height:26px;border-radius:999px;background:#ffd166;color:#3a2a00;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:12px}" +
+    ".rtm-stop .rtm-main{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:2px}.rtm-stop .rtm-main .row-name{display:block;font-weight:650}.rtm-stop.done .rtm-main .row-name{text-decoration:line-through}" +
+    ".rtm-stop button.rtm-mini{min-width:32px;min-height:32px;border-radius:7px;border:1px solid var(--border);background:var(--soft);color:var(--ink);cursor:pointer;padding:0 6px}.rtm-stop .tick{flex:0 0 auto}" +
+    ".rtm-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0}.rtm-head button{min-height:34px;border-radius:8px;border:1px solid var(--border);background:var(--soft);color:var(--ink);font-weight:650;cursor:pointer;padding:4px 10px}.rtm-note{font-size:12px;opacity:.8;flex:1 1 100%}" +
+    "#route-layer .waypoint.rtm-done{opacity:.4}#route-layer .waypoint.rtm-stop{background:#ffd166;color:#3a2a00}";
+  document.head.appendChild(rtmStyle);
+
+  function rtmRenderFloat() {
+    if (!rtm.pick) { rtmFloat.hidden = true; return; }
+    rtmFloat.hidden = false;
+    rtmFloat.innerHTML = '<span class="rtm-count">' + rtm.sel.length + ' selected</span><button type="button" class="rtm-primary" data-rtm-build="1"' + (rtm.sel.length ? "" : " disabled") + '>Build route</button><button type="button" data-rtm-cancel="1">Cancel</button>' + (rtmMsg ? '<span class="rtm-msg">' + esc(rtmMsg) + '</span>' : '<span class="rtm-msg">Tap pins or the + on checklist rows. Up to ' + RTM_CAP + ' stops on this map.</span>');
+  }
+  rtmFloat.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-rtm-build")) rtmBuild(rtm.sel.slice(), false);
+    else if (b.hasAttribute("data-rtm-cancel")) rtmCancelPick();
+  });
+
+  function rtmBadges() {
+    var pinsEl = $("pins");
+    Array.prototype.forEach.call(pinsEl.querySelectorAll(".rtm-badge"), function (b) { b.remove(); });
+    if (!rtm.pick || !rtm.sel.length) return;
+    var m = currentMap();
+    Array.prototype.forEach.call(pinsEl.querySelectorAll("button.pin[data-id]"), function (btn) {
+      var i = rtmIndex(btn.getAttribute("data-id"));
+      if (i < 0) return;
+      var badge = document.createElement("span");
+      badge.className = "rtm-badge"; badge.textContent = String(i + 1);
+      badge.style.left = btn.style.left; badge.style.top = btn.style.top;
+      pinsEl.appendChild(badge);
+    });
+    Array.prototype.forEach.call(pinsEl.querySelectorAll("button.pqw-cluster"), function (btn) {
+      var ids = btn.getAttribute("data-members").split("|");
+      var picked = ids.filter(function (id) { return rtmIndex(id) >= 0; });
+      if (!picked.length) return;
+      var badge = document.createElement("span");
+      badge.className = "rtm-badge"; badge.textContent = picked.length + "✓";
+      badge.style.left = btn.style.left; badge.style.top = btn.style.top;
+      pinsEl.appendChild(badge);
+    });
+  }
+  function rtmDecorateRows() {
+    var rows = document.querySelectorAll("#list .row[data-id]");
+    Array.prototype.forEach.call(rows, function (row) {
+      var old = row.querySelector(".rtm-add");
+      if (!rtm.pick) { if (old) old.remove(); return; }
+      var id = row.getAttribute("data-id");
+      var on = rtmIndex(id) >= 0;
+      if (!old) {
+        old = document.createElement("button");
+        old.type = "button"; old.className = "rtm-add";
+        row.appendChild(old);
+      }
+      old.setAttribute("data-rtm-toggle", id);
+      old.setAttribute("aria-pressed", String(on));
+      old.setAttribute("aria-label", (on ? "Remove from trip: " : "Add to trip: ") + ((byId[id] || {}).name || ""));
+      old.textContent = on ? "✓" : "+";
+    });
+  }
+  function rtmDecorate() { rtmBadges(); rtmDecorateRows(); rtmRenderFloat(); rtmRenderSheet(); rtmLabelWaypoints(); }
+  $("list").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-rtm-toggle]") : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    rtmToggle(b.getAttribute("data-rtm-toggle"));
+  }, true);
+
+  // pin taps in pick mode toggle selection instead of opening the card
+  $("pins").addEventListener("click", function (e) {
+    if (!rtm.pick) return;
+    var c = e.target.closest ? e.target.closest("button.pqw-cluster") : null;
+    if (c) {
+      e.stopPropagation(); e.preventDefault();
+      pqwOpenClusterList(c.getAttribute("data-members").split("|"));
+      return;
+    }
+    var b = e.target.closest ? e.target.closest("button.pin[data-id]") : null;
+    if (!b) return;
+    e.stopPropagation(); e.preventDefault();
+    rtmToggle(b.getAttribute("data-id"));
+  }, true);
+  pqwClusterBox.addEventListener("click", function (e) {
+    if (!rtm.pick) return;
+    var t = e.target.closest ? e.target.closest("[data-rtm-cluster-toggle]") : null;
+    if (t) { e.stopPropagation(); rtmToggle(t.getAttribute("data-rtm-cluster-toggle")); pqwOpenClusterList(pqwClusterList.slice()); return; }
+    var row = e.target.closest ? e.target.closest("[data-pqw-open]") : null;
+    if (row) { e.stopPropagation(); rtmToggle(row.getAttribute("data-pqw-open")); pqwOpenClusterList(pqwClusterList.slice()); }
+  }, true);
+  var rtmPrevOpenCluster = pqwOpenClusterList;
+  pqwOpenClusterList = function (ids) {
+    rtmPrevOpenCluster(ids);
+    if (!rtm.pick) return;
+    Array.prototype.forEach.call(pqwClusterBox.querySelectorAll("[data-pqw-open]"), function (row) {
+      var id = row.getAttribute("data-pqw-open");
+      var on = rtmIndex(id) >= 0;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "rtm-add";
+      btn.setAttribute("data-rtm-cluster-toggle", id);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.textContent = on ? "✓" : "+";
+      var wrap = document.createElement("div"); wrap.className = "rtm-crow";
+      row.parentNode.insertBefore(wrap, row); wrap.appendChild(row); wrap.appendChild(btn);
+    });
+  };
+
+  // show normal pins (with clustering) while picking
+  rtPickMode = false;
+  var rtmPrevRenderPins = renderPins;
+  renderPins = function () {
+    rtPickMode = rtm.pick && roadState.on;
+    try { rtmPrevRenderPins(); } finally { rtPickMode = false; }
+    try { rtmBadges(); rtmDecorateRows(); rtmRenderFloat(); } catch (e) { console.error("Pick items refresh failed", e); }
+  };
+  var rtmPrevRenderList = renderList;
+  renderList = function () { rtmPrevRenderList(); try { rtmDecorateRows(); } catch (e) {} };
+
+  // sheet
+  function rtmRenderSheet() {
+    if (!rtmActiveHere()) { if (rtm.sheetShown) { rtm.sheetShown = false; } return; }
+    rtm.sheetShown = true;
+    var list = $("route-list");
+    var lens = rtmLegLengths();
+    var total = lens.legs.reduce(function (a, b) { return a + b; }, 0) + lens.tail;
+    var doneCount = rtm.order.filter(function (id) { return !!done[id]; }).length;
+    $("route-count").textContent = "Trip: " + rtm.order.length + " stop" + (rtm.order.length === 1 ? "" : "s") + " · ~" + rtmMiles(total) + " · " + doneCount + " done";
+    var startLabel = rtm.start ? rtm.start.label : "Start";
+    var html = '<div class="rtm-head"><button type="button" data-rtm-reopt="1">Re-optimize</button><button type="button" data-rtm-edit="1">Pick items</button><button type="button" data-rtm-clear="1">Clear trip</button>' +
+      '<span class="rtm-note">Starts at ' + esc(startLabel) + (rtm.end ? ", ends at your Destination" : "") + '. Distances follow roads where possible and are approximate (about 1 game unit = 1 m). Stops are on this map only.</span></div>';
+    html += rtm.order.map(function (id, i) {
+      var it = byId[id] || { name: id, cat: 0 };
+      var isDone = !!done[id];
+      return '<div class="rtm-stop' + (isDone ? " done" : "") + '" data-rtm-stop="' + i + '">' +
+        '<button type="button" class="tick" data-rtm-tick="' + esc(id) + '" aria-pressed="' + isDone + '" aria-label="' + (isDone ? "Untick " : "Tick ") + esc(it.name) + '">' + (isDone ? "✓" : "") + '</button>' +
+        '<span class="rtm-n">' + (i + 1) + '</span>' +
+        '<button type="button" class="rtm-main" data-rtm-open="' + esc(id) + '"><span class="row-name">' + esc(it.name) + '</span><span class="row-how">' + esc(CATS[it.cat] || "") + (i === 0 && startLabel === "First stop" ? " · start" : " · +" + rtmMiles(lens.legs[i] || 0)) + '</span></button>' +
+        '<button type="button" class="rtm-mini" data-rtm-up="' + i + '" aria-label="Move up"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+        '<button type="button" class="rtm-mini" data-rtm-down="' + i + '" aria-label="Move down"' + (i === rtm.order.length - 1 ? " disabled" : "") + '>↓</button>' +
+        '<button type="button" class="rtm-mini" data-rtm-remove="' + i + '" aria-label="Remove stop">✕</button></div>';
+    }).join("");
+    if (rtm.end) html += '<div class="rtm-note">Destination · +' + rtmMiles(lens.tail) + '</div>';
+    list.innerHTML = html;
+    $("route-list").hidden = !rtSheetOpen;
+    $("route-sheet-toggle").setAttribute("aria-expanded", String(rtSheetOpen));
+    $("route-sheet-chev").textContent = rtSheetOpen ? "▾" : "▸";
+  }
+  function rtmLabelWaypoints() {
+    if (!rtmActiveHere()) return;
+    var offset = (rtm.start && rtm.start.label !== "First stop") ? 1 : 0;
+    Array.prototype.forEach.call(document.querySelectorAll("#route-layer [data-waypoint]"), function (w) {
+      var i = Number(w.getAttribute("data-waypoint")) - offset;
+      if (i < 0 || i >= rtm.order.length) return;
+      w.textContent = String(i + 1);
+      w.classList.add("rtm-stop");
+      w.classList.toggle("rtm-done", !!done[rtm.order[i]]);
+    });
+  }
+  var rtmPrevRenderRoadTrip = renderRoadTrip;
+  renderRoadTrip = function () {
+    rtmPrevRenderRoadTrip();
+    try {
+      var pickBtn = $("rt-pick");
+      if (pickBtn) { pickBtn.classList.toggle("active", rtm.pick); pickBtn.setAttribute("aria-pressed", String(rtm.pick)); }
+      rtmRenderSheet(); rtmLabelWaypoints(); rtmRenderFloat();
+    } catch (e) { console.error("Trip sheet failed", e); }
+  };
+  $("route-list").addEventListener("click", function (e) {
+    if (!rtmActiveHere()) return;
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.hasAttribute("data-rtm-tick")) { e.stopPropagation(); toggleTick(t.getAttribute("data-rtm-tick")); return; }
+    if (t.hasAttribute("data-rtm-open")) {
+      e.stopPropagation();
+      var oid = t.getAttribute("data-rtm-open");
+      setActive(oid, false); focusMapPoint(rtmItemPoint(oid)); return;
+    }
+    if (t.hasAttribute("data-rtm-up") || t.hasAttribute("data-rtm-down")) {
+      e.stopPropagation();
+      var i = Number(t.getAttribute(t.hasAttribute("data-rtm-up") ? "data-rtm-up" : "data-rtm-down"));
+      var j = t.hasAttribute("data-rtm-up") ? i - 1 : i + 1;
+      if (j < 0 || j >= rtm.order.length) return;
+      var tmp = rtm.order[i]; rtm.order[i] = rtm.order[j]; rtm.order[j] = tmp;
+      rtmApplyRoute(); rtmSave(); rtmRefresh(); return;
+    }
+    if (t.hasAttribute("data-rtm-remove")) {
+      e.stopPropagation();
+      rtm.order.splice(Number(t.getAttribute("data-rtm-remove")), 1);
+      if (!rtm.order.length) { rtmClearTrip(false); return; }
+      rtmApplyRoute(); rtmSave(); rtmRefresh(); return;
+    }
+    if (t.hasAttribute("data-rtm-reopt")) { e.stopPropagation(); var keep = rtm.order.slice(); rtm.built = true; rtmBuildKeep(keep); return; }
+    if (t.hasAttribute("data-rtm-edit")) { e.stopPropagation(); rtm.sel = rtm.order.slice(); rtmEnter(); return; }
+    if (t.hasAttribute("data-rtm-clear")) { e.stopPropagation(); rtmClearTrip(false); return; }
+  }, true);
+  function rtmBuildKeep(ids) {
+    var stops = ids.map(function (id) { var p = rtmItemPoint(id); return p ? { id: id, px: p.px, py: p.py } : null; }).filter(Boolean);
+    var ordered = rtmOptimize(rtm.start || stops[0], stops, rtm.end);
+    rtm.order = ordered.map(function (s) { return s.id; });
+    rtmApplyRoute(); rtmSave(); rtmRefresh();
+  }
+
+  // bar + menu entry
+  (function () {
+    var row = document.querySelector("#rt-bar .rt-row");
+    if (row) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "rt-btn"; b.id = "rt-pick"; b.setAttribute("aria-pressed", "false"); b.textContent = "Pick items";
+      row.insertBefore(b, $("rt-bar-more"));
+      b.addEventListener("click", function () { if (rtm.pick) rtmCancelPick(); else rtmEnter(); });
+    }
+    var clear = $("rt-clear");
+    if (clear) clear.addEventListener("click", function () { if (rtm.built && rtm.slug === currentMap().slug) { rtm.built = false; rtm.order = []; rtmSave(); rtmRefresh(); } });
+    var clear2 = $("roadtrip-clear");
+    if (clear2) clear2.addEventListener("click", function () { if (rtm.built && rtm.slug === currentMap().slug) { rtm.built = false; rtm.order = []; rtmSave(); rtmRefresh(); } });
+  })();
+  // card button
+  $("active-card").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-card-addtrip]") : null;
+    if (!b) return;
+    var id = b.getAttribute("data-card-addtrip");
+    if (!rtm.pick) { rtm.sel = rtm.built && rtm.slug === currentMap().slug ? rtm.order.slice() : []; rtmEnter(); }
+    if (rtmIndex(id) < 0) rtmToggle(id);
+    announce("Added to trip selection.");
+  });
+  // region change cancels picking (selections are per map)
+  $("region").addEventListener("change", function () { if (rtm.pick) { rtm.pick = false; rtm.sel = []; } });
+
   $("item").addEventListener("change", function () { window.setTimeout(pqwSaveView, 0); });
 
 })();
@@ -6248,7 +6631,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b10";
+ var BUILD_ID="20261230-b11";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
