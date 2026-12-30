@@ -265,6 +265,15 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 #list [hidden]{display:none!important}
 #list button.checklist-toggle:focus-visible,.section-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .challenge-group>summary{min-height:48px;touch-action:manipulation}
+#missables{margin-top:16px;margin-bottom:16px;overflow-wrap:anywhere}
+#missables>summary{min-height:44px;touch-action:manipulation}
+#missables .missable-top{padding:8px 10px;background:var(--soft);border-radius:8px;font-size:14px;line-height:21px}
+#missables .missable-deadline,#missables .missable-spot{font-size:14px;line-height:20px;color:var(--text)}
+#missables .missable-tag{display:inline-block;margin-left:4px;padding:0 6px;border:1px solid var(--warn-border);background:var(--warn-bg);color:var(--warn);border-radius:10px;font-size:12px;line-height:18px;font-weight:600;vertical-align:middle;text-decoration:none}
+#missables .tick{position:relative}
+#missables .tick::after{content:"";position:absolute;inset:-8px -5px}
+#missables [data-missable-row]{padding-top:10px;padding-bottom:10px}
+
 </style>
 </head>
 <body>
@@ -415,6 +424,14 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 <div id="challenge-list"></div>
 <p class="small muted" style="margin-top:10px">Sources: <a href="https://www.powerpyx.com/gta-6-all-challenges-guide/" target="_blank" rel="noopener noreferrer">PowerPyx</a>, <a href="https://gtaplaybook.com/gta6/challenges/" target="_blank" rel="noopener noreferrer">GTA Playbook</a> and <a href="https://gtavi-vice.com/guides/gta-6-challenges" target="_blank" rel="noopener noreferrer">GTAVI Vice</a>. Choose Challenges in the Category dropdown above the map to see challenge locations on that regional map.</p>
 </section>
+<details class="panel" id="missables" data-missables="1">
+<summary><span>Missables</span> <span class="small muted" id="missables-total"></span></summary>
+<p class="missable-top">Nothing on the 100% checklist is permanently missable; these are extras. No mission replay — keep a manual save.</p>
+<p class="small muted">Missables have their own count, like Challenges and Unlockables. They are not added to the in-game 100% or the main checklist bar. Entries shared with the map use the same check mark.</p>
+<div class="section-controls" data-section-controls="missables"><button type="button" data-missables-all="close">Collapse all</button><button type="button" data-missables-all="open">Expand all</button></div>
+<div id="missables-chapters"></div>
+</details>
+
 <details class="panel" id="unlockables">
 <summary>Unlockables</summary>
 <p>Rewards unlocked by a goal: shooting range medals, liveries, hobby milestones, challenges and secret unlocks. Only unlocks a source names are listed; single-source items are flagged. Ticks save on this device.</p>
@@ -2959,6 +2976,98 @@ function leonidaEstimateSpot(item, challenge, area) {
   return "Est.: " + where.replace(/[.]+$/, "") + ".";
 }
 const leonidaCardCache = /* @__PURE__ */ Object.create(null);
+const LEONIDA_MISSABLES_KEY = "gta6-leonida-public-missables-v1";
+const LEONIDA_MISSABLE_CHAPTERS = ["1", "2", "3", "4", "any"];
+const LEONIDA_MISSABLES = [{ "id": "missable:kn-mag-ashes", "link": "kn-mag-ashes", "name": "Ashes of Glory", "chapter": "1", "category": "Magazine/book", "region": "Key Lento north (Leonida Keys)", "spot": "Jason's bedroom, on the cabinet next to his bed.", "deadline": "Before finishing Chapter 1 (before Tourist Trap)", "later": "Can be gotten elsewhere: Also on a kitchen table in La Perle, north of Tyrone's apartment. The title itself is not lost, only this copy.", "tag": "", "note": "" }, { "id": "missable:kn-mag-lethal", "link": "kn-mag-lethal", "name": "Lethal By Design", "chapter": "1", "category": "Magazine/book", "region": "Key Lento north (Leonida Keys)", "spot": "Jason's house, on the circular table by the kitchen (VI Field Guide: living room table).", "deadline": "Before finishing Chapter 1 (before Tourist Trap)", "later": "Can be gotten elsewhere: Another copy in an Ocean Beach apartment block north of the park. The title itself is not lost, only this copy.", "tag": "", "note": "" }, { "id": "missable:kn-mag-orca", "link": "kn-mag-orca", "name": "Orca: A Whole Different Animal", "chapter": "1", "category": "Magazine/book", "region": "Key Lento north (Leonida Keys)", "spot": "Jason's house, on the table under the window behind the kitchen.", "deadline": "Before finishing Chapter 1 (before Tourist Trap)", "later": "Can be gotten elsewhere: Another copy in Chicky's Tiki Bar in Southwind. The title itself is not lost, only this copy.", "tag": "", "note": "" }, { "id": "missable:kn-mag-bodycopy", "link": "kn-mag-bodycopy", "name": "Body Copy", "chapter": "1", "category": "Magazine/book", "region": "Key Lento north (Leonida Keys)", "spot": "Jason's house: outside on the back deck/balcony, next to the gym weights. Peach Palm Drive.", "deadline": "Before finishing Chapter 1 (before Tourist Trap)", "later": "Can be gotten elsewhere: Also on the rack in the 247 store in Hamlet. The title itself is not lost, only this copy.", "tag": "", "note": "" }, { "id": "missable:kn-mag-offhook1", "link": "kn-mag-offhook1", "name": "Off the Hook", "chapter": "1", "category": "Magazine/book", "region": "Key Lento north (Leonida Keys)", "spot": "Workshop/tool shed underneath Jason's house, on the workbench.", "deadline": "Before finishing Chapter 1 (before Tourist Trap)", "later": "Can be gotten elsewhere: Also on the rack in the 247 store in Key Lento. The title itself is not lost, only this copy.", "tag": "", "note": "" }, { "id": "missable:kn-meditation", "link": "kn-meditation", "name": "Balcony meditation at Jason's house", "chapter": "1", "category": "Meditation", "region": "Key Lento north", "spot": "On the wooden balcony deck of Jason's house. After Down to Earth, one morning Lucia says she is going to meditate; follow her out and choose Accept.", "deadline": "Before finishing Chapter 1", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Disputed", "note": "" }, { "id": "missable:side-shirley", "link": "side-shirley", "name": "Shirley: Get Shirley's Rum, then Steal the Scooter", "chapter": "1", "category": "Side mission / stranger", "region": "Key Lento, next to Jason's house", "spot": "Talk to Shirley, Jason's neighbour. Rum: pick up the bottle at Three Sheets Liquor (on her tab). The scooter job opens later (can be right after Island Dreams, or some days later); check the map's Exploration list near the house.", "deadline": "Before starting Tourist Trap (end of Chapter 1)", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:veh-shirleys-penumbra", "link": "", "name": "Shirley's Penumbra", "chapter": "1", "category": "Vehicle", "region": "Key Lento", "spot": "Parked outside Shirley's pink house near Jason's place; she lets you use it after both of her errands.", "deadline": "Before starting Tourist Trap", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:veh-ue-enduro-kayak", "link": "", "name": "Ultimate Edition Dinka Enduro and Crest Kayak", "chapter": "1", "category": "Vehicle", "region": "Key Lento, Jason's house", "spot": "Bike in the driveway underneath the house; kayak at the boat ramp.", "deadline": "Before starting Tourist Trap", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Unconfirmed", "note": "Ultimate Edition only." }, { "id": "missable:side-clock-out", "link": "", "name": "Clock Out", "chapter": "1", "category": "Side mission / stranger", "region": "Key Lento Community Center", "spot": "Jason. Lucia calls after Day Release, during the day: accept and reach the Key Lento Community Center in a car before 4 PM.", "deadline": "During Chapter 1, same in-game day as the call", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "The call doesn't come in every game." }, { "id": "missable:side-get-lucias-clothes", "link": "", "name": "Get Lucia's Clothes", "chapter": "1", "category": "Side mission / stranger", "region": "Key Lento, Manatee's Rest bar", "spot": "After Feng Shui, answer Andy's call, meet her at Manatee's Rest, take the bag of clothes and stow it in a vehicle Jason owns.", "deadline": "Before leaving to pick up Lucia in Coming Home", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:cloth-lucia-yacht-sunglasses", "link": "", "name": "Lucia's sunglasses (yacht)", "chapter": "1", "category": "Outfit / accessory", "region": "Day Release yacht", "spot": "During Day Release, on the yacht's middle deck, before going down to Mattia: talk to the two guests at the railing at the top of the stairs.", "deadline": "During Day Release, before finding Mattia", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:ee-bikini-girl", "link": "ee-white-bikini-girl-from-the-trailer", "name": "Bikini Girl from Trailer 1 (Easter egg encounter)", "chapter": "1", "category": "Easter egg", "region": "Day Release yacht", "spot": "During Day Release, explore the yacht party before going to Mattia (sources differ: back of the yacht vs top deck at the front).", "deadline": "During Day Release", "later": "Whether it can be gotten later is unknown.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:side-ring-the-bell", "link": "", "name": "Ring the Bell! (White Rusty Anchor T-Shirt and Cap)", "chapter": "1", "category": "Side mission / outfit", "region": "Key Lento, The Rusty Anchor", "spot": "On the drive to the marina for Swamped, Cal texts that he is going to The Rusty Anchor: go before meeting Brian, drink with him, choose Give Ride Home and help him up his stairs. Cal later texts; collect the white shirt and cap free at the bar's Merch prompt.", "deadline": "Before meeting Brian in Swamped", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:fence-donnie-drop", "link": "", "name": "Donnie's narcotics drop (better early fence)", "chapter": "1", "category": "Fence", "region": "Key Lento south, behind Donnie's trailer", "spot": "Sell narcotics at Donnie's drop behind his trailer.", "deadline": "Before Swamped ends", "later": "Other fences open later.", "tag": "", "note": "" }, { "id": "missable:uw-donnie-boat-ref", "link": "uw-donnie-boat-ref", "name": "Donnie's Lost Drugs", "chapter": "1", "category": "Side mission / stranger", "region": "Off Corsair Key", "spot": "Jason, after Swamped: take a boat to the pink search area off Corsair Key, dive to Donnie's sunken boat and bring the bag to Brian's lockup ($1,200).", "deadline": "Before starting Tourist Trap", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:ks-donnie-gun", "link": "ks-donnie-gun", "name": "Donnie's H&L .38", "chapter": "1", "category": "Weapon variant", "region": "Key Lento south, Donnie's trailer by the Badger tower", "spot": "During Don Gone: open the trunk of Donnie's car and take the revolver before getting rid of the car. Stowing the bag and taking the gun are separate actions.", "deadline": "During Don Gone", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:ks-donnie-glasses", "link": "ks-donnie-glasses", "name": "Donnie's Aviators", "chapter": "1", "category": "Outfit / accessory", "region": "Key Lento south, Donnie's trailer", "spot": "Bathroom shelf by the bedroom door in Donnie's trailer during Don Gone. Put them on and save them at a wardrobe.", "deadline": "During Don Gone", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:item-macizo-cigars", "link": "", "name": "Macizo cigars (3)", "chapter": "1", "category": "Consumable", "region": "Key Lento, Mandy's house (Pipework)", "spot": "At the end of Pipework, Mandy throws the box out; leave on foot and pick it up off the ground near the street.", "deadline": "During Pipework, before driving off", "later": "Whether it can be gotten later is unknown.", "tag": "", "note": "" }, { "id": "missable:cloth-andys-jacket", "link": "", "name": "Andy's Jacket (Lucia)", "chapter": "1", "category": "Outfit / accessory", "region": "Home Sweet Home escape", "spot": "During Home Sweet Home, call Andy during the escape and reach her car without being spotted.", "deadline": "During Home Sweet Home", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:cloth-lucia-necklace", "link": "", "name": "Lucia's engraved gold necklace", "chapter": "1", "category": "Outfit / accessory", "region": "Key Lento, The Siren's Chest", "spot": "After Feng Shui, have Jason order it for $475 at The Siren's Chest (Buy Lucia a Necklace).", "deadline": "Before Coming Home", "later": "If you bought it and left it at the Starlet Motel, pay the rent in Chapter 2 to get it back.", "tag": "", "note": "" }, { "id": "missable:kn-cloth-yardsale", "link": "kn-cloth-yardsale", "name": "Key Lento yard sale clothing (Gator Howling Moon T-Shirt, retro low-tops, round glasses)", "chapter": "1", "category": "Outfit / accessory", "region": "Key Lento north, across from Jason's house (Peach Palm Drive)", "spot": "Driveway yard sale with balloons across from Jason's house; Mrs. Sharleen (some call her Shelley) sells the three items.", "deadline": "Before finishing Chapter 1", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:cash-ch1", "link": "", "name": "Pocket cash, BuckMe checking and Jason's cash stash", "chapter": "1", "category": "Cash", "region": "Key Lento, Jason's house", "spot": "Put up to $5,000 into Family Savings before the end; spend the rest on guns/clothes, which are kept.", "deadline": "Before starting Tourist Trap", "later": "Not available later.", "tag": "Disputed", "note": "" }, { "id": "missable:cash-arnold", "link": "", "name": "$10,000 from Arnold (Hey Arnold!)", "chapter": "1", "category": "Cash", "region": "Key Lento pier", "spot": "At Key Lento pier during Hey Arnold!, spare Arnold or do nothing.", "deadline": "Choice during Hey Arnold!", "later": "Not available later.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:kn-mag-cowboy", "link": "kn-mag-cowboy", "name": "The Cowboy's Prayer Is To Die Young (Brian's Boat Works copy)", "chapter": "1", "category": "Magazine/book", "region": "Key Lento north, Brian's Boat Works", "spot": "Inside the main marina building, in the office.", "deadline": "Possibly before finishing Chapter 1", "later": "Can be gotten elsewhere: other copies pinned in Lummox County and Millport.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:ch2-mag-helpme", "link": "", "name": "Help Me Help You Help Me (Starlet Motel copy)", "chapter": "2", "category": "Magazine/book", "region": "Port Gellhorn, Starlet Motel", "spot": "On the table/desk in the motel reception.", "deadline": "Before starting Checking Out (end of Chapter 2)", "later": "Can be gotten elsewhere: another copy in the house next to Andy's in Belville.", "tag": "", "note": "" }, { "id": "missable:ch2-mag-wizardwang", "link": "", "name": "Children of Wizard Wang (Starlet Motel copy)", "chapter": "2", "category": "Magazine/book", "region": "Port Gellhorn, Starlet Motel", "spot": "On a table in the motel cafeteria, by the radio.", "deadline": "Before starting Checking Out", "later": "Can be gotten elsewhere: another copy at the back of the Dr Froogal store in Stockyard.", "tag": "", "note": "" }, { "id": "missable:ch2-card-vicki", "link": "", "name": "Vicki card", "chapter": "2", "category": "Collectible card", "region": "Port Gellhorn, Starlet Motel", "spot": "On the floor by the toilet in the motel office bathroom.", "deadline": "Before starting Checking Out", "later": "Possibly available later: Also on a roof in Southside, Vice City (Neon Atlas).", "tag": "Disputed", "note": "" }, { "id": "missable:ch2-card-maravilla", "link": "", "name": "Victor Maravilla card", "chapter": "2", "category": "Collectible card", "region": "Port Gellhorn, Starlet Motel", "spot": "On the fridge in the motel kitchen/cafeteria.", "deadline": "Before starting Checking Out", "later": "Possibly available later: Same card (Corkers 2) on a bench outside the restrooms in Ambrosia (VI Field Guide).", "tag": "Disputed", "note": "" }, { "id": "missable:ch2-card-bryson", "link": "", "name": "Bryson Powers card", "chapter": "2", "category": "Collectible card", "region": "Port Gellhorn, Starlet Motel", "spot": "On top of a washing machine in the motel laundry room.", "deadline": "Before starting Checking Out", "later": "Possibly available later: Same card (Narcos 1) in a lifeguard hut on Vice Beach (VI Field Guide).", "tag": "Disputed", "note": "" }, { "id": "missable:ch2-lucia-necklace", "link": "", "name": "Lucia's necklace back from Linda", "chapter": "2", "category": "Outfit / accessory", "region": "Port Gellhorn, Starlet Motel reception", "spot": "If Jason bought the necklace in Chapter 1, Lucia left it with Linda as collateral. Pay the rent ($900 cash, more if late) at reception.", "deadline": "Before starting Checking Out", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:ch2-vicki-dance", "link": "", "name": "Vicki's dance at Delights Cabaret", "chapter": "2", "category": "Activity / scene", "region": "Port Gellhorn, Delights Cabaret", "spot": "Go to the club straight after Girls' Trip, before starting another story mission, and wait for her set.", "deadline": "Right after Girls' Trip, before the next story mission", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:ch2-ambulance-chaser", "link": "", "name": "Ambulance Chaser (Move the Ambulance)", "chapter": "2", "category": "Side mission / stranger", "region": "Port Gellhorn, barn near the Starlet Motel", "spot": "Objective is on the map from the start of Chapter 2; go to the barn where the ambulance was stashed.", "deadline": "Before starting Slam Dunk", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:ch2-wyman-car", "link": "", "name": "Help Wyman with his car", "chapter": "2", "category": "Side mission / stranger", "region": "Port Gellhorn, Starlet Motel parking lot", "spot": "Wyman is working on his car in the lot; hold the throttle steady.", "deadline": "Before starting Checking Out", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:ch2-shotgun-bed", "link": "", "name": "Shotgun on the motel bed", "chapter": "2", "category": "Weapon", "region": "Port Gellhorn, Starlet Motel room", "spot": "During Checking Out, a shotgun lies on the bed in your room; pick it up as Jason before going outside.", "deadline": "During Checking Out", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Unconfirmed", "note": "MetaForge reports this was the Gutterball Moreland 850, which is also available at Kingpin Bowling." }, { "id": "missable:ch2-kyle", "link": "", "name": "Kyle's jobs (McKittrick Farm)", "chapter": "2", "category": "Side mission / stranger", "region": "McKittrick Farm, east of the Starlet Motel", "spot": "During Check Out McKittrick Farm, keep Kyle safe and prevent the plane from crashing to keep his later jobs available.", "deadline": "During Check Out McKittrick Farm", "later": "Later retry reported: return to the farm and steal the plane.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:side-alvan-mine-guns", "link": "", "name": "Missing Persons / Alvan West murder case: three mine guns (Island Poacher FF-50, Mahi Nipper .38, Mason & Keen Longshot)", "chapter": "2", "category": "Weapon (route-dependent)", "region": "Port Gellhorn; mine near Dawson Dam / Mount Kalaga (Lummox County)", "spot": "Start from the Missing Persons posters in the Starlet Motel reception and find the warehouse across the road east of Moses's garage. Go to the final meeting alone (one character), then loot the three guns in the mine tunnels.", "deadline": "Route choice at the final trophy-room meeting (quest opens Chapter 2; not tied to a chapter end)", "later": "The guns can be gotten elsewhere: Island Poacher FF-50 from the Hyde Island hunt, Mahi Nipper .38 at Chuck's Tackle & Shot in Key Lento, and Mason & Keen Longshot at Big Shots.", "tag": "", "note": "" }, { "id": "missable:side-alvan-glasses", "link": "", "name": "Alvan's glasses", "chapter": "2", "category": "Outfit / accessory", "region": "Alvan West quest, Port Gellhorn / mine", "spot": "Port Gellhorn warehouse or the mine, during the Alvan West quest. Guides differ: some say go with Lucia and search as Jason at the warehouse; others say take the solo route to the mine.", "deadline": "Route choice at the final meeting", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Disputed", "note": "" }, { "id": "missable:side-killer-karen-sanchez", "link": "nm-t-0565", "name": "Killer Karen (Lake Bonner serial killer): Maibatsu Memorial Sanchez", "chapter": "3", "category": "Vehicle", "region": "Lake Bonner, Waning Sands", "spot": "At night, go ALONE as Jason or Lucia (it won't start with both together). Find the four victims, then the killer's garage on the northwest side; the dirt bike is there. Register it to keep it.", "deadline": "After Meet the Heders (needs the Cut-Off Tool); no chapter deadline reported", "later": "Not story-locked; just requires going alone.", "tag": "", "note": "" }, { "id": "missable:ch3-mag-passion", "link": "", "name": "Passion B.C. (Bayside apartment copy)", "chapter": "3", "category": "Magazine/book", "region": "Vice City, Bayside apartment", "spot": "Next to the bathtub.", "deadline": "Before finishing Chapter 3 (before The Cartel Heist)", "later": "Can be gotten elsewhere: another copy in a motel room east of the Fast Cash pawn shop in Little Cuba.", "tag": "", "note": "" }, { "id": "missable:ch3-mag-twopricks", "link": "", "name": "Two Pricks in the Bush (Bayside apartment copy)", "chapter": "3", "category": "Magazine/book", "region": "Vice City, Bayside apartment", "spot": "On the table in front of the TV.", "deadline": "Before finishing Chapter 3", "later": "Can be gotten elsewhere: another copy in a house on the northwest road in Capri.", "tag": "", "note": "" }, { "id": "missable:nm-p4-sv-pfister-vanessas-growler", "link": "nm-p4-sv-pfister-vanessas-growler", "name": "Vanessa's Growler and Del Rio Boulevard Garage", "chapter": "3", "category": "Vehicle", "region": "La Perle, next to Auntie's Place off Del Rio Boulevard", "spot": "In the Bayside apartment, unlock Vanessa's laptop (password Muffins, Queen, 15; clues in the apartment) and read the message with code 92665. Enter 92665 on the keypad of the garage beside Auntie's Place.", "deadline": "Before finishing Chapter 3", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "The exact cut-off is disputed: the end of The Cartel Heist or the start of Chapter 4." }, { "id": "missable:ch3-1010-cheetah", "link": "", "name": "1010 murals Snapmatic post, Southside Storage and 1010 Cheetah", "chapter": "3", "category": "Vehicle / activity", "region": "Salton, Southside Storage on SW 6th St", "spot": "After Dealer's Choice, open Snapmatic, find the @1010 'New 1010 X Grotti Collab' post and read the comments. Photograph all five 1010 murals, then enter 1010 at the garage keypad.", "deadline": "During Chapter 3, before The Cartel Heist (exact cut-off disputed)", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Disputed", "note": "" }, { "id": "missable:side-yago", "link": "side-yago", "name": "Race Against Yago (and Yago's Elegy)", "chapter": "3", "category": "Side mission / stranger", "region": "Vice City, Salton / Little Cuba", "spot": "Timed (hourglass) race that appears after Yago's earlier street races (Bumper to Bumper). Do it as soon as it appears. Finishing the chain (Brother to Brother) gives Yago's Elegy.", "deadline": "Soon after it appears in Chapter 3 (VI Field Guide: before Meet the Heders)", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Disputed", "note": "" }, { "id": "missable:ch3-dubious-provenance", "link": "", "name": "Dubious Provenance parts 2-3: Crowex Octane 'Bobby Ambrose' watch and '32 Hustler", "chapter": "3", "category": "Side mission / outfit / vehicle", "region": "Capri antique store; Halifax's storage unit (Ambrosia)", "spot": "Give Halifax the statue the first time he asks to get the watch; the later parts lead to his storage unit with the Hustler. If you turned him down, an optional call stays open until Chapter 3 ends.", "deadline": "Before finishing Chapter 3", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "Guides disagree on the watch's name: Crowex Octane 'Bobby Ambrose' or a 1972 Crowex Chronograph." }, { "id": "missable:uw-montys-1922", "link": "uw-montys-1922", "name": "Monty's 1922", "chapter": "3", "category": "Weapon variant", "region": "Watson Bay warehouse", "spot": "In The Missing Link: gold pistol on the floor of the photo room. Go back for it before leaving the warehouse with Andrea. Lucia only.", "deadline": "During The Missing Link, before leaving the warehouse", "later": "Conditionally available later beside the pool, according to some guides; otherwise only an older manual save.", "tag": "", "note": "" }, { "id": "missable:nm-p4-uw-gils-kalinga-50", "link": "nm-p4-uw-gils-kalinga-50", "name": "Gil's Kalinga .50 (and $1,500)", "chapter": "3", "category": "Weapon variant", "region": "Stockyard, Raul's planning room", "spot": "After Safe Word, accept the safecracking practice with Nicole and finish all three stages.", "deadline": "Before starting The Cartel Heist", "later": "Can try again before The Cartel Heist: return as Lucia and open the practice safe.", "tag": "", "note": "" }, { "id": "missable:ch3-boobie-bricks", "link": "", "name": "Boobie's bricks ($3,500)", "chapter": "3", "category": "Cash", "region": "Bricked Up drug den", "spot": "Red bag near the end of the table in the first room.", "deadline": "During Bricked Up", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:ch3-perfect-heist", "link": "", "name": "The Perfect Heist ($150,000)", "chapter": "3", "category": "Cash / bonus", "region": "The Cartel Heist", "spot": "Do the prep missions cleanly and take all ten big cash stacks before the alarm.", "deadline": "During The Cartel Heist", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:ch3-dre-song", "link": "", "name": "Dre'Quan's song choice (Dealer's Choice)", "chapter": "3", "category": "Choice", "region": "Dealer's Choice", "spot": "Don't interrupt Dre'Quan's recording session at the start.", "deadline": "During Dealer's Choice", "later": "Not available later; only an older manual save can restore the chance.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:ch3-yhotel-cars", "link": "", "name": "Y Hotel driveway cars", "chapter": "3", "category": "Vehicle", "region": "Vice Beach, Y Hotel", "spot": "High-end cars park outside the Y Hotel.", "deadline": "Before Chapter 4", "later": "Similar cars exist elsewhere.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:side-shayna", "link": "", "name": "This Is a Free Call From\u2026 (Shayna)", "chapter": "4", "category": "Side mission / stranger", "region": "Hamlet prison", "spot": "Lucia only. Shayna can phone from late Chapter 3; go straight to the prison when she does.", "deadline": "Soon after Shayna's call (hourglass, limited time)", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:side-bad-driver", "link": "", "name": "Bad Driver! (Felipe) and Felipe's Impaler", "chapter": "4", "category": "Side mission / vehicle", "region": "Millport, Lummox County", "spot": "Only offered if you didn't get the Perfect Heist. After Party Hard, find Felipe at a bar in Millport. Spare him, then complete Collect Felipe's Gift for his Impaler by the chapel at Lost Heaven Cemetery.", "deadline": "Before starting Power Play", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:uw-dwnplys-k17", "link": "uw-dwnplys-k17", "name": "DWNPLY's K17", "chapter": "4", "category": "Weapon variant", "region": "Washington Beach, Club VYB", "spot": "At the end of Headliners, choose to stay at Club VYB, then go back to the club's back room.", "deadline": "At the end of Headliners", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:uw-franciscos-lmg6", "link": "uw-franciscos-lmg6", "name": "Francisco's LMG-6", "chapter": "4", "category": "Weapon variant", "region": "Vice City, VCIA Takedown last fight", "spot": "Lying on the ground during the last fight. Pick it up as Jason before getting in the van.", "deadline": "During VCIA Takedown", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:nm-p4-uw-petes-kz-59", "link": "nm-p4-uw-petes-kz-59", "name": "Pete's KZ-59", "chapter": "4", "category": "Weapon variant", "region": "Waning Sands, Sundown Private Airfield hangar", "spot": "Jason only. During Pilot Pete's first job, Passing the Torch: on the table behind the red door in the hangar. Take it before flying off.", "deadline": "During Passing the Torch", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:veh-dragon-gate-furia", "link": "nm-t-0566", "name": "Dragon Gate Furia", "chapter": "4", "category": "Vehicle", "region": "Vice Beach, Y Hotel valet", "spot": "Sleep at the Y Hotel and leave through the lobby in the morning; on one day a driver pulls up in it.", "deadline": "Before finishing Chapter 4", "later": "Whether it can be gotten later is unknown.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:veh-kds-sfb1000", "link": "", "name": "KD's SFB 1000 (Dre'Quan's Gift)", "chapter": "4", "category": "Vehicle", "region": "La Perle, alley behind the Pay 'n' Spray", "spot": "A few in-game days after Photo/Shoot, Dre'Quan texts; collect the bike behind the garage and register it.", "deadline": "Before finishing Chapter 4 (reported: locks after Sunset)", "later": "Whether it can be gotten later is unknown.", "tag": "Disputed", "note": "" }, { "id": "missable:veh-ue-squalo", "link": "", "name": "Ultimate Edition Shitzu Squalo", "chapter": "4", "category": "Vehicle", "region": "Washington Beach canal dock near the Y Hotel", "spot": "From Chapter 4, find it under Personal in the map index.", "deadline": "Chapter 4 (disputed)", "later": "Whether it can be gotten later is unknown.", "tag": "Unconfirmed", "note": "Ultimate Edition only." }, { "id": "missable:veh-dre-cheetah", "link": "", "name": "Grotti Cheetah (Dre'Quan mission)", "chapter": "4", "category": "Vehicle", "region": "Chapter 4 Dre'Quan mission", "spot": "Take the car during the mission.", "deadline": "During the mission", "later": "Whether it can be gotten later is unknown.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:nm-find-marabunta-grande-hobo-shotgun-stash", "link": "nm-find-marabunta-grande-hobo-shotgun-stash", "name": "Marabunta Grande Hobo", "chapter": "any", "category": "Weapon variant", "region": "Hamlet, storage building/warehouse behind the Hamlet pawn shop", "spot": "Follow the screams: a gang holds the manager inside; the sawed-off is in a weapon case in the side office.", "deadline": "Only while this random event is running; take it before leaving", "later": "Event may recur, but not documented.", "tag": "", "note": "" }, { "id": "missable:nm-p2-uw-cpd-moreland-850", "link": "nm-p2-uw-cpd-moreland-850", "name": "CPD Moreland 850", "chapter": "any", "category": "Weapon variant", "region": "Capri", "spot": "After Coffee Break (Chapter 2): in central Capri get a 1-2 star wanted level or be confronted by local police, and surrender. Break out of the cage, then take the shotgun from the open trunk of the police car/SUV.", "deadline": "Before leaving the By Invitation Only encounter", "later": "Reportedly available later: return to the house where you were held and check the backyard chairs.", "tag": "", "note": "" }, { "id": "missable:uw-furry-dw9", "link": "uw-furry-dw9", "name": "Furry DW-9", "chapter": "any", "category": "Weapon variant", "region": "Crosstown", "spot": "No Paws Clause: night encounter after 9 PM, police surrounding a man in a fox costume. Give him a ride, then pick the gun over the cash.", "deadline": "During the encounter; choose the gun", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:nm-p4-uw-island-poacher-ff-50", "link": "nm-p4-uw-island-poacher-ff-50", "name": "Island Poacher FF-50 (Hyde Island)", "chapter": "any", "category": "Weapon variant", "region": "Hyde Island, north of Lummox County", "spot": "Hyde Island: go alone at night; after the hunt, take the gun before going to the boathouse.", "deadline": "During the Hyde Island hunt", "later": "Also available elsewhere: in the mine on the solo route of the Alvan West quest.", "tag": "", "note": "" }, { "id": "missable:nm-p4-uw-hellspawn-comshot-12", "link": "nm-p4-uw-hellspawn-comshot-12", "name": "Hellspawn Comshot 12", "chapter": "any", "category": "Weapon variant", "region": "North Port Gellhorn, Circles of Hell house; campsite", "spot": "Chapter 2 or later, alone, late at night when the garage is open. Complete the Circles of Hell encounter, then pick up the shotgun leaning against the throne at the campsite before leaving.", "deadline": "Before leaving the campsite", "later": "Disputed whether it can be gotten later: one report says you can redo it at the campsite at night.", "tag": "Disputed", "note": "" }, { "id": "missable:nm-p4-uw-brainwasher-1922", "link": "nm-p4-uw-brainwasher-1922", "name": "Brainwasher 1922", "chapter": "any", "category": "Weapon variant", "region": "Bobcat Key, Big Pine bunker", "spot": "Chapter 3 secret: Project Rumba. Finish it and pick up the pistol next to the TV in the brainwashing room before leaving.", "deadline": "Before leaving the bunker", "later": "Possibly available later: Beebom says you can exit and retry the program later.", "tag": "Disputed", "note": "" }, { "id": "missable:nm-p4-uw-hunters-laird-350", "link": "nm-p4-uw-hunters-laird-350", "name": "Hunter's Laird 350", "chapter": "any", "category": "Weapon variant", "region": "Grassrivers / near Hamlet", "spot": "Random roadside encounter: drive the injured hunter to the hospital.", "deadline": "During the encounter", "later": "Encounter can respawn (GameRiv).", "tag": "Disputed", "note": "" }, { "id": "missable:cloth-clive-bucket-hat", "link": "", "name": "Clive's Bucket Hat", "chapter": "any", "category": "Outfit / accessory", "region": "Bring Out the Chimp dock", "spot": "At the end of Bring Out the Chimp, pick it up from the ground beside the empty cage before leaving.", "deadline": "Before leaving the dock", "later": "Whether it can be gotten later is unknown.", "tag": "", "note": "" }, { "id": "missable:cloth-bunny-pajamas", "link": "", "name": "Lucia's Bunny Pajamas", "chapter": "any", "category": "Outfit / accessory", "region": "Freddie's bunker, north shore of Lake Leonida", "spot": "Start Retest Freddie's Defenses as Lucia without Jason, and choose Stay at the hurricane warning (call Jason first to avoid a relationship hit).", "deadline": "One-time encounter", "later": "Not available later; only an older manual save can restore the chance.", "tag": "", "note": "" }, { "id": "missable:cloth-hollow-earth", "link": "", "name": "Hollow Earth T-Shirt and Dig The Truth T-Shirt", "chapter": "any", "category": "Outfit / accessory", "region": "Hollow Earth stall off Swamp Cabbage Road, northwest of the Emerald Springs Store", "spot": "Buy them ($40 each) at the stall.", "deadline": "Buy on your first visit; the stall later falls into a sinkhole (trigger unconfirmed)", "later": "Whether it can be gotten later is unknown.", "tag": "Unconfirmed", "note": "" }, { "id": "missable:nm-p2-uw-convict-kalinga-50", "link": "nm-p2-uw-convict-kalinga-50", "name": "Convict Kalinga .50", "chapter": "any", "category": "Weapon variant (character-dependent, not story-locked)", "region": "Shed/mine tunnel north of Leonida State Prison", "spot": "Enter the shed ALONE as Jason or Lucia; with both there the door stays locked.", "deadline": "No deadline; enter alone", "later": "Available at any time if you go alone.", "tag": "", "note": "" }];
+const LEONIDA_MISSABLE_TOP = "Nothing on the 100% checklist is permanently missable; these are extras. No mission replay \u2014 keep a manual save.";
+const LEONIDA_MISSABLE_COUNT_NOTE = "Missables have their own count, like Challenges and Unlockables. They are not added to the in-game 100% or the main checklist bar. Entries shared with the map use the same check mark.";
+let leonidaMissableState = null;
+function leonidaMissableChapter(ch) {
+  return ch === "any" ? "Any chapter" : "Chapter " + ch;
+}
+function leonidaMissablesGet() {
+  if (!leonidaMissableState) {
+    leonidaMissableState = {};
+    try {
+      const v = JSON.parse(window.localStorage.getItem(LEONIDA_MISSABLES_KEY) || "{}");
+      if (v && typeof v === "object" && !Array.isArray(v)) leonidaMissableState = v;
+    } catch (e) {
+    }
+  }
+  return leonidaMissableState;
+}
+function leonidaMissablesSave(next) {
+  leonidaMissableState = next;
+  try {
+    window.localStorage.setItem(LEONIDA_MISSABLES_KEY, JSON.stringify(next));
+  } catch (e) {
+    return false;
+  } finally {
+    leonidaMissablesNotify();
+  }
+  return true;
+}
+const leonidaMissableListeners = [];
+function leonidaMissablesNotify() {
+  leonidaMissableListeners.slice().forEach((f) => f());
+}
+function leonidaMissableLink(m) {
+  return m.link ? ITEMS.find((i) => i.id === m.link) : null;
+}
+function leonidaMissableChecked(m, main) {
+  return leonidaMissableLink(m) ? !!main[m.link] : leonidaMissablesGet()[m.id] === true;
+}
+function leonidaMissableCount(main, ch) {
+  return LEONIDA_MISSABLES.filter((m) => (!ch || m.chapter === ch) && leonidaMissableChecked(m, main)).length;
+}
+function leonidaMissableStandalone() {
+  return LEONIDA_MISSABLES.filter((m) => !leonidaMissableLink(m));
+}
+function leonidaMissableExport() {
+  return leonidaMissableStandalone().filter((m) => leonidaMissablesGet()[m.id] === true).map((m) => m.id);
+}
+function leonidaMissableValidate(v) {
+  if (v === void 0) return null;
+  if (!Array.isArray(v) || v.some((id) => typeof id !== "string")) throw new Error("The progress file contains invalid missables.");
+  const out = {};
+  leonidaMissableStandalone().forEach((m) => {
+    if (v.indexOf(m.id) >= 0) out[m.id] = true;
+  });
+  return out;
+}
+function leonidaMissableImport(v, merge) {
+  if (!v) return;
+  leonidaMissablesSave(merge ? { ...leonidaMissablesGet(), ...v } : { ...v });
+}
+function leonidaMissablesBulk(next, open) {
+  next["missables:section"] = open;
+  LEONIDA_MISSABLE_CHAPTERS.forEach((ch) => {
+    next["missables:chapter:" + ch] = open;
+  });
+  return next;
+}
+function leonidaMissableSetAll(open) {
+  leonidaSaveSections(leonidaMissablesBulk({ ...leonidaSections() }, open));
+  leonidaMissablesNotify();
+}
+function leonidaMissableSetSection(key, open) {
+  leonidaSaveSections({ ...leonidaSections(), [key]: open });
+  leonidaMissablesNotify();
+}
+function leonidaMissableCardTag(item, challenge, tags) {
+  if (challenge || !item) return;
+  const m = LEONIDA_MISSABLES.find((x) => x.link && x.link === item.id);
+  if (!m || m.id === "missable:nm-p2-uw-convict-kalinga-50") return;
+  const label = "Missable: " + m.deadline + (m.tag ? " (" + m.tag + ")" : "");
+  const existing = tags.findIndex((t) => /^Missable\b/.test(t));
+  if (existing < 0) {
+    const at = tags[0] === "100%" ? 1 : 0;
+    tags.splice(at, 0, label);
+  } else if (tags[existing] === "Missable") {
+    tags[existing] = label;
+  }
+}
+
 function leonidaCardTags(item, challenge) {
   const tags = [];
   const text = [leonidaCardText(item.name), leonidaCardText(challenge ? item.req : item.how), challenge ? leonidaCardText(item.tip) : "", leonidaCardText(item.flag)].join(". ");
@@ -2988,6 +3097,7 @@ function leonidaCardTags(item, challenge) {
     value = value.replace(/[.]+$/, "").trim();
     if (value && !/^(?:Road|Street|unknown|none|n\/a)$/i.test(value)) tags.push(value);
   }
+  leonidaMissableCardTag(item, challenge, tags);
   return tags;
 }
 function leonidaCardData(item, challenge, area) {
@@ -3419,6 +3529,8 @@ function leonidaSaveSections(next) {
       } else {
         var openSections = t.getAttribute("data-checklist-all") === "open";
         filteredItems().forEach(function (i) { nextSections[prefix + i.cat] = openSections; });
+        leonidaMissablesBulk(nextSections, openSections);
+        window.setTimeout(leonidaMissablesNotify, 0);
         focusSelector = '[data-checklist-all="' + (openSections ? "open" : "close") + '"]';
       }
       leonidaSaveSections(nextSections);
@@ -3663,7 +3775,8 @@ function leonidaSaveSections(next) {
     var payload = {
       format: EXPORT_FORMAT, version: 1, exportedAt: new Date().toISOString(),
       collected: ITEMS.filter(function (it) { return done[it.id]; }).map(function (it) { return it.id; }),
-      challenges: CHALLENGES.filter(function (c) { return leonidaGetChallenges()[c.id] === true; }).map(function (c) { return c.id; })
+      challenges: CHALLENGES.filter(function (c) { return leonidaGetChallenges()[c.id] === true; }).map(function (c) { return c.id; }),
+      missables: leonidaMissableExport()
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
@@ -3710,7 +3823,8 @@ function leonidaSaveSections(next) {
         if (CHALLENGES.some(function (c) { return c.id === id; })) challengeData[id] = true;
       });
     }
-    return { data: out, ignored: ignored, challenges: challengeData };
+    var missableData = obj && obj.format === EXPORT_FORMAT ? leonidaMissableValidate(obj.missables) : null;
+    return { data: out, ignored: ignored, challenges: challengeData, missables: missableData };
   }
   function openDialog(d) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
   function closeDialog(d) { if (d.close) d.close(); else d.removeAttribute("open"); }
@@ -3724,6 +3838,7 @@ function leonidaSaveSections(next) {
       if (mode === "merge") Object.assign(nextChallenges, leonidaGetChallenges());
       leonidaSetChallenges(nextChallenges);
     }
+    if (pendingImport.missables) leonidaMissableImport(pendingImport.missables, mode === "merge");
     var ignored = pendingImport.ignored;
     pendingImport = null;
     closeDialog($("import-dialog"));
@@ -3741,7 +3856,7 @@ function leonidaSaveSections(next) {
     reader.onload = function () {
       try {
         pendingImport = parseImport(String(reader.result));
-        if (countDone(done) > 0 || (pendingImport.challenges && Object.keys(leonidaGetChallenges()).length > 0)) {
+        if (countDone(done) > 0 || (pendingImport.challenges && Object.keys(leonidaGetChallenges()).length > 0) || (pendingImport.missables && leonidaMissableExport().length > 0)) {
           $("import-message").textContent = "This file contains " + countDone(pendingImport.data) + " ticked entries. You currently have " + countDone(done) + ". Replace your current progress, or merge to keep all ticks from both.";
           openDialog($("import-dialog"));
         } else finishImport("replace");
@@ -3808,6 +3923,7 @@ function leonidaSaveSections(next) {
     var open = b.getAttribute("data-challenges-all") === "open";
     CHALLENGE_CATS.forEach(function (g) { collapsedChallengeCats[g] = !open; });
     saveChallengeSections();
+    leonidaMissableSetAll(open);
     Array.prototype.forEach.call($("challenge-list").querySelectorAll("details[data-challenge-group]"), function (d) { d.open = open; });
   });
   $("hide-done").addEventListener("click", renderChallenges);
@@ -4198,7 +4314,8 @@ function leonidaSaveSections(next) {
     var pct = ITEMS.length ? Math.round(ticked / ITEMS.length * 100) : 0;
     var ch = leonidaChallengeBefore(leonidaGetChallenges()).all;
     var un = UNLOCKS.filter(function (u) { return unlockDone[u[0]]; }).length;
-    $("checklist-progress-text").textContent = "Checklist: " + ticked + " / " + ITEMS.length + " (" + pct + "%) · Challenges " + ch + " / 80 · Unlockables " + un + " / " + UNLOCKS.length;
+    $("checklist-progress-text").textContent = "Checklist: " + ticked + " / " + ITEMS.length + " (" + pct + "%) · Challenges " + ch + " / 80 · Unlockables " + un + " / " + UNLOCKS.length + " · Missables " + leonidaMissableCount(done) + " / " + LEONIDA_MISSABLES.length;
+    if (typeof refreshMissables === "function") refreshMissables();
     $("checklist-progress-fill").style.width = pct + "%";
     var note = $("hundred-note");
     if (note) {
@@ -4399,6 +4516,92 @@ function leonidaSaveSections(next) {
     renderItemDropdown();
     if (roadState.on) renderPins();
   });
+
+  // ---------- Missables ----------
+  function renderMissables() {
+    var root = $("missables");
+    if (!root) return;
+    var state = leonidaSections();
+    var total = leonidaMissableCount(done);
+    root.open = state["missables:section"] === true;
+    $("missables-total").textContent = total + "/" + LEONIDA_MISSABLES.length;
+    $("missables-chapters").innerHTML = LEONIDA_MISSABLE_CHAPTERS.map(function (ch) {
+      var rows = LEONIDA_MISSABLES.filter(function (m) { return m.chapter === ch; });
+      var count = leonidaMissableCount(done, ch);
+      var open = state["missables:chapter:" + ch] === true;
+      var body = rows.map(function (m) {
+        var checked = leonidaMissableChecked(m, done);
+        var link = leonidaMissableLink(m);
+        return '<div class="unlock-row" data-missable-row="' + esc(m.id) + '">' +
+          '<button type="button" class="tick unlock-tick" data-missable-tick="' + esc(m.id) + '" aria-pressed="' + checked + '" aria-label="' + esc((checked ? "Untick " : "Tick ") + m.name) + '">' + (checked ? "✓" : "") + '</button>' +
+          '<div class="unlock-main"><div class="row-name' + (checked ? " checked" : "") + '">' + esc(m.name) +
+          (m.tag ? ' <span class="missable-tag">' + esc(m.tag) + '</span>' : '') + '</div>' +
+          '<div class="missable-deadline"><strong>When:</strong> ' + esc(m.deadline) + '</div>' +
+          '<div class="missable-spot"><strong>Where:</strong> ' + esc(m.region) + ' — ' + esc(m.spot) + '</div>' +
+          '<div class="row-how">' + esc(m.later) + '</div>' +
+          (m.note ? '<div class="row-how">' + esc(m.note) + '</div>' : '') +
+          (link ? '<div class="row-how">Same check mark as map item: ' + esc(link.name) + '</div>' : '') +
+          '</div></div>';
+      }).join("");
+      return '<details class="challenge-group" data-missable-group="' + ch + '"' + (open ? " open" : "") + '><summary><span>' + esc(leonidaMissableChapter(ch)) + '</span><strong>' + count + '/' + rows.length + '</strong></summary>' + body + '</details>';
+    }).join("");
+  }
+  var missablesReady = false;
+  function refreshMissables() {
+    if (!missablesReady) return;
+    var root = $("missables");
+    var focused = document.activeElement;
+    var tick = focused && root.contains(focused) ? focused.getAttribute("data-missable-tick") : null;
+    var group = focused && root.contains(focused) && focused.tagName === "SUMMARY" ? focused.parentElement.getAttribute("data-missable-group") : null;
+    renderMissables();
+    if (tick) {
+      Array.prototype.forEach.call(root.querySelectorAll("[data-missable-tick]"), function (b) {
+        if (b.getAttribute("data-missable-tick") === tick) b.focus({ preventScroll: true });
+      });
+    } else if (group) {
+      var g = root.querySelector('[data-missable-group="' + group + '"] > summary');
+      if (g) g.focus({ preventScroll: true });
+    }
+  }
+  $("missables").addEventListener("click", function (e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var tick = target.closest("[data-missable-tick]");
+    if (tick) {
+      var id = tick.getAttribute("data-missable-tick");
+      var m = LEONIDA_MISSABLES.find(function (x) { return x.id === id; });
+      if (!m) return;
+      if (leonidaMissableLink(m)) toggleTick(m.link);
+      else {
+        var current = leonidaMissablesGet();
+        var next = Object.assign({}, current, { [m.id]: current[m.id] !== true });
+        if (!leonidaMissablesSave(next)) announce("This browser is not allowing saved progress. Your ticks will last only while this page is open; use Export progress to keep them.");
+      }
+      return;
+    }
+    var bulk = target.closest("[data-missables-all]");
+    if (bulk) {
+      leonidaMissableSetAll(bulk.getAttribute("data-missables-all") === "open");
+      return;
+    }
+    var summary = target.closest("summary");
+    if (!summary) return;
+    var parent = summary.parentElement;
+    if (parent === $("missables")) {
+      e.preventDefault();
+      leonidaMissableSetSection("missables:section", !parent.open);
+    } else if (parent.hasAttribute("data-missable-group")) {
+      e.preventDefault();
+      leonidaMissableSetSection("missables:chapter:" + parent.getAttribute("data-missable-group"), !parent.open);
+    }
+  });
+  missablesReady = true;
+  leonidaMissableListeners.push(function () {
+    refreshMissables();
+    updateProgressBars();
+  });
+  renderMissables();
+
   updateProgressBars();
   renderItemDropdown();
   renderPins();
