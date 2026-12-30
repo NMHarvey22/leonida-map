@@ -115,6 +115,8 @@ body.roadtrip-active #map-scroll{overflow:auto}
 .row-flag{display:block;font-size:12px;line-height:17px;color:var(--faint)}
 .progress-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 details.panel>summary{cursor:pointer;font-size:19px;font-weight:650}
+main>#share-transfer,main>#notes,main>#about,main>#sources{margin:16px 0}
+#share-transfer-body>.progress-tools:first-child{margin-top:0}
 details.panel[open]>summary{margin-bottom:10px}
 .unlock-row{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--border-soft)}
 .unlock-tick[aria-pressed=true]{background:var(--checked);border-color:var(--checked);color:var(--on-checked)}
@@ -680,7 +682,7 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b4</p>
+<p class="small muted" id="build-info">Build 20261230-b5</p>
 </footer>
 </div>
 
@@ -5803,7 +5805,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b4";
+ var BUILD_ID="20261230-b5";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
