@@ -1,6 +1,6 @@
 /* Change VERSION if you manually edit cached files. */
 "use strict";
-var VERSION = "mapfirst-2769-17-20261230-b9";
+var VERSION = "mapfirst-2769-17-20261230-b10";
 var SCOPE = new URL(self.registration.scope);
 var PREFIX = "leonida-collectibles:" + SCOPE.pathname + ":";
 var CACHE = PREFIX + VERSION;
@@ -33,6 +33,8 @@ var ASSETS = [
   "./maps/clean-hamlet.webp",
   "./maps/clean-capri.webp",
   "./maps/clean-leonida-keys.webp",
+  "./maps/leonida-all.webp",
+  "./maps/clean-leonida-all.webp",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"
