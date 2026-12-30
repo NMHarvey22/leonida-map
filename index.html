@@ -200,7 +200,7 @@ button.pin.bridge-pin{border-radius:2px}
 :root{--marker-size:28px}
 button.pin.icon-pin{width:var(--marker-size)!important;height:var(--marker-size)!important;margin-left:calc(var(--marker-size)/-2)!important;margin-top:calc(var(--marker-size)/-2)!important;border:0!important;background:transparent!important;border-radius:0!important;transform:none!important;display:block;overflow:visible;box-sizing:border-box;z-index:1;color:var(--marker-color)}
 button.pin.icon-pin.icon-active{--marker-size:34px;z-index:5}
-.neon-icon{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;color:var(--marker-color);filter:drop-shadow(0 0 1.5px var(--marker-color)) drop-shadow(0 0 1.3px #100d1d) drop-shadow(0 1px 1.5px #100d1d)}
+.neon-icon{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;color:var(--marker-color);filter:drop-shadow(0 0 1px var(--marker-color)) drop-shadow(0 0 1px #100d1d) drop-shadow(0 1px 1px #100d1d)}
 button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 @media(any-pointer:coarse),(max-width:700px){
  button.pin.icon-pin{width:max(32px,var(--marker-size))!important;height:max(32px,var(--marker-size))!important;margin-left:calc(max(32px,var(--marker-size))/-2)!important;margin-top:calc(max(32px,var(--marker-size))/-2)!important;display:flex;align-items:center;justify-content:center}
@@ -251,6 +251,50 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 .lc-tag{display:inline-block;flex:0 0 auto;font-size:9px;line-height:13px;padding:0 4px;border-radius:3px;background:#24464c;color:#d2e1e1;border:1px solid #45666a}
 #active-card[data-card-error]{position:absolute;left:8px;right:8px;bottom:6px;padding:8px;background:#102c32;color:#fff;border:1px solid #4b777b;border-radius:14px;pointer-events:auto}
 #pins button.pin>.neon-icon{filter:var(--auto-marker-filter,drop-shadow(0 0 1.5px var(--marker-color)) drop-shadow(0 0 1.3px #100d1d) drop-shadow(0 1px 1.5px #100d1d))}
+</style>
+<style id="pqw-style">
+#pqw-tools{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
+#pqw-tools .pqw-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.pqw-search-label{flex:1 1 200px;min-width:0;font-size:13px;color:var(--muted,#b0bacb)}
+#pqw-search{display:block;width:100%;box-sizing:border-box;min-height:40px;margin-top:4px}
+#pqw-tools button,#pqw-here-list button,#pqw-cluster-list button,#pqw-backup-tools button{min-height:40px;border-radius:8px;padding:6px 10px;cursor:pointer}
+#pqw-only100[aria-pressed="true"],#pqw-here-mode[aria-pressed="true"],.pqw-chip[aria-pressed="true"]{background:#8ce7dc;border-color:#8ce7dc;color:#092b29}
+#pqw-results{border:1px solid var(--border,#343e50);border-radius:8px;max-height:260px;overflow:auto;background:var(--soft,#1a1f2b)}
+#pqw-results button{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--border,#343e50);background:transparent;color:inherit;border-radius:0;padding:8px 10px}
+.pqw-row-name{display:block;font-weight:600}
+.pqw-row-sub{display:block;font-size:12px;opacity:.75}
+.pqw-empty{padding:8px 10px}
+#pqw-cats summary{cursor:pointer;min-height:36px;font-size:14px;display:flex;align-items:center}
+#pqw-cat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pqw-chip{border-radius:999px!important;display:inline-flex;align-items:center;gap:6px;min-height:36px!important}
+.pqw-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.pqw-access{font-size:13px;align-items:center!important}
+.pqw-access label{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.pqw-cluster{position:absolute;padding:0;border:none;background:transparent;cursor:pointer;pointer-events:auto;display:flex;align-items:center;justify-content:center;z-index:3;min-height:0}
+.pqw-badge-svg{display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(20,20,40,.45))}
+.pqw-badge-svg.pqw-neon{filter:drop-shadow(0 0 1.5px rgba(88,230,245,.6))}
+.pqw-badge-pins{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;color:#111;font-size:12px;font-weight:800;box-sizing:border-box}
+#pqw-cluster-list{position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:42;max-width:460px;margin:0 auto;max-height:45%;overflow-y:auto;overscroll-behavior:contain;padding:10px;border-radius:12px;border:1px solid #4b777b;background:#102c32;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);box-sizing:border-box;font-size:14px}
+.pqw-cluster-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.pqw-cluster-row{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:none;border-bottom:1px solid #36565b;background:transparent;color:#fff;padding:8px 4px;border-radius:0!important}
+[data-here]{position:absolute;width:0;height:0;pointer-events:none;z-index:6}
+[data-here] svg{position:absolute;left:-8px;top:-14px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.pqw-here-halo{position:absolute;left:-13px;top:-17px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,rgba(245,208,0,.45) 0%,rgba(245,208,0,.22) 55%,rgba(245,208,0,0) 75%);pointer-events:none}
+#pqw-here-list{margin-top:8px;border:1px solid var(--border,#343e50);border-radius:10px;padding:10px}
+.pqw-here-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pqw-near{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;border:none;border-bottom:1px solid var(--border,#343e50);background:transparent;color:inherit;padding:8px 2px;border-radius:0!important}
+#pqw-backup-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.pqw-notice{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:60;box-sizing:border-box;border-radius:12px;padding:8px 12px}
+.pqw-undo{background:#1c1c1c;color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid #555;max-width:520px;margin:0 auto}
+.pqw-undo span{flex:1;min-width:0;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.pqw-undo button{flex:0 0 auto;min-height:40px;white-space:nowrap;color:#fff;border:1px solid #fff;background:transparent;border-radius:8px;padding:6px 12px}
+.pqw-fail{background:#8a1c1c;color:#fff;font-weight:650}
+.pqw-backup{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px));background:#1a1f2b;color:#edf0f6;border:1px solid #343e50;max-width:520px;margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.pqw-backup .pqw-row{display:flex;gap:8px;margin-top:8px}
+body.pqw-contrast #pins button.pin{outline:2px solid #fff;outline-offset:1px}
+body.pqw-contrast #pins button.pin.icon-pin{outline:2px solid #fff;outline-offset:0;border-radius:6px!important}
+body.pqw-large .row,body.pqw-large .small,body.pqw-large p,body.pqw-large li,body.pqw-large dd,body.pqw-large label,body.pqw-large .lc-loc,body.pqw-large .pqw-row-name{font-size:calc(1em * var(--pqw-text,1))}
+#map-scroll{-webkit-touch-callout:none}
 </style>
 <style id="leonida-auto-marker-style">
 #pins button.pin.icon-pin > .neon-icon[style*="--auto-marker-filter"]{filter:var(--auto-marker-filter)}
@@ -1124,6 +1168,19 @@ function leonidaComputeAutoColor(p, cat, marker) {
   }
   return hslHex(hsl[0], Math.max(0, Math.min(1, s)), Math.max(0, Math.min(1, l)));
 }
+function leonidaFade(hex, alpha) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + alpha + ")";
+}
+const LEONIDA_NEON_DIM = 0.7;
+function leonidaDimNeon(hex, marker) {
+  if (marker !== "icons" && marker !== "neon" && marker !== "neon-border") return hex;
+  if (!isHex(hex)) return hex;
+  const hsl = leonidaHsl(hex);
+  return hslHex(hsl[0], hsl[1], Math.max(0, Math.min(1, hsl[2] * LEONIDA_NEON_DIM)));
+}
 function leonidaMarkerFilter(p, marker, color) {
   if (!p || p.autoMatch === false) return void 0;
   const dark = mapIsDark(p);
@@ -1133,7 +1190,7 @@ function leonidaMarkerFilter(p, marker, color) {
     return "drop-shadow(0 0 1px #25212b) drop-shadow(0 0 1.5px " + edge + ") drop-shadow(0 1px 2px " + accent + ")";
   }
   if (marker === "neon" || marker === "icons" || marker === "neon-border") {
-    return "drop-shadow(0 0 1px #100d1d) drop-shadow(0 0 2.5px " + color + ") drop-shadow(0 0 3px " + accent + ")";
+    return "drop-shadow(0 0 1px #100d1d) drop-shadow(0 0 1.7px " + leonidaFade(color, 0.68) + ") drop-shadow(0 0 2px " + leonidaFade(accent, 0.6) + ")";
   }
   if (marker === "radar") return "drop-shadow(0 0 1px #10151c) drop-shadow(0 0 2px " + accent + ")";
   if (marker === "classic") return "drop-shadow(0 0 1px " + accent + ") drop-shadow(0 1px 2px #100d1d)";
@@ -2644,6 +2701,7 @@ function leonidaCountsForHundred(id) {
     var iconColor = ci >= 0 ? catColor(ci, markerMode === "classic" ? "light" : "dark") : color;
     var autoIcon = colorPrefs && colorPrefs.autoMatch !== false;
     if (autoIcon) iconColor = leonidaResolvedMarker(colorPrefs, ci, markerMode, iconColor);
+    iconColor = leonidaDimNeon(iconColor, markerMode);
     var iconFilter = autoIcon ? leonidaMarkerFilter(colorPrefs, markerMode, iconColor) : "";
     return '<svg class="neon-icon marker-' + markerMode + (cls ? " " + cls : "") + '" style="' + (iconColor ? "--marker-color:" + esc(iconColor) : "") + (iconFilter ? ";--auto-marker-filter:" + esc(iconFilter) : "") + '" viewBox="0 0 32 32" aria-hidden="true" focusable="false" data-marker="' + esc(slug) + '" data-collected="' + (collected ? "true" : "false") + '"><use href="#' + prefix + (collected ? "collected-" : "") + slug + '"></use></svg>';
   }
@@ -4605,6 +4663,684 @@ function leonidaSaveSections(next) {
   updateProgressBars();
   renderItemDropdown();
   renderPins();
+
+  // ---------- Quick Wins port (public) ----------
+  var PQW_KEY = "gta6-leonida-public-qw-v1";
+  var PQW_BACKUP_KEY = "gta6-leonida-public-backup-v1";
+  function pqwLoad() {
+    try { var raw = window.localStorage.getItem(PQW_KEY); var o = raw ? JSON.parse(raw) : {}; return o && typeof o === "object" ? o : {}; }
+    catch (e) { return {}; }
+  }
+  var pqw = pqwLoad();
+  var pqwSaveFailed = false;
+  function pqwSave(patch) {
+    for (var k in patch) pqw[k] = patch[k];
+    try { window.localStorage.setItem(PQW_KEY, JSON.stringify(pqw)); }
+    catch (e) { pqwSaveFailed = true; pqwRenderNotices(); }
+  }
+  var pqwPicked = Array.isArray(pqw.cats) ? pqw.cats.filter(function (c) { return CATS.indexOf(c) >= 0; }) : [];
+  var pqwOnly100 = pqw.only100 === true;
+  var pqwText = [1, 1.15, 1.3].indexOf(pqw.textSize) >= 0 ? pqw.textSize : 1;
+  var pqwContrast = pqw.highContrast === true;
+  var pqwPinSize = typeof pqw.pinSize === "number" && pqw.pinSize >= 0.7 && pqw.pinSize <= 2 ? pqw.pinSize : 1;
+  var pqwHereMode = false;
+  var pqwClusterList = [];
+  var pqwUndo = null, pqwUndoTimer = 0, pqwUndoing = false;
+  var pqwBackupNote = "";
+
+  function pqwEl(tag, attrs, html) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    if (html != null) el.innerHTML = html;
+    return el;
+  }
+
+  // ----- controls -----
+  var pqwBox = pqwEl("div", { id: "pqw-tools", "aria-label": "Search, views and accessibility" });
+  pqwBox.innerHTML =
+    '<div class="pqw-row">' +
+      '<label class="pqw-search-label" for="pqw-search">Search all of Leonida' +
+        '<input type="search" id="pqw-search" placeholder="Item, street, or landmark" aria-label="Search all of Leonida" autocomplete="off"></label>' +
+      '<button type="button" id="pqw-only100" aria-pressed="false" title="Show only unticked items that count toward the in-game 100%">100% only</button>' +
+      '<button type="button" id="pqw-here-mode" aria-pressed="false">You are here</button>' +
+    '</div>' +
+    '<div id="pqw-results" role="listbox" aria-label="Search results" hidden></div>' +
+    '<details id="pqw-cats"><summary id="pqw-cats-summary">Categories</summary><div id="pqw-cat-chips" role="group" aria-label="Show several categories"></div></details>' +
+    '<div class="pqw-row pqw-access">' +
+      '<label>Pin size <input type="range" id="pqw-pin-size" min="0.7" max="2" step="0.1" aria-label="Pin size"></label>' +
+      '<label><input type="checkbox" id="pqw-contrast"> High-contrast pin outline</label>' +
+      '<label>Text size <select id="pqw-text-size" aria-label="Text size"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Larger</option></select></label>' +
+    '</div>';
+  var filtersEl = document.querySelector("#map .filters");
+  filtersEl.parentNode.insertBefore(pqwBox, filtersEl.nextSibling);
+
+  var pqwHereBox = pqwEl("div", { id: "pqw-here-list", hidden: "" });
+  var zoombar = document.querySelector("#map .zoombar");
+  zoombar.parentNode.insertBefore(pqwHereBox, zoombar.nextSibling);
+
+  var pqwTools = pqwEl("div", { id: "pqw-backup-tools", class: "progress-tools" });
+  pqwTools.innerHTML = '<button type="button" id="pqw-backup-now">Save a backup now</button><button type="button" id="pqw-restore" hidden>Restore backup</button><span class="small muted" id="pqw-backup-status" role="status"></span>';
+  var progressTools = document.querySelector("#map .progress-tools");
+  progressTools.parentNode.insertBefore(pqwTools, progressTools.nextSibling);
+
+  var pqwNotices = pqwEl("div", { id: "pqw-notices" });
+  document.body.appendChild(pqwNotices);
+
+  var mapWrap = document.querySelector("#map .map-wrap");
+  var pqwClusterBox = pqwEl("div", { id: "pqw-cluster-list", role: "dialog", "aria-label": "Items at this spot", hidden: "" });
+  mapWrap.appendChild(pqwClusterBox);
+
+  // ----- filters: multi-category + 100% only -----
+  var pqwBaseFiltered = filteredItems;
+  filteredItems = function () {
+    var list = pqwBaseFiltered();
+    if (pqwPicked.length) {
+      var ci = catIndex();
+      var q = query.trim().toLowerCase();
+      list = regionItems().filter(function (i) {
+        if (!inView(i)) return false;
+        if (pqwPicked.indexOf(CATS[i.cat]) < 0) return false;
+        if (q.length > 0) {
+          var hay = (i.name + " " + i.how + " " + AREAS[i.area] + " " + CATS[i.cat] + " " + (i.pin || "")).toLowerCase();
+          if (hay.indexOf(q) < 0) return false;
+        }
+        if (hideDone && done[i.id]) return false;
+        return true;
+      });
+      void ci;
+    }
+    if (pqwOnly100) list = list.filter(function (i) { return leonidaCountsForHundred(i.id) && !done[i.id]; });
+    return list;
+  };
+
+  function pqwRenderChips() {
+    var box = $("pqw-cat-chips");
+    box.innerHTML = CATS.map(function (c) {
+      var on = pqwPicked.indexOf(c) >= 0;
+      return '<button type="button" class="pqw-chip" data-pqw-cat="' + esc(c) + '" aria-pressed="' + on + '"><span class="pqw-dot" style="background:' + esc(catColor(CATS.indexOf(c), kind())) + '" aria-hidden="true"></span>' + esc(c) + "</button>";
+    }).join("") + (pqwPicked.length ? '<button type="button" class="pqw-chip" id="pqw-cats-clear">Clear categories</button>' : "");
+    $("pqw-cats-summary").textContent = "Categories" + (pqwPicked.length ? " (" + pqwPicked.length + " selected)" : "");
+  }
+  function pqwSyncButtons() {
+    $("pqw-only100").setAttribute("aria-pressed", String(pqwOnly100));
+    $("pqw-here-mode").setAttribute("aria-pressed", String(pqwHereMode));
+    $("pqw-here-mode").textContent = pqwHereMode ? "Tap the map to place" : "You are here";
+  }
+  $("pqw-cat-chips").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "pqw-cats-clear") pqwPicked = [];
+    else {
+      var c = b.getAttribute("data-pqw-cat");
+      if (!c) return;
+      pqwPicked = pqwPicked.indexOf(c) >= 0 ? pqwPicked.filter(function (x) { return x !== c; }) : pqwPicked.concat([c]);
+    }
+    if (pqwPicked.length && cat === "Challenges") { cat = "All categories"; $("category").value = cat; }
+    itemChoice = "";
+    pqwSave({ cats: pqwPicked });
+    pqwRenderChips();
+    renderAll();
+  });
+  $("pqw-only100").addEventListener("click", function () {
+    pqwOnly100 = !pqwOnly100;
+    pqwSave({ only100: pqwOnly100 });
+    pqwSyncButtons();
+    renderAll();
+  });
+  $("pqw-here-mode").addEventListener("click", function () {
+    pqwHereMode = !pqwHereMode;
+    pqwSyncButtons();
+    announce(pqwHereMode ? "Tap the map to place your You are here marker." : "You are here placement cancelled.");
+  });
+  $("category").addEventListener("change", function () {
+    if (pqwPicked.length) { pqwPicked = []; pqwSave({ cats: [] }); pqwRenderChips(); renderAll(); }
+  });
+  $("legend").addEventListener("click", function (e) {
+    if (pqwPicked.length && e.target.closest && e.target.closest("button[data-cat]")) { pqwPicked = []; pqwSave({ cats: [] }); pqwRenderChips(); renderAll(); }
+  });
+
+  // ----- accessibility -----
+  function pqwApplyAccess() {
+    document.documentElement.style.setProperty("--pqw-text", String(pqwText));
+    document.body.classList.toggle("pqw-large", pqwText > 1);
+    document.body.classList.toggle("pqw-contrast", pqwContrast);
+    document.documentElement.style.setProperty("--pqw-pin", String(pqwPinSize));
+    $("pqw-text-size").value = String(pqwText);
+    $("pqw-contrast").checked = pqwContrast;
+    $("pqw-pin-size").value = String(pqwPinSize);
+  }
+  $("pqw-text-size").addEventListener("change", function () {
+    pqwText = Number(this.value) || 1;
+    pqwSave({ textSize: pqwText });
+    pqwApplyAccess();
+  });
+  $("pqw-contrast").addEventListener("change", function () {
+    pqwContrast = this.checked;
+    pqwSave({ highContrast: pqwContrast });
+    pqwApplyAccess();
+    renderPins();
+  });
+  $("pqw-pin-size").addEventListener("input", function () {
+    pqwPinSize = Number(this.value) || 1;
+    pqwSave({ pinSize: pqwPinSize });
+    pqwApplyAccess();
+    renderPins();
+  });
+
+  // ----- clustering -----
+  function pqwCluster(pins, m, radiusPx) {
+    var pts = pins.map(function (p) { return { p: p, x: p.px / 100 * m.w, y: p.py / 100 * m.h }; });
+    var used = pts.map(function () { return false; });
+    var out = [];
+    for (var i = 0; i < pts.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;
+      var members = [pts[i].p], sx = pts[i].x, sy = pts[i].y;
+      for (var j = i + 1; j < pts.length; j++) {
+        if (used[j]) continue;
+        if (Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y) <= radiusPx) {
+          used[j] = true; members.push(pts[j].p); sx += pts[j].x; sy += pts[j].y;
+        }
+      }
+      var same = members.every(function (mm) { return Math.hypot(mm.px / 100 * m.w - pts[i].x, mm.py / 100 * m.h - pts[i].y) <= 3; });
+      out.push({ px: sx / members.length / m.w * 100, py: sy / members.length / m.h * 100, members: members, sameSpot: same });
+    }
+    return out;
+  }
+  function pqwClusterBadge(cl) {
+    var count = cl.members.length;
+    var first = cl.members[0].item;
+    var sameCat = cl.members.every(function (p) { return p.item.cat === first.cat; });
+    var k = kind();
+    var hit = Math.max(30, Math.min(40, 32 * pqwPinSize));
+    var vis = Math.min(26, Math.round(22 * Math.max(0.8, pqwPinSize)));
+    var base = sameCat ? catColor(first.cat, k) : "";
+    var color = base;
+    if (sameCat && colorPrefs.autoMatch !== false) color = leonidaResolvedMarker(colorPrefs, first.cat, markerMode, base);
+    var style = markerMode;
+    var inner;
+    if (style === "pins") {
+      var pc = sameCat ? (colorPrefs.autoMatch !== false ? leonidaResolvedMarker(colorPrefs, first.cat, "pins", base) : base) : "#E875B5";
+      inner = '<span class="pqw-badge pqw-badge-pins" style="width:' + vis + 'px;height:' + vis + 'px;background:' + esc(pc) + '">' + count + "</span>";
+    } else if (style === "lookalike") {
+      inner = '<svg class="pqw-badge-svg" data-cluster-style="lookalike" viewBox="0 0 32 32" width="' + vis + '" height="' + vis + '" aria-hidden="true"><g transform="translate(4 -.2) scale(.87)"><path d="M8.5 1.5h15c4.2 0 6.8 2.6 6.8 6.8v12.1c0 3.5-1.7 5.7-4.8 6.5l-7.1 1.4L16 30.7l-2.4-2.4-7.1-1.4c-3.1-.8-4.8-3-4.8-6.5V8.3c0-4.2 2.6-6.8 6.8-6.8Z" fill="#a7a3b8" stroke="#14131a" stroke-width="1.8" stroke-linejoin="round"/></g><g transform="translate(-.4 3.8) scale(.88)"><path d="M8.5 1.5h15c4.2 0 6.8 2.6 6.8 6.8v12.1c0 3.5-1.7 5.7-4.8 6.5l-7.1 1.4L16 30.7l-2.4-2.4-7.1-1.4c-3.1-.8-4.8-3-4.8-6.5V8.3c0-4.2 2.6-6.8 6.8-6.8Z" fill="#f5f1e8" stroke="#14131a" stroke-width="1.8" stroke-linejoin="round"/></g><text x="13.7" y="16.8" text-anchor="middle" dominant-baseline="central" fill="#14131a" font-family="Arial,sans-serif" font-size="' + (count >= 10 ? 13 : 17) + '" font-weight="800">' + count + "</text></svg>";
+    } else {
+      var neon = style === "icons", bordered = style === "neon-border", classic = style === "classic", radar = style === "radar";
+      var fill = classic ? "#F5C95B" : neon ? "#58E6F5" : bordered ? "#493080" : radar ? "#247F91" : "#E875B5";
+      var ink = neon ? "#17304D" : bordered ? "#FFFFFF" : "#17213A";
+      if (sameCat && isHex(color) && !radar) {
+        if (neon) { fill = color; ink = leonidaCardInk(fill); }
+        else if (bordered) { fill = mixColor(color, "#302044", 0.65); }
+        else if (classic) { fill = color; ink = leonidaCardInk(fill); }
+      }
+      if (neon || bordered) fill = isHex(fill) ? fill : fill;
+      var stroke = pqwContrast ? (k === "dark" ? "#ffffff" : "#000000") : bordered ? "#58E6F5" : classic ? "#FFF4CF" : neon ? "none" : "#FFFFFF";
+      var fs = count >= 100 ? 9 : count >= 10 ? 12 : 14;
+      if (radar) {
+        inner = '<svg class="pqw-badge-svg pqw-radar" viewBox="0 0 24 24" width="' + vis + '" height="' + vis + '" aria-hidden="true"><path d="M5 21h14" stroke="#8DF5E8" stroke-width="2" stroke-linecap="round"/><text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size="' + fs + '" font-weight="800" fill="#B8FFF4" stroke="#243C70" stroke-width="3" paint-order="stroke">' + count + "</text></svg>";
+      } else {
+        inner = '<svg class="pqw-badge-svg' + (neon || bordered ? " pqw-neon" : "") + '" viewBox="0 0 24 24" width="' + vis + '" height="' + vis + '" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (pqwContrast ? 2.5 : 1.5) + '"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="' + fs + '" font-weight="800" fill="' + ink + '">' + count + "</text></svg>";
+      }
+    }
+    return '<button type="button" class="pqw-cluster" data-cluster="1" data-same-spot="' + (cl.sameSpot ? "1" : "0") + '" data-members="' + esc(cl.members.map(function (p) { return p.item.id; }).join("|")) + '" data-cx="' + cl.px + '" data-cy="' + cl.py + '" aria-label="' + count + ' items grouped' + (cl.sameSpot ? " at this spot" : "") + '" style="left:' + cl.px + "%;top:" + cl.py + "%;width:" + hit + "px;height:" + hit + "px;margin-left:" + (-hit / 2) + "px;margin-top:" + (-hit / 2) + 'px">' + inner + "</button>";
+  }
+  var pqwPrevRenderPins = renderPins;
+  renderPins = function () {
+    pqwPrevRenderPins();
+    try { pqwAfterPins(); } catch (error) { console.error("Could not group map markers", error); }
+  };
+  function pqwAfterPins() {
+    var pinsEl = $("pins");
+    pqwDrawHere();
+    if (cat === "Challenges" || roadState.on) return;
+    if (itemChoice && itemCategoryChosen()) return;
+    var buttons = Array.prototype.slice.call(pinsEl.querySelectorAll("button.pin[data-id]"));
+    if (buttons.length < 2) { pqwScalePins(buttons); return; }
+    var m = currentMap();
+    var showCollected = colorPrefs.showCollectedPins === true;
+    var visible = currentPins().filter(function (p) { return !done[p.item.id] || showCollected; });
+    if (visible.length !== buttons.length) { pqwScalePins(buttons); return; }
+    var inner = $("map-inner");
+    var screenPerMapPx = inner.clientWidth > 0 ? inner.clientWidth / m.w : 1;
+    var radius = 26 / Math.max(screenPerMapPx, 0.01);
+    var clusters = pqwCluster(visible, m, radius);
+    var byIdBtn = {};
+    buttons.forEach(function (b) { byIdBtn[b.getAttribute("data-id")] = b; });
+    var frag = document.createDocumentFragment();
+    var grouped = 0;
+    clusters.forEach(function (cl) {
+      if (cl.members.length > 1) {
+        grouped++;
+        var tmp = document.createElement("div");
+        tmp.innerHTML = pqwClusterBadge(cl);
+        frag.appendChild(tmp.firstChild);
+      } else {
+        var b = byIdBtn[cl.members[0].item.id];
+        if (b) frag.appendChild(b);
+      }
+    });
+    pinsEl.innerHTML = "";
+    pinsEl.appendChild(frag);
+    pqwScalePins(Array.prototype.slice.call(pinsEl.querySelectorAll("button.pin[data-id]")));
+    if (grouped) $("pin-count").textContent = visible.length + " items on this map (" + grouped + " groups) · pinch or use + / − to zoom, drag to pan";
+  }
+  function pqwScalePins(buttons) {
+    if (pqwPinSize === 1) return;
+    buttons.forEach(function (b) {
+      var svg = b.querySelector(".neon-icon");
+      if (svg && b.classList.contains("icon-pin")) {
+        b.style.setProperty("--marker-size", Math.round(28 * pqwPinSize) + "px");
+      } else {
+        var w = parseFloat(b.style.width) || 12;
+        var nw = Math.round(w * pqwPinSize);
+        b.style.width = nw + "px"; b.style.height = nw + "px";
+        b.style.marginLeft = (-nw / 2) + "px"; b.style.marginTop = (-nw / 2) + "px";
+      }
+    });
+  }
+
+  function pqwCloseClusterList() {
+    pqwClusterList = [];
+    pqwClusterBox.hidden = true;
+    pqwClusterBox.innerHTML = "";
+  }
+  function pqwOpenClusterList(ids) {
+    pqwClusterList = ids;
+    if (active) { active = ""; renderActive(); }
+    var rows = ids.map(function (id) {
+      var it = byId[id];
+      if (!it) return "";
+      return '<button type="button" class="pqw-cluster-row" data-pqw-open="' + esc(id) + '"><span class="pqw-dot" style="background:' + esc(catColor(it.cat, kind())) + '" aria-hidden="true"></span><span><span class="pqw-row-name">' + (done[id] ? "✓ " : "") + esc(it.name) + '</span><span class="pqw-row-sub">' + esc(CATS[it.cat]) + "</span></span></button>";
+    }).join("");
+    pqwClusterBox.innerHTML = '<div class="pqw-cluster-head"><strong>' + ids.length + ' items here</strong><button type="button" data-pqw-cluster-close="" aria-label="Close list of items at this spot">Close</button></div>' + rows;
+    pqwClusterBox.hidden = false;
+  }
+  pqwClusterBox.addEventListener("click", function (e) {
+    if (e.target.closest("[data-pqw-cluster-close]")) { pqwCloseClusterList(); return; }
+    var row = e.target.closest("[data-pqw-open]");
+    if (!row) return;
+    var id = row.getAttribute("data-pqw-open");
+    pqwCloseClusterList();
+    setActive(id, false);
+  });
+  $("pins").addEventListener("click", function (e) {
+    var c = e.target.closest ? e.target.closest("button.pqw-cluster") : null;
+    if (!c) return;
+    e.stopPropagation();
+    var ids = c.getAttribute("data-members").split("|");
+    if (c.getAttribute("data-same-spot") === "1" || zoom >= 4.5) { pqwOpenClusterList(ids); return; }
+    var cx = Number(c.getAttribute("data-cx")), cy = Number(c.getAttribute("data-cy"));
+    setZoom(Math.min(5, Math.round((zoom + 1) * 2) / 2));
+    window.setTimeout(function () {
+      var sc = $("map-scroll"), inner = $("map-inner");
+      sc.scrollLeft = Math.max(0, cx / 100 * inner.clientWidth - sc.clientWidth / 2);
+      sc.scrollTop = Math.max(0, cy / 100 * inner.clientHeight - sc.clientHeight / 2);
+    }, 120);
+  }, true);
+  $("pins").addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("button.pin") && pqwClusterList.length) pqwCloseClusterList();
+  });
+
+  // ----- You are here -----
+  function pqwHereFor(slug) {
+    var h = pqw.here && pqw.here[slug];
+    return h && typeof h.x === "number" && typeof h.y === "number" ? h : null;
+  }
+  function pqwGameFromPixel(px, py) {
+    var m = currentMap(), inv = m.m;
+    var det = inv[0] * inv[4] - inv[1] * inv[3];
+    return {
+      x: det ? (inv[4] * (px - inv[2]) - inv[1] * (py - inv[5])) / det : 0,
+      y: det ? (-inv[3] * (px - inv[2]) + inv[0] * (py - inv[5])) / det : 0
+    };
+  }
+  function pqwSetHere(px, py) {
+    var g = pqwGameFromPixel(px, py);
+    var all = Object.assign({}, pqw.here || {});
+    all[currentMap().slug] = g;
+    pqwSave({ here: all });
+    pqwHereMode = false;
+    pqwSyncButtons();
+    pqwDrawHere();
+    pqwRenderHereList();
+    announce("You are here marker placed.");
+  }
+  function pqwDrawHere() {
+    var pinsEl = $("pins");
+    var old = pinsEl.querySelector("[data-here]");
+    if (old) old.remove();
+    var h = pqwHereFor(currentMap().slug);
+    if (!h) return;
+    var m = currentMap();
+    var p = roadTripMapPoint(m, h.x, h.y);
+    var el = pqwEl("div", { "data-here": "1", role: "img", "aria-label": "You are here" });
+    el.style.left = (p.px / m.w * 100) + "%";
+    el.style.top = (p.py / m.h * 100) + "%";
+    el.innerHTML = '<span class="pqw-here-halo" aria-hidden="true"></span><svg viewBox="0 0 32 32" width="16" height="16" aria-hidden="true"><path d="M16 2 L28 28 L16 22 L4 28 Z" fill="#f5d000" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+    pinsEl.appendChild(el);
+  }
+  function pqwCompass(dx, dy) {
+    var ang = Math.atan2(dx, dy) * 180 / Math.PI;
+    var dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    return dirs[Math.round(((ang + 360) % 360) / 45) % 8];
+  }
+  function pqwDist(units) { return units < 1000 ? Math.round(units) + " m" : (units / 1609.344).toFixed(2) + " mi"; }
+  function pqwRenderHereList() {
+    var h = pqwHereFor(currentMap().slug);
+    if (!h) { pqwHereBox.hidden = true; pqwHereBox.innerHTML = ""; return; }
+    var near = regionItems().filter(function (i) { return !done[i.id] && i.x !== undefined && i.y !== undefined && inView(i); }).map(function (i) {
+      var dx = i.x - h.x, dy = i.y - h.y;
+      return { i: i, dist: Math.hypot(dx, dy), dir: pqwCompass(dx, dy) };
+    }).sort(function (a, b) { return a.dist - b.dist; }).slice(0, 5);
+    pqwHereBox.innerHTML = '<div class="pqw-here-head"><strong>Nearest remaining items</strong><button type="button" id="pqw-here-clear">Clear marker</button></div>' +
+      '<div class="small muted">Distances use the estimate of about 1 game unit = 1 m. Not officially confirmed for GTA 6.</div>' +
+      near.map(function (n) { return '<button type="button" class="pqw-near" data-pqw-near="' + esc(n.i.id) + '"><span>' + esc(n.i.name) + '</span><span class="muted">' + n.dir + " · " + pqwDist(n.dist) + "</span></button>"; }).join("");
+    pqwHereBox.hidden = false;
+  }
+  pqwHereBox.addEventListener("click", function (e) {
+    if (e.target.closest("#pqw-here-clear")) {
+      var all = Object.assign({}, pqw.here || {});
+      delete all[currentMap().slug];
+      pqwSave({ here: all });
+      pqwDrawHere();
+      pqwRenderHereList();
+      return;
+    }
+    var b = e.target.closest("[data-pqw-near]");
+    if (!b) return;
+    var id = b.getAttribute("data-pqw-near");
+    var it = byId[id];
+    if (!it) return;
+    if (pqwPicked.length && pqwPicked.indexOf(CATS[it.cat]) < 0) { pqwPicked = []; pqwSave({ cats: [] }); pqwRenderChips(); }
+    if (cat !== "All categories" && catIndex() !== it.cat && !pqwPicked.length) { cat = "All categories"; $("category").value = cat; }
+    renderAll();
+    setActive(id, false);
+    focusMapPoint(itemPixel(id));
+  });
+
+  (function () {
+    var scroll = $("map-scroll");
+    var timer = 0, start = null, placed = false;
+    function cancel() { if (timer) { window.clearTimeout(timer); timer = 0; } }
+    function isPin(t) { return !!(t && t.closest && (t.closest("button") || t.closest("#active-card") || t.closest("#pqw-cluster-list"))); }
+    scroll.addEventListener("pointerdown", function (e) {
+      placed = false;
+      cancel();
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (isPin(e.target)) { start = null; return; }
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY, multi: false };
+      timer = window.setTimeout(function () {
+        timer = 0;
+        if (!start || start.multi) return;
+        var p = mapPixelFromEvent({ clientX: start.x, clientY: start.y });
+        var m = currentMap();
+        if (p.px < 0 || p.py < 0 || p.px > m.w || p.py > m.h) return;
+        // Road Trip is hidden on the public map, so a long press only sets You are here.
+        pqwSetHere(p.px, p.py);
+        placed = true;
+      }, 520);
+    });
+    scroll.addEventListener("pointermove", function (e) {
+      if (start && start.id === e.pointerId && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancel();
+    });
+    function up(e) {
+      cancel();
+      if (placed) { placed = false; start = null; return; }
+      if (start && start.id === e.pointerId && pqwHereMode && e.type === "pointerup") {
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 8 && !isPin(e.target)) {
+          var p = mapPixelFromEvent(e);
+          var m = currentMap();
+          if (p.px >= 0 && p.py >= 0 && p.px <= m.w && p.py <= m.h) pqwSetHere(p.px, p.py);
+        }
+      }
+      start = null;
+    }
+    scroll.addEventListener("pointerup", up);
+    scroll.addEventListener("pointercancel", function () { cancel(); start = null; placed = false; });
+    scroll.addEventListener("contextmenu", function (e) { if (e.target && !isPin(e.target)) e.preventDefault(); });
+  })();
+
+  // ----- global search -----
+  function pqwSearch() {
+    var q = $("pqw-search").value.trim().toLowerCase();
+    var box = $("pqw-results");
+    if (q.length < 2) { box.hidden = true; box.innerHTML = ""; return; }
+    var hits = ITEMS.filter(function (i) {
+      var hay = (i.name + " " + i.how + " " + AREAS[i.area] + " " + CATS[i.cat] + " " + (i.pin || "")).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    var chs = CHALLENGES.filter(function (c) { return (c.name + " " + (c.req || "") + " " + c.cat).toLowerCase().indexOf(q) >= 0; });
+    var html = hits.slice(0, 40).map(function (i) {
+      return '<button type="button" role="option" data-pqw-hit="' + esc(i.id) + '"><span class="pqw-row-name">' + (done[i.id] ? "✓ " : "") + esc(i.name) + '</span><span class="pqw-row-sub">' + esc(CATS[i.cat] + " · " + AREAS[i.area]) + "</span></button>";
+    }).join("") + chs.slice(0, 8).map(function (c) {
+      return '<button type="button" role="option" data-pqw-challenge="' + esc(c.id) + '"><span class="pqw-row-name">' + esc(c.name) + '</span><span class="pqw-row-sub">Challenge · ' + esc(c.cat) + "</span></button>";
+    }).join("");
+    box.innerHTML = html || '<div class="pqw-empty">No matches</div>';
+    box.hidden = false;
+  }
+  $("pqw-search").addEventListener("input", pqwSearch);
+  $("pqw-results").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    $("pqw-search").value = "";
+    $("pqw-results").hidden = true;
+    var ch = b.getAttribute("data-pqw-challenge");
+    if (ch) {
+      cat = "Challenges"; $("category").value = cat;
+      pqwPicked = []; pqwRenderChips();
+      renderAll();
+      showChallengeDetail(ch);
+      focusMapPoint(itemPixel(ch));
+      $("map-scroll").scrollIntoView({ block: "center" });
+      return;
+    }
+    var id = b.getAttribute("data-pqw-hit");
+    var it = byId[id];
+    if (!it) return;
+    var idx = MAPS.findIndex(function (m) { return m.areas.indexOf(it.area) >= 0; });
+    if (idx >= 0 && idx !== mapIndex) {
+      mapIndex = idx;
+      $("region").value = MAPS[idx].label;
+      updateMapImage();
+    }
+    pqwPicked = [];
+    pqwSave({ cats: [] });
+    cat = CATS[it.cat];
+    if (showMode === "hundred" && !leonidaCountsForHundred(id)) {
+      showMode = "everything";
+      try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) {}
+    }
+    if (pqwOnly100 && (!leonidaCountsForHundred(id) || done[id])) { pqwOnly100 = false; pqwSave({ only100: false }); }
+    syncShowCategories();
+    $("category").value = cat;
+    pqwRenderChips();
+    pqwSyncButtons();
+    itemChoice = "";
+    active = "";
+    renderAll();
+    setActive(id, true);
+    var row = document.querySelector('#list [data-row="' + cssEscape(id) + '"]');
+    void row;
+    focusMapPoint(itemPixel(id));
+    pqwSaveView();
+    announce("Showing " + it.name + " in " + MAPS[mapIndex].label + ".");
+  });
+
+  // ----- saved view -----
+  function pqwSaveView() {
+    pqwSave({ mapIndex: mapIndex, cat: cat, item: itemChoice, zoom: zoom });
+  }
+  var pqwRestoring = false;
+  ["region", "category", "item"].forEach(function (id) { $(id).addEventListener("change", function () { if (!pqwRestoring) window.setTimeout(pqwSaveView, 0); }); });
+  ["zoom-in", "zoom-out", "zoom-reset"].forEach(function (id) { $(id).addEventListener("click", function () { window.setTimeout(pqwSaveView, 0); }); });
+  $("map-scroll").addEventListener("pointerup", function () { window.setTimeout(pqwSaveView, 50); });
+  $("legend").addEventListener("click", function () { window.setTimeout(pqwSaveView, 0); });
+
+  // ----- undo + backups -----
+  function pqwSnapshot() {
+    var out = {};
+    [TICK_KEY, KEYS_STORE_KEY, UNLOCK_STORE_KEY, CHALLENGE_STORE_KEY, LEONIDA_MISSABLES_KEY].forEach(function (k) {
+      try { out[k] = window.localStorage.getItem(k); } catch (e) { out[k] = null; }
+    });
+    return out;
+  }
+  function pqwOfferUndo(label, undo) {
+    if (pqwUndoing) return;
+    pqwUndo = { label: label, undo: undo };
+    if (pqwUndoTimer) window.clearTimeout(pqwUndoTimer);
+    pqwUndoTimer = window.setTimeout(function () { pqwUndo = null; pqwUndoTimer = 0; pqwRenderNotices(); }, 5000);
+    pqwRenderNotices();
+  }
+  function pqwNoteTick(wasDone) {
+    if (wasDone) return;
+    var n = (pqw.ticksSinceBackup || 0) + 1;
+    if (n >= 50) {
+      pqwSave({ ticksSinceBackup: 0 });
+      pqwBackupNote = "You have added 50 new ticks since the last reminder. Export a backup so your progress is safe.";
+    } else pqwSave({ ticksSinceBackup: n });
+    pqwRenderNotices();
+  }
+  function pqwHeaderBottom() {
+    var hd = document.querySelector(".app-header");
+    var b = hd ? hd.getBoundingClientRect().bottom : 0;
+    return Math.round(Math.max(0, b) + 8);
+  }
+  function pqwRenderNotices() {
+    var top = pqwHeaderBottom();
+    var html = "";
+    if (pqwSaveFailed) html += '<div role="alert" class="pqw-notice pqw-fail" style="top:max(' + top + 'px, calc(env(safe-area-inset-top, 0px) + 8px))">Saving failed. Your latest ticks may not be kept. Export a backup before leaving this page.</div>';
+    if (pqwUndo) html += '<div role="status" class="pqw-notice pqw-undo" data-undo-toast="1" style="top:max(' + top + 'px, calc(env(safe-area-inset-top, 0px) + 8px))"><span>' + esc(pqwUndo.label) + '</span><button type="button" id="pqw-undo-btn">Undo</button></div>';
+    if (pqwBackupNote) html += '<div role="status" class="pqw-notice pqw-backup" data-backup-reminder="1"><div>' + esc(pqwBackupNote) + '</div><div class="pqw-row"><button type="button" id="pqw-backup-export">Export backup</button><button type="button" id="pqw-backup-dismiss">Dismiss</button></div></div>';
+    pqwNotices.innerHTML = html;
+  }
+  window.addEventListener("scroll", function () { if (pqwUndo || pqwSaveFailed) pqwRenderNotices(); }, true);
+  window.addEventListener("resize", function () { if (pqwUndo || pqwSaveFailed) pqwRenderNotices(); });
+  pqwNotices.addEventListener("click", function (e) {
+    if (e.target.closest("#pqw-undo-btn")) {
+      var u = pqwUndo;
+      pqwUndo = null;
+      if (pqwUndoTimer) window.clearTimeout(pqwUndoTimer);
+      pqwUndoTimer = 0;
+      pqwRenderNotices();
+      if (u) { pqwUndoing = true; try { u.undo(); } finally { pqwUndoing = false; } }
+      return;
+    }
+    if (e.target.closest("#pqw-backup-export")) { $("export").click(); return; }
+    if (e.target.closest("#pqw-backup-dismiss")) { pqwBackupNote = ""; pqwRenderNotices(); }
+  });
+  function pqwName(id) { return byId[id] ? byId[id].name : id; }
+  var pqwPrevToggle = toggleTick;
+  toggleTick = function (id) {
+    var was = !!done[id];
+    pqwPrevToggle(id);
+    pqwOfferUndo((was ? "Unchecked: " : "Checked off: ") + pqwName(id), function () { toggleTick(id); });
+    pqwNoteTick(was);
+    pqwRenderHereList();
+  };
+  var pqwPrevChallenge = leonidaToggleChallenge;
+  leonidaToggleChallenge = function (id) {
+    var was = leonidaGetChallenges()[id] === true;
+    pqwPrevChallenge(id);
+    var c = CHALLENGES.find(function (x) { return x.id === id; });
+    pqwOfferUndo((was ? "Unchecked: " : "Checked off: ") + (c ? c.name : id), function () { leonidaToggleChallenge(id); renderPins(); });
+    pqwNoteTick(was);
+  };
+  $("missables").addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-missable-tick]") : null;
+    if (!t) return;
+    var id = t.getAttribute("data-missable-tick");
+    var m = LEONIDA_MISSABLES.find(function (x) { return x.id === id; });
+    if (!m || leonidaMissableLink(m)) return; // linked ones go through toggleTick
+    var now = leonidaMissablesGet()[id] === true;
+    pqwOfferUndo((now ? "Unchecked: " : "Checked off: ") + m.name, function () {
+      var cur = leonidaMissablesGet();
+      leonidaMissablesSave(Object.assign({}, cur, { [id]: now }));
+    });
+    pqwNoteTick(!now);
+  }, true);
+
+  function pqwWriteBackup(reason) {
+    try {
+      window.localStorage.setItem(PQW_BACKUP_KEY, JSON.stringify({ savedAt: new Date().toISOString(), reason: reason, data: pqwSnapshot() }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function pqwRefreshBackupButton() {
+    var has = false, info = null;
+    try { var raw = window.localStorage.getItem(PQW_BACKUP_KEY); if (raw) { has = true; info = JSON.parse(raw); } } catch (e) {}
+    $("pqw-restore").hidden = !has;
+    if (has && info && info.savedAt) {
+      var d = new Date(info.savedAt);
+      $("pqw-backup-status").textContent = "Backup from " + d.toLocaleString() + (info.reason === "import" ? " (before last import)" : "");
+    }
+  }
+  $("import-file").addEventListener("change", function () { pqwWriteBackup("import"); }, true);
+  $("pqw-backup-now").addEventListener("click", function () {
+    var ok = pqwWriteBackup("manual");
+    pqwSave({ ticksSinceBackup: 0 });
+    pqwBackupNote = "";
+    pqwRenderNotices();
+    pqwRefreshBackupButton();
+    announce(ok ? "Backup saved on this device." : "Backup could not be saved.");
+  });
+  $("pqw-restore").addEventListener("click", function () {
+    try {
+      var raw = window.localStorage.getItem(PQW_BACKUP_KEY);
+      if (!raw) return;
+      var info = JSON.parse(raw);
+      var snap = info.data || {};
+      if (!window.confirm("Restore the backup? Your current ticks will be replaced by the backup.")) return;
+      var current = { savedAt: new Date().toISOString(), reason: "before-restore", data: pqwSnapshot() };
+      Object.keys(snap).forEach(function (k) {
+        if (snap[k] === null || snap[k] === undefined) window.localStorage.removeItem(k);
+        else window.localStorage.setItem(k, snap[k]);
+      });
+      window.localStorage.setItem(PQW_BACKUP_KEY, JSON.stringify(current));
+      window.location.reload();
+    } catch (e) { announce("Restore failed. Your current progress was not changed."); }
+  });
+  $("export").addEventListener("click", function () {
+    pqwSave({ ticksSinceBackup: 0 });
+    pqwBackupNote = "";
+    pqwRenderNotices();
+  });
+
+  // ----- region change -----
+  $("region").addEventListener("change", function () {
+    pqwCloseClusterList();
+    pqwRenderHereList();
+  });
+
+  // ----- restore saved view -----
+  (function () {
+    pqwRestoring = true;
+    try {
+      if (typeof pqw.mapIndex === "number" && pqw.mapIndex >= 0 && pqw.mapIndex < MAPS.length && pqw.mapIndex !== mapIndex) {
+        mapIndex = pqw.mapIndex;
+        $("region").value = MAPS[mapIndex].label;
+        updateMapImage();
+      }
+      if (typeof pqw.cat === "string" && (pqw.cat === "All categories" || pqw.cat === "Challenges" || CATS.indexOf(pqw.cat) >= 0)) {
+        cat = pqw.cat;
+      }
+      pqwApplyAccess();
+      pqwRenderChips();
+      pqwSyncButtons();
+      syncShowCategories();
+      $("category").value = cat;
+      renderAll();
+      if (typeof pqw.zoom === "number" && pqw.zoom > 1 && pqw.zoom <= 5) setZoom(pqw.zoom);
+      if (pqw.item && byId[pqw.item] && cat !== "Challenges") {
+        var it = byId[pqw.item];
+        if (currentMap().areas.indexOf(it.area) >= 0) selectItem(pqw.item, false);
+      }
+      pqwRenderHereList();
+      pqwDrawHere();
+      pqwRefreshBackupButton();
+    } catch (error) { console.error("Could not restore saved view", error); }
+    pqwRestoring = false;
+  })();
+  $("item").addEventListener("change", function () { window.setTimeout(pqwSaveView, 0); });
 
 })();
 
