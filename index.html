@@ -255,7 +255,7 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 .lc-extra{margin-top:6px;padding-top:5px;border-top:1px solid #36565b;color:#dce8e8;font-size:12px;line-height:16px}
 .lc-actions{display:flex;gap:6px;margin-top:3px;align-items:center;flex:0 0 auto}
 .lc-card .lc-actions button{font-family:inherit;font-size:12px;line-height:1;font-weight:600;margin:0;height:29px;min-height:29px;min-width:0;border-radius:8px;border:1px solid #527b80;padding:0 5px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;background:#1d4148;color:#fff;box-sizing:border-box;flex:1}
-.lc-card .lc-actions button.lc-collect{flex:1.4;background:#8ce7dc;border-color:#8ce7dc;color:#092b29}
+.lc-card .lc-actions button.lc-collect{flex:1.4;background:#8ce7dc;border-color:#8ce7dc;color:#092b29}.lc-card .lc-actions button.lc-collect[aria-pressed="true"]{background:#355553;background-color:#355553!important;background-image:none!important;border-color:#4d6e6b;color:#d6e5e3!important}
 .lc-card .lc-actions button.lc-more,.lc-card .lc-actions button.lc-close{flex:.8}
 .lc-card .lc-actions button:disabled{opacity:.5;cursor:default}
 
@@ -714,7 +714,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b12</p>
+<p class="small muted" id="build-info">Build 20261230-b13</p>
 </footer>
 </div>
 
@@ -4003,7 +4003,7 @@ document.addEventListener("click", function (e) {
         '<div class="lc-loc"><svg class="lc-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lc-location-full">' + location + '</span></div>' +
         reqTagsHtml + spoilerHtml + sbVehicleHtml + seeitHtml + sbDetailsHtml +
         (leonidaCardTags(item, challenge).length ? '<div class="lc-tags" data-card-tags="">' + leonidaCardTags(item, challenge).map(function (tag) { return '<span class="lc-tag">' + esc(tag) + '</span>'; }).join("") + '</div>' : '') + '</div>' +
-        '<div class="lc-actions"><button type="button" class="lc-collect" aria-pressed="' + String(checked) + '" ' + attr + '="' + esc(id) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Collected</span></button>' +
+        '<div class="lc-actions"><button type="button" class="lc-collect" aria-pressed="' + String(checked) + '" ' + attr + '="' + esc(id) + '">' + collectButtonInner(checked) + '</button>' +
         wpBtn +
         tripBtn +
         '<button type="button" class="lc-close" data-card-close="" aria-label="Close item card">Close</button></div></div>';
@@ -4050,6 +4050,9 @@ document.addEventListener("click", function (e) {
   window.addEventListener("resize", function () {
     try { alignCompactCard(); } catch (error) { console.error(error); }
   });
+  function collectButtonInner(on) {
+    return on ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Collected</span>' : '<span>Collect</span>';
+  }
   function refreshCompactCount() {
     var box = $("active-card");
     if (!box || box.hidden || box.hasAttribute("data-card-error") || !compactCard.id) return;
@@ -4069,7 +4072,12 @@ document.addEventListener("click", function (e) {
         track.firstChild.style.width = (progress.total ? Math.min(100, progress.count / progress.total * 100) : 0) + "%";
       }
       var button = box.querySelector(".lc-collect");
-      if (button) button.setAttribute("aria-pressed", String(!!ticks[compactCard.id]));
+      if (button) {
+        var ticked = challenge ? ticks[compactCard.id] === true : !!ticks[compactCard.id];
+        var wanted = collectButtonInner(ticked);
+        button.setAttribute("aria-pressed", String(ticked));
+        if (button.innerHTML !== wanted) button.innerHTML = wanted;
+      }
     } catch (error) { console.error("Could not update item progress", error); }
   }
   document.addEventListener("click", function () { window.setTimeout(refreshCompactCount, 0); });
@@ -6631,7 +6639,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b12";
+ var BUILD_ID="20261230-b13";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
