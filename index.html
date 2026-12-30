@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -118,6 +118,25 @@ dialog{border:1px solid var(--border);border-radius:12px;background:var(--panel)
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 @media(max-width:520px){.wrap{padding:10px 10px 32px}header{padding:16px}h1{font-size:23px}.panel{padding:12px}th,td{padding:8px}}
+
+option.completed-option,select.completed-select{color:#777;background:#e5e7eb}
+@media(prefers-color-scheme:dark){option.completed-option,select.completed-select{color:#a0a4ad;background:#2b2e35}}
+#map-base.completed-map{filter:grayscale(1);opacity:.62}
+.all-done-banner{position:absolute;top:10px;left:10px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--text);font-size:13px;font-weight:650;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.map-wrap{position:relative}
+.completed-count{display:inline-block;background:var(--soft);color:var(--faint);filter:grayscale(1);border-radius:6px;padding:3px 8px}
+.legend-item.completed,.cat-head.completed{color:var(--faint)}
+.legend-item.completed .dot,.cat-head.completed .dot{background:var(--faint)!important}
+.challenge-progress-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.challenge-progress{display:flex;justify-content:space-between;gap:6px;align-items:center;background:var(--soft);font-size:13px;min-width:0;padding:6px 8px}
+.challenge-progress[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.challenge-progress.completed{color:var(--faint);filter:grayscale(1);opacity:.72}
+.challenge-req{font-size:14px;line-height:20px}
+.challenge-row.active{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-2px}
+#recent-list{padding-left:20px;margin:0}#recent-list li{margin:8px 0}
+@media(max-width:700px){.challenge-progress-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media(max-width:520px){.wrap{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}}
 </style>
 </head>
 <body>
@@ -143,6 +162,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="toggles">
       <label><input type="checkbox" role="switch" id="show-numbers"> Show map numbers</label>
       <label><input type="checkbox" role="switch" id="show-collected"> Show collected pins</label>
+      <label><input type="checkbox" role="switch" id="completion-popups" checked> Completion pop-ups</label>
     </div>
     <button type="button" id="customize" style="margin-top:8px;font-size:13px;min-height:36px">Customize this map style</button>
     <div id="custom-colors" hidden>
@@ -161,6 +181,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
 </div></div>
 
+<div class="map-wrap">
+<div id="all-done-banner" class="all-done-banner" role="status" hidden>✓ All done here</div>
 <div id="map-scroll">
   <div id="map-inner">
     <div id="map-base">
@@ -170,6 +192,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     </div>
     <div id="pins"></div>
   </div>
+</div>
 </div>
 <div class="zoombar">
   <button type="button" class="btn" id="zoom-out" aria-label="Zoom out">−</button>
@@ -193,6 +216,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <p id="status" class="small muted" role="status" aria-live="polite"></p>
 </section>
 
+<section class="panel" id="challenges">
+<h2>Challenges</h2>
+<p>80 in-game challenges in 8 categories of 10. <strong>Any 70 count toward 100% completion</strong>; you can skip 10. Complete 50 for the One Last Thing trophy. Each category unlocks cheats at 5 and 10 challenges. Ticks save on this device.</p>
+<div class="filters"><div class="field"><label for="challenge-filter">Challenge category</label><select id="challenge-filter" aria-label="Challenge category"></select></div></div>
+<div class="small muted" id="challenge-total"></div>
+<div class="challenge-progress-grid" id="challenge-progress"></div>
+<div id="challenge-list"></div>
+<p class="small muted" style="margin-top:10px">Sources: <a href="https://www.powerpyx.com/gta-6-all-challenges-guide/" target="_blank" rel="noopener noreferrer">PowerPyx</a>, <a href="https://gtaplaybook.com/gta6/challenges/" target="_blank" rel="noopener noreferrer">GTA Playbook</a> and <a href="https://gtavi-vice.com/guides/gta-6-challenges" target="_blank" rel="noopener noreferrer">GTAVI Vice</a>. Choose Challenges in the Category dropdown above the map to see challenge locations on that regional map.</p>
+</section>
 <details class="panel" id="unlockables">
 <summary>Unlockables</summary>
 <p>Rewards unlocked by a goal: shooting range medals, liveries, hobby milestones, challenges and secret unlocks. Only unlocks a source names are listed; single-source items are flagged. Ticks save on this device.</p>
@@ -229,6 +261,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <summary>Sources</summary>
 <p>Regional maps and much of the location data come from <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>. The clean base maps without numbered circles are cut from GTA 6 Neon Map's public day tiles, drawn in its night colors and aligned to the regional images; map data by <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> and contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, modified. Additional information was compiled from the following guides.</p>
 <ul class="sourcegrid">
+<li><a href="https://www.powerpyx.com/gta-6-all-challenges-guide/" target="_blank" rel="noopener noreferrer">PowerPyx: All 80 challenges guide</a></li>
+<li><a href="https://gtaplaybook.com/gta6/challenges/" target="_blank" rel="noopener noreferrer">GTA Playbook: All 80 challenges</a></li>
+<li><a href="https://gtaplaybook.com/gta6/answers/collectible-cards/" target="_blank" rel="noopener noreferrer">GTA Playbook: Collectible card sets</a></li>
 <li><a href="https://www.ign.com/wikis/gta-6/GTA_6_100_Percent_Guide" target="_blank" rel="noopener noreferrer">IGN: 100% completion checklist</a></li>
 <li><a href="https://www.powerpyx.com/gta-6-100-completion-checklist-guide/" target="_blank" rel="noopener noreferrer">PowerPyx: 100% completion checklist &amp; guide</a></li>
 <li><a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map: Interactive map, regional maps &amp; structured database</a></li>
@@ -245,6 +280,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <li><a href="https://gta6guides.cc/guides/gta-6-scuba-diving/" target="_blank" rel="noopener noreferrer">GTA 6 Guides: Scuba gear locations &amp; Kenton's 7 dive sites (41 treasures)</a></li>
 <li><a href="https://gta6karte.de/en/locations/vice-city-portal/" target="_blank" rel="noopener noreferrer">GTA6Karte: Vice City Portal: all 12 LPL substations in order</a></li>
 </ul>
+</details>
+
+<details class="panel" id="recent-achievements" hidden>
+<summary>Recent achievements</summary>
+<ul id="recent-list"></ul>
 </details>
 
 <section class="panel" id="completion">
@@ -705,6 +745,563 @@ function applyCategoryColors(p) {
 
 </script>
 <script>
+const CHALLENGE_STORE_KEY = "gta6-leonida-challenges-v1";
+const POPUP_STORE_KEY = "gta6-leonida-completion-popups-v1";
+const RECENT_STORE_KEY = "gta6-leonida-recent-achievements-v1";
+const CHALLENGE_CATS = ["Vehicle", "Survival", "Sports", "Shopping", "Fitness", "Exploration", "Criminal", "Combat"];
+const CHALLENGES = [{ "id": "ch-vehicle-1", "cat": "Vehicle", "name": "Vehicle Discovery", "req": "Examine or discover 6 different vehicles.", "tip": "Stand at a junction and scan different vehicles with WAiNK.", "flag": "", "locations": [] }, { "id": "ch-vehicle-2", "cat": "Vehicle", "name": "Wheelie", "req": "Perform a wheelie for 0.25 miles/0.4 kilometers.", "tip": "Use a dirt bike or sports bike on a straight road and adjust the throttle to hold the wheelie.", "flag": "", "locations": [] }, { "id": "ch-vehicle-3", "cat": "Vehicle", "name": "Winning Streak", "req": "Get 1st place in any 3 races using a muscle car, a sports car, and a supercar.", "tip": "Win the three races in any order.", "flag": "", "locations": [] }, { "id": "ch-vehicle-4", "cat": "Vehicle", "name": "Throttled", "req": "Maintain a speed of over 100 mph/161 kph in a motor vehicle for 2 miles/3.2 kilometers.", "tip": "Use a long, quiet highway or an airport runway and stay comfortably above 100 mph.", "flag": "", "locations": [] }, { "id": "ch-vehicle-5", "cat": "Vehicle", "name": "Drawbridge Jump", "req": "Jump a vehicle more than 100 feet/31 meters over a drawbridge 3 times without exiting the vehicle.", "tip": "GTA Playbook notes that you can raise the bridge yourself. Stay in the vehicle between jumps.", "flag": "", "locations": [] }, { "id": "ch-vehicle-6", "cat": "Vehicle", "name": "Top Speed", "req": "Hit a speed of 175 mph/282 kph in a car, truck, or on a motorcycle.", "tip": "Use a tuned fast car with nitrous on a long highway. Open your phone to see the dashboard.", "flag": "", "locations": [] }, { "id": "ch-vehicle-7", "cat": "Vehicle", "name": "Train Landing", "req": "Touch down a flying airplane on a moving train without destroying the aircraft.", "tip": "Save first and use a slow plane, such as a crop duster.", "flag": "", "locations": [] }, { "id": "ch-vehicle-8", "cat": "Vehicle", "name": "Oceanarium Jump", "req": "Jump out of an aircraft from a height of 0.5 miles/0.8 kilometers or more, and parachute into the Vice City Oceanarium orca tank or dolphin tank without dying.", "tip": "Visit Vice City Oceanarium first to identify the tanks, then jump from a helicopter at least half a mile up.", "flag": "", "locations": [] }, { "id": "ch-vehicle-9", "cat": "Vehicle", "name": "Rally Winner", "req": "Get 3 consecutive 1st place race wins in a single day at Thrillbilly Mud Club, Gellhorn International Raceway, and Boone Speedway without quitting or restarting.", "tip": "Save and start in the morning at the hardest of the three venues.", "flag": "GTAVI Vice and PowerPyx require 3 consecutive wins; GTA Playbook does not mention consecutive wins.", "locations": [{ "x": -6733.3, "y": 2325.4, "label": "Gellhorn International Raceway" }] }, { "id": "ch-vehicle-10", "cat": "Vehicle", "name": "Train Jump", "req": "Jump a motorcycle 75 feet/23 meters or more and land on a moving train twice in 20 minutes.", "tip": "Use the edge above the tunnel in Manifest Canyon, Kelly County.", "flag": "", "locations": [] }, { "id": "ch-survival-1", "cat": "Survival", "name": "Alligator Kills", "req": "Kill 3 wild alligators.", "tip": "Shoot wild alligators from a distance along the banks in Grassrivers.", "flag": "", "locations": [] }, { "id": "ch-survival-2", "cat": "Survival", "name": "Big Fish", "req": "Catch a fish weighing 20 pounds or more.", "tip": "Fish from a boat in deep water with a large lure.", "flag": "", "locations": [] }, { "id": "ch-survival-3", "cat": "Survival", "name": "Marksman", "req": "Earn a medal at both shooting ranges in a day.", "tip": "Any medal counts. Visit Griffin Shooting Range in Balsero and Rodgers Ranch & Shooting Range northeast of Port Gellhorn.", "flag": "", "locations": [{ "x": -2320.8, "y": 1246, "label": "Griffin Shooting Range" }, { "x": -5967.8, "y": 4544.6, "label": "Rodgers Ranch & Shooting Range" }] }, { "id": "ch-survival-4", "cat": "Survival", "name": "Catch of the Day", "req": "Catch 3 fish using each type of lure in a day.", "tip": "Buy all the lure types first, start early, and finish one lure before switching to the next.", "flag": "", "locations": [] }, { "id": "ch-survival-5", "cat": "Survival", "name": "Zoologist", "req": "Study 20 different animal species.", "tip": "Use binoculars. GTA Playbook suggests the mangroves at Abismo Key and the zoo.", "flag": "", "locations": [{ "x": 294.8, "y": 324, "label": "Wildland Zoo" }] }, { "id": "ch-survival-6", "cat": "Survival", "name": "Angler", "req": "Catch 4 different species of fish in under 6 minutes.", "tip": "Switch lures after each new species; the timer starts with your first catch.", "flag": "", "locations": [] }, { "id": "ch-survival-7", "cat": "Survival", "name": "Pro Marksman", "req": "Earn a gold medal in the Master challenge for 3 different shooting range events in a row without failing or quitting.", "tip": "Get gold on the range events first, then repeat your three best events back to back.", "flag": "", "locations": [] }, { "id": "ch-survival-8", "cat": "Survival", "name": "Hunting Spree", "req": "Kill a boar, rattlesnake, and a panther in under 15 minutes without taking damage from enemies or animals.", "tip": "Save first, then try the woods by the hunting tower near Port Gellhorn described by GTA Playbook.", "flag": "", "locations": [] }, { "id": "ch-survival-9", "cat": "Survival", "name": "Pro Angler", "req": "Catch every species of fish.", "tip": "Use the Fishing checklist and Progress > Animals > Fishing to see which of the 35 species remain.", "flag": "", "locations": [] }, { "id": "ch-survival-10", "cat": "Survival", "name": "Legendary Hunter", "req": "Kill all 8 unique animals.", "tip": "Take a Snapmatic photo before killing each animal. Some appear during Bret's hunting target decks.", "flag": "", "locations": [] }, { "id": "ch-sports-1", "cat": "Sports", "name": "Basketball Rookie", "req": "Score a basketball shot at 3 different hoops in a day.", "tip": "Pick three nearby hoops from the Basketball hoops checklist and do them on the same day.", "flag": "", "locations": [] }, { "id": "ch-sports-2", "cat": "Sports", "name": "Golf Rookie", "req": "Play 18 holes at either King Gator or Frontier Adventure Golf in under 30 minutes, finishing with a score of 3 under par or less.", "tip": "Play mini golf at King Gator in Buckskin Swamp or Frontier Adventure Golf in Leonard County. Practice first.", "flag": "", "locations": [{ "x": -3880.6, "y": 705.8, "label": "King Gator Adventure Golf" }, { "x": -281, "y": 3732.7, "label": "Frontier Mini Golf" }] }, { "id": "ch-sports-3", "cat": "Sports", "name": "Basketball Streak", "req": "Make 10 basketball shots in a row in under 2 minutes.", "tip": "Stay at one hoop and release the shot when the timing rings line up. Simplified Mini Games can help.", "flag": "", "locations": [] }, { "id": "ch-sports-4", "cat": "Sports", "name": "Pool Streak", "req": "Win a game of pool at 3 different locations in a day without losing or quitting.", "tip": "GTA Playbook suggests Zotico's, Kowaachobee and The Thirsty Wolf, which are close to one another.", "flag": "", "locations": [] }, { "id": "ch-sports-5", "cat": "Sports", "name": "Basketball Tour", "req": "Score a basketball shot in every county.", "tip": "Score at one hoop in each of Leonida's five counties while traveling.", "flag": "", "locations": [] }, { "id": "ch-sports-6", "cat": "Sports", "name": "Golf Pro", "req": "Play 18 holes at both King Gator and Frontier Adventure Golf in a day, finishing with a par score or less.", "tip": "Start early in the morning and play 18 holes at both King Gator and Frontier Adventure Golf.", "flag": "", "locations": [{ "x": -3880.6, "y": 705.8, "label": "King Gator Adventure Golf" }, { "x": -281, "y": 3732.7, "label": "Frontier Mini Golf" }] }, { "id": "ch-sports-7", "cat": "Sports", "name": "Triple Bank", "req": "Bank the cue ball off 3 rails before potting a shot.", "tip": "Use the pool table in Southwind, where you can play alone.", "flag": "", "locations": [] }, { "id": "ch-sports-8", "cat": "Sports", "name": "Basketball Pro", "req": "Score a basketball shot at all 100 hoops in Leonida.", "tip": "Score at the remaining hoops after reaching the 90 needed for 100%.", "flag": "", "locations": [] }, { "id": "ch-sports-9", "cat": "Sports", "name": "8-Ball Break", "req": "Win a game of pool by sinking the 8-ball on the break.", "tip": "Save before attempting the break, since this depends a lot on luck.", "flag": "", "locations": [] }, { "id": "ch-sports-10", "cat": "Sports", "name": "Double Hole In One", "req": "Get a hole in one twice in a row in a single game, at either King Gator or Frontier Adventure Golf.", "tip": "Choose two easy consecutive mini-golf holes and restart the round if the attempt fails.", "flag": "", "locations": [{ "x": -3880.6, "y": 705.8, "label": "King Gator Adventure Golf" }, { "x": -281, "y": 3732.7, "label": "Frontier Mini Golf" }] }, { "id": "ch-shopping-1", "cat": "Shopping", "name": "Vehicle Modder", "req": "Make 5 modifications to your vehicle using a mod shop.", "tip": "Cheap changes such as a plate, horn or window tint count.", "flag": "", "locations": [] }, { "id": "ch-shopping-2", "cat": "Shopping", "name": "Grocery Shopper", "req": "Spend over $250 at convenience stores or liquor stores in a day.", "tip": "Fill your bag with snacks and drinks at convenience or liquor stores during one in-game day.", "flag": "", "locations": [] }, { "id": "ch-shopping-3", "cat": "Shopping", "name": "Well Armed", "req": "Buy 3 sidearms and 3 longarms from Ammu-Nation.", "tip": "Buy any three sidearms and three longarms.", "flag": "", "locations": [] }, { "id": "ch-shopping-4", "cat": "Shopping", "name": "Well Groomed", "req": "Spend over $1,000 at barbershops, hairdressers, or salons.", "tip": "Spending accumulates across visits during the game.", "flag": "", "locations": [] }, { "id": "ch-shopping-5", "cat": "Shopping", "name": "Stylishly Armed", "req": "Buy cosmetic upgrades for 5 sidearms and 5 longarms at Ammu-Nation.", "tip": "One inexpensive cosmetic change per weapon is enough.", "flag": "", "locations": [] }, { "id": "ch-shopping-6", "cat": "Shopping", "name": "Well Dressed", "req": "Spend over $5,000 on clothing.", "tip": "Clothing purchases for Jason and Lucia accumulate over the game.", "flag": "", "locations": [] }, { "id": "ch-shopping-7", "cat": "Shopping", "name": "Custom Ride", "req": "Spend over $20,000 on a single mod shop visit.", "tip": "Buy an expensive full upgrade kit for one vehicle in a single visit.", "flag": "", "locations": [] }, { "id": "ch-shopping-8", "cat": "Shopping", "name": "Heavily Armed", "req": "Spend over $50,000 at Ammu-Nation.", "tip": "Ammunition and body armor count toward the cumulative total.", "flag": "", "locations": [] }, { "id": "ch-shopping-9", "cat": "Shopping", "name": "Serious Modder", "req": "Spend over $125,000 at mod shops.", "tip": "Expensive race upgrades build the total quickly across all your mod shop visits.", "flag": "", "locations": [] }, { "id": "ch-shopping-10", "cat": "Shopping", "name": "Nest Egg", "req": "Bank $1,500,000 in your BuckMe checking account.", "tip": "BuckMe becomes able to hold this much from Chapter 4. The balance must reach the amount at one time.", "flag": "", "locations": [] }, { "id": "ch-fitness-1", "cat": "Fitness", "name": "Gym Member", "req": "Become a member at any gym.", "tip": "Visit any gym and pay for membership.", "flag": "", "locations": [] }, { "id": "ch-fitness-2", "cat": "Fitness", "name": "Foot Travel", "req": "Travel 5 miles/8 kilometers on foot in a day.", "tip": "Run up and down Ocean Beach on Vice Beach.", "flag": "", "locations": [] }, { "id": "ch-fitness-3", "cat": "Fitness", "name": "Pro Cyclist", "req": "Cycle 15 miles/24 kilometers in a day.", "tip": "Start early in the day on a pedal bike and combine this with Southwind Cycle.", "flag": "", "locations": [] }, { "id": "ch-fitness-4", "cat": "Fitness", "name": "Pro Swimmer", "req": "Swim 3 miles/4.9 kilometers in a day.", "tip": "Start in the morning and swim laps along the beach.", "flag": "", "locations": [] }, { "id": "ch-fitness-5", "cat": "Fitness", "name": "Balanced Workout", "req": "Complete a workout on each type of gym equipment in a day.", "tip": "Play as Lucia in Chapter 5 or later; PowerPyx says the Tire Flip equipment is only available then.", "flag": "", "locations": [] }, { "id": "ch-fitness-6", "cat": "Fitness", "name": "Strength Regime", "req": "Maintain Strength Level 4 with Jason and Lucia simultaneously for 5 consecutive days.", "tip": "Train both characters, and train again whenever their workout window opens. Combine with Cardio Regime.", "flag": "", "locations": [] }, { "id": "ch-fitness-7", "cat": "Fitness", "name": "Cardio Regime", "req": "Maintain Cardio Level 4 with Jason and Lucia simultaneously for 5 consecutive days.", "tip": "Use the treadmill, bike or punching bag for both characters during the same week as Strength Regime.", "flag": "", "locations": [] }, { "id": "ch-fitness-8", "cat": "Fitness", "name": "Waning Sands Run", "req": "Travel from the gate of the Tip pier to Waning Sands on foot in under 13 minutes without taking damage.", "tip": "Set a waypoint and avoid busy roads. Run toward Waning Sands and avoid taking damage.", "flag": "", "locations": [] }, { "id": "ch-fitness-9", "cat": "Fitness", "name": "Tequesta Swim", "req": "Swim from Tequesta Retreat to Starfish Island in under 15 minutes.", "tip": "Take the scuba tank from the bin on the jetty at Tequesta Retreat and swim toward Starfish Island.", "flag": "", "locations": [] }, { "id": "ch-fitness-10", "cat": "Fitness", "name": "Southwind Cycle", "req": "Ride a bicycle from Williams Guest House in Grayson to Chicky\u2019s Tiki Bar in Southwind without falling off in under 22 minutes.", "tip": "Use a race bike, stay on the shoulder and brake before junctions.", "flag": "", "locations": [{ "x": -6330.4, "y": -6537, "label": "Finish: Chicky's Tiki Bar, Southwind" }] }, { "id": "ch-exploration-1", "cat": "Exploration", "name": "WAiNK Locations", "req": "Scan any 4 landmarks, curiosities, or sculptures with WAiNK.", "tip": "Scan landmarks, curiosities or sculptures listed under WAiNK scans, for example in Vice City.", "flag": "", "locations": [] }, { "id": "ch-exploration-2", "cat": "Exploration", "name": "Skyscrapers", "req": "Climb to the highest point of the 5 tallest skyscrapers in Vice-Dale County.", "tip": "Use a helicopter. The towers include Pegassi Residences in Tequesta Retreat, Pike Financial Center in Downtown, One Stracathro Tower in Bayside and Crimson Palms in Washington Beach.", "flag": "", "locations": [] }, { "id": "ch-exploration-3", "cat": "Exploration", "name": "Collectible Cards", "req": "Find 3 collectible cards in all 5 counties.", "tip": "Use the Cards category and tick three cards in each of the five counties.", "flag": "", "locations": [] }, { "id": "ch-exploration-4", "cat": "Exploration", "name": "Encyclopedia", "req": "Discover 100 animals, vehicles, and weapons.", "tip": "Scan every new vehicle with WAiNK and study animals through binoculars.", "flag": "", "locations": [] }, { "id": "ch-exploration-5", "cat": "Exploration", "name": "Underwater Discoveries", "req": "Locate and explore any 25 unusual sights on the ocean floor.", "tip": "Get scuba gear, then work through the wrecks and sights under Underwater & treasure.", "flag": "", "locations": [] }, { "id": "ch-exploration-6", "cat": "Exploration", "name": "Rail Tour", "req": "Take a 1 mile/1.6 kilometer train ride in each of the 5 counties in a day without skipping.", "tip": "Board an Amloco train in the morning and stay seated without skipping. A full loop takes about 45 real minutes.", "flag": "", "locations": [] }, { "id": "ch-exploration-7", "cat": "Exploration", "name": "Underwater Treasures", "req": "Find 85 underwater treasures.", "tip": "Start with Kenton's dive sites in the Leonida Keys, using scuba gear and the metal detector.", "flag": "", "locations": [] }, { "id": "ch-exploration-8", "cat": "Exploration", "name": "Black Hole Wrecks", "req": "Find all 11 black hole wrecks.", "tip": "Look for wrecks at the bottom of deep underwater holes while collecting the 33 underwater discoveries.", "flag": "", "locations": [] }, { "id": "ch-exploration-9", "cat": "Exploration", "name": "Road Trip", "req": "Drive to every city and town in Leonida in a day without exiting your vehicle except to refuel.", "tip": "You only need to enter each city or town. Start in the morning; PowerPyx lists 14 places, including Key Lento, Vice City, Port Gellhorn and Ambrosia.", "flag": "", "locations": [] }, { "id": "ch-exploration-10", "cat": "Exploration", "name": "Helipad Flyovers", "req": "Perform 100 foot/30.5 meter or lower flyover of all 41 Vice City and Vice Beach helipads in under 10 minutes.", "tip": "Use a helicopter and follow the H icons on the map across Vice City and Vice Beach. Hover close to each helipad.", "flag": "PowerPyx counts 43 possible helipads and says it is unconfirmed which 2 are not required.", "locations": [] }, { "id": "ch-criminal-1", "cat": "Criminal", "name": "Mugging", "req": "Rob 5 pedestrians.", "tip": "These add up over your whole save. Customers at a jewelry store can all be robbed.", "flag": "", "locations": [] }, { "id": "ch-criminal-2", "cat": "Criminal", "name": "Stick Ups", "req": "Rob 3 stores in a day without dying or being arrested.", "tip": "Start in the morning and pick three stores close to one another.", "flag": "", "locations": [] }, { "id": "ch-criminal-3", "cat": "Criminal", "name": "Carjacking", "req": "Carjack 3 vehicles and take them to a Pay \u2018n\u2019 Spray in a day without dying or being arrested.", "tip": "Stay near one Pay 'n' Spray, such as the one on Waxman Island.", "flag": "", "locations": [] }, { "id": "ch-criminal-4", "cat": "Criminal", "name": "Mugging Spree", "req": "Steal $500 in cash from pedestrians in a day without dying or being arrested.", "tip": "Rob several customers during a bank or jewelry store robbery.", "flag": "", "locations": [] }, { "id": "ch-criminal-5", "cat": "Criminal", "name": "Cop Car Theft", "req": "Maintain a wanted level for 5 minutes in a stolen law enforcement motor vehicle.", "tip": "Take a patrol car onto the highway and let one police officer keep seeing you so the wanted level lasts.", "flag": "", "locations": [] }, { "id": "ch-criminal-6", "cat": "Criminal", "name": "Cop Weapon Theft", "req": "Steal a weapon from the trunk of 5 different law enforcement vehicles without dying or being arrested.", "tip": "Check parked patrol cars at a police station. Each weapon must come from a different vehicle.", "flag": "", "locations": [] }, { "id": "ch-criminal-7", "cat": "Criminal", "name": "Stick Up Spree", "req": "Rob 2 stores in all 5 counties in under 20 minutes without dying or being arrested.", "tip": "Plan pairs of stores next to the highway and skip the safes to save time.", "flag": "", "locations": [] }, { "id": "ch-criminal-8", "cat": "Criminal", "name": "Cop Tow", "req": "Tow an occupied law enforcement vehicle for 1 mile without stopping.", "tip": "Use a tow truck and keep the officer inside the police vehicle while you drive a mile without stopping.", "flag": "", "locations": [] }, { "id": "ch-criminal-9", "cat": "Criminal", "name": "Carjacking Spree", "req": "Register or respray a stolen vehicle from 10 different manufacturers at a Pay \u2018n\u2019 Spray in under 30 minutes without dying or being arrested.", "tip": "Gather vehicles from different manufacturers around one Pay 'n' Spray before starting.", "flag": "", "locations": [] }, { "id": "ch-criminal-10", "cat": "Criminal", "name": "Carjacking Pro", "req": "Earn $100,000 from selling stolen vehicles to any fence or Pay \u2018n\u2019 Spray in a day without dying or being arrested.", "tip": "High-value cars from Randy's Wish List pay well. Keep stolen vehicles undamaged.", "flag": "", "locations": [] }, { "id": "ch-combat-1", "cat": "Combat", "name": "Speed Kills", "req": "Kill 3 enemies in under 30 seconds.", "tip": "Start at a gang hideout where several enemies are close together.", "flag": "", "locations": [] }, { "id": "ch-combat-2", "cat": "Combat", "name": "Melee Combat", "req": "Kill or knock out 5 enemies in a row using melee weapons without dying.", "tip": "Take a baseball bat into a robbery location and save first. Pick smaller groups so you are not surrounded.", "flag": "", "locations": [] }, { "id": "ch-combat-3", "cat": "Combat", "name": "Explosive Combat", "req": "Kill or injure 3 enemies with a single explosive.", "tip": "Throw one explosive into a group bunched behind the same cover. Injuries count as well as kills.", "flag": "", "locations": [] }, { "id": "ch-combat-4", "cat": "Combat", "name": "Headshots", "req": "Kill 4 enemies with headshots in a single use of combat focus.", "tip": "Refill Focus first, then line up a group at a hideout or robbery location before activating it.", "flag": "", "locations": [] }, { "id": "ch-combat-5", "cat": "Combat", "name": "Drive-Bys", "req": "Drive-by kill 5 enemies in under 1 minute without exiting your vehicle.", "tip": "Park beside a hideout and use an SMG from your seat. The vehicle can stay still.", "flag": "", "locations": [] }, { "id": "ch-combat-6", "cat": "Combat", "name": "Stealth Sniping", "req": "Kill 7 unalerted enemies using a scoped sniper rifle without dying or being arrested.", "tip": "Use a suppressed scoped rifle from high ground outside a hideout, starting with isolated guards.", "flag": "", "locations": [] }, { "id": "ch-combat-7", "cat": "Combat", "name": "Incendiary", "req": "Kill or injure 5 enemies with fire damage in under 15 seconds.", "tip": "Throw Molotovs one after another into a tight group.", "flag": "", "locations": [] }, { "id": "ch-combat-8", "cat": "Combat", "name": "Revolver Headshots", "req": "Kill 6 enemies with headshots using a revolver without reloading or switching weapons.", "tip": "Start with a fully loaded revolver and keep it selected between shots.", "flag": "", "locations": [] }, { "id": "ch-combat-9", "cat": "Combat", "name": "Long-Range Sniping", "req": "Kill 3 enemies in under 10 seconds with a scoped sniper rifle from 300 feet/91.5 meters.", "tip": "Use a hill or rooftop and place a waypoint on the group to check your distance.", "flag": "", "locations": [] }, { "id": "ch-combat-10", "cat": "Combat", "name": "High Explosive", "req": "Kill or injure 8 enemies with explosives in under 20 seconds without taking damage.", "tip": "Try Chatfield Storage & Logistics on Waxman Island, Vice City, with a grenade launcher and full body armor.", "flag": "", "locations": [{ "x": 119.1, "y": 358.2, "label": "Chatfield Storage & Logistics" }] }];
+const LEONIDA_CARD_SETS = [["Vice City Flamingos", [671, 157, 664, 674, 684, 677, 675, 665, 682, 679, 663, 9, 678, 670, 683, 672, 673, 668, 680, 666, 676, 669, 667, 681]], ["Vice City Narcos", [526, 540, 534, 541, 532, 542, 539, 7, 536, 535, 527, 537, 531, 530, 529, 525, 524, 523, 543, 533, 528, 538, 544, 545]], ["Vice City Manatees", [553, 558, 562, 552, 551, 546, 557, 561, 109, 564, 6, 554, 556, 567, 566, 563, 560, 548, 565, 559, 547, 550, 555, 549]], ["Vice City Club de F\xFAtbol", [739, 757, 731, 730, 736, 742, 743, 740, 758, 750, 752, 732, 737, 735, 748, 738, 745, 747, 741, 746, 744, 749, 2, 755, 754, 733, 734, 753, 756, 751]], ["Liberty City Swingers", [703, 692, 685, 126, 686, 696, 695, 693, 706, 689, 687, 699, 690, 701, 702, 688, 694, 704, 705, 700, 698, 707, 691, 697]], ["Liberty City Penetrators", [725, 720, 727, 717, 708, 723, 721, 726, 711, 710, 724, 729, 715, 714, 175, 718, 61, 722, 719, 728, 713, 712, 716, 709]], ["Liberty City Wrath", [589, 570, 586, 581, 573, 582, 583, 575, 572, 574, 585, 587, 571, 59, 569, 577, 588, 108, 568, 584, 578, 580, 579, 576]], ["Los Santos Corkers", [478, 477, 493, 498, 499, 488, 489, 486, 479, 492, 494, 500, 495, 482, 496, 497, 481, 484, 487, 483, 480, 490, 491, 485]], ["Los Santos Panic", [505, 508, 512, 519, 509, 521, 506, 520, 522, 516, 507, 504, 5, 513, 517, 518, 511, 501, 502, 503, 11, 514, 510, 515]], ["Los Santos Pounders", [605, 611, 593, 600, 598, 601, 590, 603, 606, 4, 591, 167, 602, 610, 597, 595, 592, 604, 596, 599, 594, 607, 609, 608]], ["Backyard Wrestling", [770, 766, 762, 759, 761, 763, 769, 765, 767, 768, 764, 760]], ["America's Next Top Hooker", [780, 792, 785, 786, 776, 176, 778, 777, 787, 773, 782, 779, 784, 790, 788, 63, 772, 774, 789, 771, 783, 781, 775, 791]], ["Delights Dancers", [646, 650, 658, 660, 649, 654, 648, 647, 651, 652, 656, 653, 661, 662, 58, 657, 659, 655]], ["Jack of Hearts Dancers", [445, 469, 461, 457, 462, 471, 449, 454, 450, 474, 472, 460, 446, 444, 473, 465, 463, 468, 447, 442, 464, 448, 455, 467, 466, 144, 456, 470, 459, 476, 452, 443, 458, 453, 475, 451]], ["Nine1Nine Dancers", [634, 0, 620, 624, 640, 618, 643, 629, 627, 623, 613, 638, 635, 628, 8, 637, 630, 642, 636, 641, 625, 631, 639, 614, 612, 622, 644, 633, 626, 616, 615, 632, 617, 621, 645, 619]], ["The Legends of Ratface", [810, 110, 823, 62, 814, 804, 824, 803, 798, 819, 802, 818, 811, 806, 815, 796, 820, 822, 817, 807, 825, 797, 809, 805, 813, 800, 799, 808, 821, 812, 816, 793, 794, 60, 801, 795]], ["Right Wing: America's Hero", [849, 857, 858, 854, 827, 834, 831, 158, 846, 844, 855, 851, 836, 842, 848, 829, 826, 843, 839, 832, 841, 856, 852, 835, 833, 853, 10, 837, 830, 847, 828, 838, 840, 845, 850, 859]], ["Ed Comics Universe", [860, 883, 861, 877, 127, 868, 878, 880, 866, 156, 871, 888, 885, 862, 886, 892, 882, 891, 873, 864, 870, 874, 889, 884, 867, 865, 887, 3, 890, 881, 879, 869, 875, 863, 872, 876]]];
+const LEONIDA_ICONS = {
+  cards: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M9 8l3 4 3-4 M9 16h6",
+  book: "M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2z",
+  ball: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M3 12h18 M12 3v18 M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8 M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8",
+  car: "M3 16v-4l2-5h14l2 5v4z M3 12h18 M6 16v3 M18 16v3 M7 14h.01 M17 14h.01",
+  target: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 4 0z M12 2v3 M12 19v3 M2 12h3 M19 12h3",
+  lock: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3",
+  wave: "M2 12c3-4 5 4 8 0s5 4 8 0 3 0 4 0 M2 18c3-4 5 4 8 0s5 4 8 0 3 0 4 0 M12 3v7 M8 7l4-4 4 4",
+  scan: "M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M7 12h10",
+  trophy: "M8 3h8v5a4 4 0 0 1-8 0z M8 5H4v2a4 4 0 0 0 4 4 M16 5h4v2a4 4 0 0 1-4 4 M12 12v5 M8 21h8 M10 17h4v4h-4z",
+  map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
+  star: "M12 2l3 6.5 7 .8-5.2 4.8 1.5 6.9L12 17.5 5.7 21l1.5-6.9L2 9.3l7-.8z",
+  bag: "M5 7h14l1 14H4z M9 9V6a3 3 0 0 1 6 0v3"
+};
+const LEONIDA_CAT_ICONS = ["cards", "book", "book", "book", "ball", "lock", "bag", "star", "bag", "target", "car", "star", "wave", "wave", "wave", "target", "scan", "star", "book", "star", "star", "car", "map"];
+function leonidaRead(key) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function leonidaWrite(key, value) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+  }
+}
+function leonidaAll(items, state) {
+  if (!items.length) return false;
+  for (const i of items) if (state[i.id] !== true) return false;
+  return true;
+}
+let leonidaRules = null;
+function leonidaBuildRules() {
+  if (leonidaRules) return leonidaRules;
+  const rules = [];
+  const byId = /* @__PURE__ */ Object.create(null);
+  ITEMS.forEach((i) => {
+    byId[i.id] = i;
+  });
+  function add(id, title, detail, cat, priority, check, icon) {
+    rules.push({ notice: { id, title, detail, cat, priority, icon: icon || LEONIDA_CAT_ICONS[cat] || "trophy" }, check });
+  }
+  function catItems(cat) {
+    return ITEMS.filter((i) => i.cat === cat);
+  }
+  function matching(f) {
+    return ITEMS.filter(f);
+  }
+  function unlockName(id) {
+    const u = UNLOCKS.find((x) => x[0] === id);
+    return u ? u[1] : "";
+  }
+  function threshold(id, title, detail, cat, items, needed, priority, weight) {
+    const entries = items.map((i) => ({ id: i.id, n: weight ? weight(i) : 1 }));
+    const total = entries.reduce((sum, e) => sum + e.n, 0);
+    if (!entries.length || total < needed) return;
+    add(id, title, detail, cat, priority, (s) => {
+      let n = 0;
+      for (const e of entries) if (s[e.id] === true) {
+        n += e.n;
+        if (n >= needed) return true;
+      }
+      return false;
+    });
+  }
+  function bundleCount(i) {
+    const m = i.name.match(/\((\d+)\)$/);
+    return m ? Number(m[1]) : 1;
+  }
+  const seenRegions = {};
+  MAPS.forEach((m) => {
+    const key = m.areas.join(",");
+    if (seenRegions[key]) return;
+    seenRegions[key] = true;
+    let label = m.label.replace(/ & Islands$/, "");
+    if (key === "4") label = "Port Gellhorn & Buckskin Swamp";
+    if (key === "7") label = "Grassrivers & Hamlet";
+    const region = ITEMS.filter((i) => m.areas.indexOf(i.area) >= 0);
+    CATS.forEach((c, ci) => {
+      const group = region.filter((i) => i.cat === ci);
+      if (!group.length) return;
+      const name = ci === 3 ? "Book Swaps" : c;
+      add(
+        "region-cat-" + key + "-" + ci,
+        label + ": " + name + " complete",
+        "All " + group.length + " listed " + (group.length === 1 ? "entry" : "entries") + " in this category are ticked.",
+        ci,
+        5,
+        (s) => leonidaAll(group, s)
+      );
+    });
+    add(
+      "region-" + key,
+      label + " region complete",
+      "All " + region.length + " checklist entries in this region are ticked.",
+      -1,
+      1,
+      (s) => leonidaAll(region, s),
+      "map"
+    );
+  });
+  CATS.forEach((c, ci) => {
+    const group = catItems(ci);
+    add(
+      "cat-" + ci,
+      "All of Leonida: " + c + " complete",
+      "All " + group.length + " listed entries across Leonida are ticked.",
+      ci,
+      4,
+      (s) => leonidaAll(group, s)
+    );
+  });
+  add(
+    "overall",
+    "Leonida checklist 100% complete",
+    "You ticked all " + ITEMS.length + " entries in the Leonida checklist.",
+    -1,
+    0,
+    (s) => leonidaAll(ITEMS, s),
+    "trophy"
+  );
+  const cardSets = LEONIDA_CARD_SETS.map((set) => ({ name: set[0], items: set[1].map((n) => ITEMS[n]) }));
+  function completedSets(s) {
+    let n = 0;
+    for (const set of cardSets) if (leonidaAll(set.items, s)) n++;
+    return n;
+  }
+  cardSets.forEach((set, i) => {
+    add(
+      "card-set-" + i,
+      set.name + " card set complete",
+      "All " + set.items.length + " cards in this set are ticked.",
+      0,
+      4,
+      (s) => leonidaAll(set.items, s)
+    );
+  });
+  add("cards-3", "3 card sets complete", "Trophy unlocked: Don't Touch My Deck.", 0, 2, (s) => completedSets(s) >= 3, "trophy");
+  add("cards-15", "100% requirement: 15 card sets", "15 of 18 collectible card sets are complete.", 0, 3, (s) => completedSets(s) >= 15);
+  add("cards-18", "All 18 card sets complete", "Every official collectible card set is ticked.", 0, 3, (s) => completedSets(s) >= 18);
+  const waink = catItems(16);
+  threshold("waink-100", "100% requirement: 100 WAiNK scans", "Trophy unlocked: You WAiNKer!", 16, waink, 100, 2);
+  const flamingos = catItems(7).filter((i) => i.id !== "sh-flamingo-ride");
+  threshold("flamingos-100", "100% requirement: 100 Cocaine Flamingos", "You have counted enough destroyed flamingos for 100%.", 7, flamingos, 100, 3, bundleCount);
+  const hoops = catItems(4);
+  threshold("hoops-10", "10 basketball hoops", "Unlocked: " + unlockName("un-29") + ".", 4, hoops, 10, 2, bundleCount);
+  threshold("hoops-90", "100% requirement: 90 basketball hoops", "90 of 100 hoops ticked for 100% completion.", 4, hoops, 90, 3, bundleCount);
+  threshold("hoops-100", "All 100 basketball hoops", "Unlocked: " + unlockName("un-30") + ".", 4, hoops, 100, 2, bundleCount);
+  const sites = ITEMS.filter((i) => /^kenton-[1-7]$/.test(i.id)).map((site) => {
+    const treasures = ITEMS.filter((i) => {
+      if (i.id.indexOf("kt-") !== 0) return false;
+      const prefix = site.name.replace(/^Kenton Dive Site \d+: /, "").replace(/\s*\(\d+ treasures\)$/, "");
+      return i.how.indexOf(prefix + " \u2014 ") === 0;
+    });
+    return { site, treasures };
+  });
+  function siteDone(site, s) {
+    return s[site.site.id] === true || leonidaAll(site.treasures, s);
+  }
+  add(
+    "kenton-5",
+    "100% requirement: 5 of 7 Kenton dive sites",
+    "You completed enough of Kenton's dive sites for 100%.",
+    13,
+    3,
+    (s) => sites.filter((site) => siteDone(site, s)).length >= 5
+  );
+  add(
+    "kenton-7",
+    "All 7 Kenton dive sites complete",
+    "All seven of Kenton's dive sites are ticked.",
+    13,
+    3,
+    (s) => sites.every((site) => siteDone(site, s))
+  );
+  const ops = matching((i) => i.cat === 6 && /^nm-t-\d+$/.test(i.id));
+  threshold("ops-39", "100% requirement: all 39 illegal operations", "Every required illegal operation is ticked.", 6, ops, 39, 3);
+  const watches = matching((i) => i.cat === 11 && (/Watch #\d+\/34/.test(i.how) || i.id === "nm-p2-watch-11-haute-grandeur-tallaloka" || i.id === "kn-watch-alcazar" || i.id === "kn-watch-quantum"));
+  threshold("watches-10", "10 luxury watches collected", "Unlocked: " + unlockName("un-72") + " (after the story).", 11, watches, 10, 2);
+  threshold("watches-20", "20 luxury watches collected", "Unlocked: " + unlockName("un-73") + " (after the story).", 11, watches, 20, 2);
+  const meditation = [
+    ["kn-meditation", 1],
+    ["nm-t-6084", 2],
+    ["nm-t-6085", 2],
+    ["nm-t-6086", 2],
+    ["nm-t-6087", 2],
+    ["nm-t-6088", 2],
+    ["nm-t-6089", 2],
+    ["nm-t-6090", 2],
+    ["nm-t-6091", 2],
+    ["nm-t-6094", 1]
+  ];
+  add("meditation-15", "100% requirement: 15 meditation sessions", "At least 15 of 18 meditation sessions are ticked.", 18, 3, (s) => {
+    let n = 0;
+    for (const m of meditation) if (s[m[0]] === true) n += m[1];
+    return n >= 15;
+  });
+  const murals = matching((i) => i.cat === 19 && /^1010 murals/.test(i.name));
+  threshold("murals-5", "All 5 1010 murals found", "Unlocked: " + unlockName("un-74") + " and " + unlockName("un-26") + ".", 19, murals, 5, 2);
+  const ahol = matching((i) => i.id.indexOf("bundle-ahol-art-") === 0);
+  threshold("ahol-112", "All 112 Ahol street art pieces", "Unlocked: " + unlockName("un-27") + " and the Ahol Blista.", 19, ahol, 112, 2, bundleCount);
+  const peewees = matching((i) => i.cat === 16 && i.name.indexOf("Peewees Billboard") === 0);
+  threshold("peewees-4", "All 4 Peewees billboards scanned", "Visit the Peewees manager in Belville for the " + unlockName("un-57") + ".", 16, peewees, 4, 2);
+  const flusher = matching((i) => i.cat === 16 && i.name.indexOf("No Flusher Tag") === 0);
+  threshold("flusher-10", "10 No Flusher tags found", "Unlocked: " + unlockName("un-67") + " ($70,000 to register).", 16, flusher, 10, 2);
+  const dares = matching((i) => /^fish-cal-[1-5]$/.test(i.id));
+  add(
+    "cal-dares",
+    "All 5 of Cal's fishing dares complete",
+    "Return to Joey when Cal calls to get the " + unlockName("un-32") + ".",
+    14,
+    2,
+    (s) => s["sh-cal"] === true || leonidaAll(dares, s)
+  );
+  const fish = matching((i) => /^fish-\d\d$/.test(i.id));
+  threshold("fish-35", "All 35 fish species caught", "Every listed fish species is ticked.", 14, fish, 35, 3);
+  const legendary = matching((i) => /^hunt-leg-[1-9]$/.test(i.id));
+  threshold("legendary-9", "All 9 Legendary Snapmatic animals", "Every reported legendary Snapmatic animal is ticked.", 15, legendary, 9, 3);
+  add(
+    "bret-15",
+    "100% requirement: Bret's 15 Target Decks",
+    "Unlocked: " + unlockName("un-35") + ".",
+    15,
+    2,
+    (s) => !!byId["hunt-bret-decks"] && s["hunt-bret-decks"] === true
+  );
+  const lpl = matching((i) => /^lpl-(0[1-9]|1[0-2])-/.test(i.id));
+  threshold("lpl-12", "All 12 LPL substations", "Go to Reactor 2 between 7 PM and 6 AM for Tommy Vercetti's shirt and bike.", 20, lpl, 12, 2);
+  leonidaRules = rules;
+  return rules;
+}
+let leonidaTheme = null;
+let leonidaPopupEnabled = leonidaRead(POPUP_STORE_KEY) !== false;
+let leonidaQueue = [];
+let leonidaCurrent = null;
+let leonidaTimer = 0;
+let leonidaRoot = null;
+const leonidaListeners = [];
+let leonidaRecent = function() {
+  const v = leonidaRead(RECENT_STORE_KEY);
+  if (!Array.isArray(v)) return [];
+  return v.filter((x) => !!x && typeof x.title === "string" && typeof x.detail === "string").slice(0, 10);
+}();
+function leonidaSubscribe(f) {
+  leonidaListeners.push(f);
+  return () => {
+    const i = leonidaListeners.indexOf(f);
+    if (i >= 0) leonidaListeners.splice(i, 1);
+  };
+}
+function leonidaEmit() {
+  leonidaListeners.slice().forEach((f) => f());
+}
+function leonidaIcon(icon, color) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "22");
+  svg.setAttribute("height", "22");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", color);
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", LEONIDA_ICONS[icon] || LEONIDA_ICONS.trophy);
+  svg.appendChild(path);
+  return svg;
+}
+function leonidaInk(color) {
+  const m = /^#([0-9a-f]{6})$/i.exec(color);
+  if (!m) return "#ffffff";
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? "#111111" : "#ffffff";
+}
+function leonidaCurrentTheme() {
+  if (leonidaTheme) return leonidaTheme;
+  const dark = !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return dark ? { background: "#1a1f2b", text: "#edf0f6", secondary: "#b0bacb", border: "#343e50" } : { background: "#ffffff", text: "#18212f", secondary: "#4d596b", border: "#d5dce5" };
+}
+function leonidaDismiss() {
+  if (leonidaTimer) window.clearTimeout(leonidaTimer);
+  leonidaTimer = 0;
+  leonidaCurrent = null;
+  if (leonidaRoot) leonidaRoot.replaceChildren();
+  leonidaShowNext();
+}
+function leonidaClear() {
+  leonidaQueue = [];
+  if (leonidaTimer) window.clearTimeout(leonidaTimer);
+  leonidaTimer = 0;
+  leonidaCurrent = null;
+  if (leonidaRoot) leonidaRoot.replaceChildren();
+}
+function leonidaShowNext() {
+  if (leonidaCurrent || !leonidaQueue.length || !leonidaPopupEnabled) return;
+  const notice = leonidaQueue.shift();
+  leonidaCurrent = notice;
+  if (!leonidaRoot || !leonidaRoot.isConnected) {
+    leonidaRoot = document.createElement("div");
+    leonidaRoot.id = "leonida-toast-root";
+    leonidaRoot.setAttribute("aria-live", "polite");
+    leonidaRoot.setAttribute("aria-atomic", "true");
+    leonidaRoot.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:2147483000;pointer-events:none;display:flex;justify-content:center;padding:calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 0 calc(10px + env(safe-area-inset-left, 0px));box-sizing:border-box;";
+    document.body.appendChild(leonidaRoot);
+  }
+  if (!document.getElementById("leonida-toast-style")) {
+    const style = document.createElement("style");
+    style.id = "leonida-toast-style";
+    style.textContent = "@keyframes leonidaToastIn{from{transform:translateY(-130%);opacity:0}to{transform:translateY(0);opacity:1}}#leonida-toast{animation:leonidaToastIn .28s ease-out}@media(prefers-reduced-motion:reduce){#leonida-toast{animation:none}}";
+    document.head.appendChild(style);
+  }
+  const t = leonidaCurrentTheme();
+  const dark = t.dark !== void 0 ? t.dark : !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const color = notice.cat >= 0 ? catColor(notice.cat, dark ? "dark" : "light") : dark ? "#f28cc6" : "#78265e";
+  const toast = document.createElement("button");
+  toast.type = "button";
+  toast.id = "leonida-toast";
+  toast.setAttribute("data-achievement", notice.id);
+  toast.setAttribute("aria-label", notice.title + ". " + notice.detail + " Dismiss notification.");
+  toast.style.cssText = "pointer-events:auto;display:flex;align-items:center;gap:11px;width:100%;max-width:440px;min-height:58px;margin:0;padding:10px 12px;box-sizing:border-box;text-align:left;border-radius:12px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 22px rgba(0,0,0,.24);";
+  toast.style.background = t.background;
+  toast.style.color = t.text;
+  toast.style.border = "1px solid " + t.border;
+  toast.style.borderLeft = "6px solid " + color;
+  toast.style.fontFamily = t.font || "inherit";
+  const badge = document.createElement("span");
+  badge.style.cssText = "display:flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;";
+  badge.style.background = color;
+  badge.appendChild(leonidaIcon(notice.icon, leonidaInk(color)));
+  const body = document.createElement("span");
+  body.style.cssText = "display:block;flex:1;min-width:0;overflow-wrap:anywhere;";
+  const title = document.createElement("span");
+  title.style.cssText = "display:block;font-size:15px;line-height:20px;font-weight:700;";
+  title.textContent = notice.title;
+  const detail = document.createElement("span");
+  detail.style.cssText = "display:block;font-size:13px;line-height:18px;margin-top:2px;";
+  detail.style.color = t.secondary;
+  detail.textContent = notice.detail;
+  body.appendChild(title);
+  body.appendChild(detail);
+  toast.appendChild(badge);
+  toast.appendChild(body);
+  let startX = 0, startY = 0, tracking = false;
+  toast.addEventListener("pointerdown", (e) => {
+    tracking = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    try {
+      toast.setPointerCapture(e.pointerId);
+    } catch {
+    }
+  });
+  toast.addEventListener("pointermove", (e) => {
+    if (!tracking || leonidaCurrent !== notice) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    toast.style.transform = "translate(" + dx + "px," + Math.min(0, dy) + "px)";
+    toast.style.opacity = String(Math.max(0.3, 1 - Math.max(Math.abs(dx), Math.abs(dy)) / 180));
+  });
+  const end = (e) => {
+    if (!tracking) return;
+    tracking = false;
+    if (leonidaCurrent !== notice) return;
+    const distance = Math.max(Math.abs(e.clientX - startX), Math.abs(e.clientY - startY));
+    if (distance >= 35) {
+      leonidaDismiss();
+      return;
+    }
+    toast.style.transform = "";
+    toast.style.opacity = "";
+  };
+  toast.addEventListener("pointerup", end);
+  toast.addEventListener("pointercancel", () => {
+    tracking = false;
+    toast.style.transform = "";
+    toast.style.opacity = "";
+  });
+  toast.addEventListener("click", () => {
+    if (leonidaCurrent === notice) leonidaDismiss();
+  });
+  leonidaRoot.replaceChildren(toast);
+  const duration = leonidaQueue.length >= 3 ? 3e3 : 4e3;
+  leonidaTimer = window.setTimeout(() => {
+    if (leonidaCurrent === notice) leonidaDismiss();
+  }, duration);
+}
+function leonidaSetPopups(enabled) {
+  leonidaPopupEnabled = enabled;
+  leonidaWrite(POPUP_STORE_KEY, enabled);
+  if (!enabled) leonidaClear();
+  leonidaEmit();
+}
+function leonidaEnqueue(notices, record) {
+  if (!notices.length) return;
+  notices = notices.slice().sort((a, b) => a.priority - b.priority);
+  if (record) {
+    leonidaRecent = notices.concat(leonidaRecent).slice(0, 10);
+    leonidaWrite(RECENT_STORE_KEY, leonidaRecent);
+    leonidaEmit();
+  }
+  if (!leonidaPopupEnabled) return;
+  leonidaQueue = leonidaQueue.concat(notices);
+  leonidaShowNext();
+}
+function leonidaBefore(state) {
+  const out = {};
+  leonidaBuildRules().forEach((r) => {
+    out[r.notice.id] = r.check(state);
+  });
+  return out;
+}
+function leonidaAfterTick(before, after) {
+  const fresh = [];
+  const now = {};
+  leonidaBuildRules().forEach((r) => {
+    const value = r.check(after);
+    now[r.notice.id] = value;
+    if (value && !before[r.notice.id]) fresh.push(r.notice);
+  });
+  leonidaQueue = leonidaQueue.filter((n) => !(n.id in now) || now[n.id]);
+  if (leonidaCurrent && leonidaCurrent.id in now && !now[leonidaCurrent.id]) leonidaDismiss();
+  leonidaEnqueue(fresh, true);
+}
+function leonidaUnlockTick(id, checked, unlockState) {
+  const u = UNLOCKS.find((x) => x[0] === id);
+  if (!u) return;
+  if (!checked) {
+    leonidaQueue = leonidaQueue.filter((n) => n.id !== "unlock-" + id);
+    if (leonidaCurrent && leonidaCurrent.id === "unlock-" + id) leonidaDismiss();
+    return;
+  }
+  const count = UNLOCKS.filter((x) => unlockState[x[0]] === true).length;
+  leonidaEnqueue([{ id: "unlock-" + id, title: "Unlocked: " + u[1], detail: u[2] + " \xB7 " + count + " of " + UNLOCKS.length + " unlockables ticked.", cat: -1, icon: "trophy", priority: 2 }], true);
+}
+function leonidaChallengeBefore(state) {
+  const out = { all: 0 };
+  CHALLENGE_CATS.forEach((c) => {
+    out[c] = 0;
+  });
+  CHALLENGES.forEach((c) => {
+    if (state[c.id] === true) {
+      out[c.cat]++;
+      out.all++;
+    }
+  });
+  return out;
+}
+function leonidaChallengeReward(cat, n) {
+  const req = n === 5 ? "Complete 5 of the 10 " + cat + " challenges" : "Complete all 10 " + cat + " challenges";
+  const u = UNLOCKS.find((x) => x[3] === req);
+  return u ? u[1] : "";
+}
+function leonidaChallengeAfter(before, state, id) {
+  const after = leonidaChallengeBefore(state);
+  const c = CHALLENGES.find((x) => x.id === id);
+  if (!c) return;
+  const out = [];
+  [5, 10].forEach((n) => {
+    if (before[c.cat] < n && after[c.cat] >= n) {
+      out.push({ id: "ch-" + c.cat + "-" + n, title: c.cat + " challenges: " + n + "/10", detail: "Unlocked: " + leonidaChallengeReward(c.cat, n) + " (after the story).", cat: -1, icon: "trophy", priority: n === 10 ? 2 : 3 });
+    }
+  });
+  if (before.all < 50 && after.all >= 50) out.push({ id: "ch-50", title: "50 challenges complete", detail: "Trophy unlocked: One Last Thing.", cat: -1, icon: "trophy", priority: 2 });
+  if (before.all < 70 && after.all >= 70) out.push({ id: "ch-70", title: "100% requirement: 70 challenges", detail: "You completed 70 of 80 challenges, enough for 100% completion.", cat: -1, icon: "trophy", priority: 1 });
+  if (before.all < 80 && after.all >= 80) out.push({ id: "ch-80", title: "All 80 challenges complete", detail: "Unlocked: Hauners P-996 Lazer spawn cheat (after the story).", cat: -1, icon: "trophy", priority: 0 });
+  const valid = (n) => {
+    const m = /^ch-(.*)-(\d+)$/.exec(n.id);
+    if (!m) return true;
+    const threshold = Number(m[2]);
+    return m[1] ? (after[m[1]] || 0) >= threshold : after.all >= threshold;
+  };
+  if (state[c.id] !== true) {
+    leonidaQueue = leonidaQueue.filter(valid);
+    if (leonidaCurrent && !valid(leonidaCurrent)) leonidaDismiss();
+  }
+  leonidaEnqueue(out, true);
+}
+function leonidaImported(state) {
+  leonidaClear();
+  const completed = leonidaBuildRules().filter((r) => r.check(state)).length;
+  const count = ITEMS.filter((i) => state[i.id] === true).length;
+  leonidaEnqueue([{ id: "import-summary", title: "Progress imported", detail: count + " checklist entries ticked \xB7 " + completed + " achievements completed.", cat: -1, icon: "map", priority: 0 }], false);
+}
+let leonidaChallengeState = null;
+function leonidaGetChallenges() {
+  if (!leonidaChallengeState) {
+    const raw = leonidaRead(CHALLENGE_STORE_KEY);
+    const out = {};
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      CHALLENGES.forEach((c) => {
+        if (raw[c.id] === true) out[c.id] = true;
+      });
+    }
+    leonidaChallengeState = out;
+  }
+  return leonidaChallengeState;
+}
+function leonidaToggleChallenge(id) {
+  const state = leonidaGetChallenges();
+  const before = leonidaChallengeBefore(state);
+  const next = { ...state };
+  if (next[id]) delete next[id];
+  else next[id] = true;
+  leonidaChallengeState = next;
+  leonidaWrite(CHALLENGE_STORE_KEY, next);
+  leonidaChallengeAfter(before, next, id);
+  leonidaEmit();
+}
+function leonidaSetChallenges(state) {
+  leonidaChallengeState = state;
+  leonidaWrite(CHALLENGE_STORE_KEY, state);
+  leonidaEmit();
+}
+function leonidaCompletedGroups(state) {
+  return {
+    regions: MAPS.map((m) => leonidaAll(ITEMS.filter((i) => m.areas.indexOf(i.area) >= 0), state)),
+    categories: MAPS.map((m) => {
+      const totals = CATS.map(() => 0), ticks = CATS.map(() => 0);
+      ITEMS.forEach((i) => {
+        if (m.areas.indexOf(i.area) >= 0) {
+          totals[i.cat]++;
+          if (state[i.id] === true) ticks[i.cat]++;
+        }
+      });
+      return CATS.map((_, c) => totals[c] > 0 && totals[c] === ticks[c]);
+    })
+  };
+}
+function leonidaChallengePins(map, showCollected) {
+  const state = leonidaGetChallenges();
+  const out = [];
+  const m = map.m;
+  CHALLENGES.forEach((c) => {
+    if (state[c.id] && !showCollected) return;
+    c.locations.forEach((l) => {
+      const x = m[0] * l.x + m[1] * l.y + m[2];
+      const y = m[3] * l.x + m[4] * l.y + m[5];
+      if (x < 0 || y < 0 || x > map.w || y > map.h) return;
+      out.push({ id: c.id, title: c.name, label: l.label, px: x / map.w * 100, py: y / map.h * 100 });
+    });
+  });
+  return out;
+}
+
+</script>
+<script>
 "use strict";
 (function () {
   var TICK_KEY = "gta6-leonida-collectibles-share-v1";
@@ -779,6 +1376,7 @@ function applyCategoryColors(p) {
     var ci = catIndex();
     var q = query.trim().toLowerCase();
     return regionItems().filter(function (i) {
+      if (cat === "Challenges") return false;
       if (ci >= 0 && i.cat !== ci) return false;
       if (q.length > 0) {
         var hay = (i.name + " " + i.how + " " + AREAS[i.area] + " " + CATS[i.cat] + " " + (i.pin || "")).toLowerCase();
@@ -795,7 +1393,7 @@ function applyCategoryColors(p) {
     sel.value = value;
   }
   fillSelect($("region"), MAPS.map(function (m) { return m.label; }), MAPS[0].label);
-  fillSelect($("category"), ["All categories"].concat(CATS), cat);
+  fillSelect($("category"), ["All categories"].concat(CATS, ["Challenges"]), cat);
 
   $("region").addEventListener("change", function () {
     var idx = MAPS.map(function (m) { return m.label; }).indexOf(this.value);
@@ -958,12 +1556,32 @@ function applyCategoryColors(p) {
       var size = active === p.item.id ? 18 : 12;
       return '<button type="button" class="pin" data-id="' + esc(p.item.id) + '" title="' + esc(p.item.name) + '" aria-label="' + esc(p.item.name) + '" style="left:' + p.px + '%;top:' + p.py + '%;width:' + size + 'px;height:' + size + 'px;margin-left:' + (-size / 2) + 'px;margin-top:' + (-size / 2) + 'px;background:' + catColor(p.item.cat, k) + ';border-color:' + ring + ';opacity:' + (isDone ? 0.3 : 0.95) + '"></button>';
     }).join("");
+    if (cat === "Challenges") {
+      var challengePins = leonidaChallengePins(currentMap(), showCollected);
+      var chState = leonidaGetChallenges();
+      html = challengePins.map(function (p) {
+        var checked = !!chState[p.id];
+        return '<button type="button" class="pin" data-challenge="' + esc(p.id) + '" title="' + esc(p.title + " — " + p.label) + '" aria-label="' + esc(p.title + " — " + p.label) + '" style="left:' + p.px + '%;top:' + p.py + '%;width:16px;height:16px;margin-left:-8px;margin-top:-8px;background:var(--accent);border-color:' + ring + ';opacity:' + (checked ? 0.3 : 0.95) + '"></button>';
+      }).join("");
+      $("pins").innerHTML = html;
+      $("pin-count").textContent = challengePins.length + " challenge pins on this map · pinch or use + / − to zoom, drag to pan";
+      return;
+    }
     $("pins").innerHTML = html;
     $("pin-count").textContent = visible.length + " pins on this map · pinch or use + / − to zoom, drag to pan";
   }
+  var activeChallenge = "";
   $("pins").addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button.pin") : null;
     if (!b) return;
+    if (b.hasAttribute("data-challenge")) {
+      activeChallenge = b.getAttribute("data-challenge");
+      challengeFilter = "All challenges";
+      renderChallenges();
+      var ch = document.querySelector('#challenge-list [data-challenge-row="' + cssEscape(activeChallenge) + '"]');
+      if (ch) ch.scrollIntoView({block:"center"});
+      return;
+    }
     var id = b.getAttribute("data-id");
     setActive(active === id ? "" : id, true);
   });
@@ -997,11 +1615,38 @@ function applyCategoryColors(p) {
   });
 
   function toggleTick(id) {
+    var before = leonidaBefore(done);
     if (done[id]) delete done[id]; else done[id] = true;
     saveTicks();
+    leonidaAfterTick(before, done);
     renderPins();
     renderActive();
+    renderLegend();
     renderList();
+    renderCompleted();
+  }
+
+  function renderCompleted() {
+    var completed = leonidaCompletedGroups(done);
+    Array.prototype.forEach.call($("region").options, function (o, idx) {
+      var yes = completed.regions[idx];
+      o.textContent = MAPS[idx].label + (yes ? " ✓" : "");
+      o.classList.toggle("completed-option", yes);
+    });
+    var challengesAll = CHALLENGES.every(function (c) { return leonidaGetChallenges()[c.id] === true; });
+    Array.prototype.forEach.call($("category").options, function (o) {
+      var ci = CATS.indexOf(o.value);
+      var yes = ci >= 0 ? completed.categories[mapIndex][ci] : o.value === "Challenges" ? challengesAll : completed.regions[mapIndex];
+      o.textContent = o.value + (yes ? " ✓" : "");
+      o.classList.toggle("completed-option", yes);
+    });
+    var regionComplete = completed.regions[mapIndex];
+    var selectedCat = catIndex();
+    $("region").classList.toggle("completed-select", regionComplete);
+    $("category").classList.toggle("completed-select", selectedCat >= 0 ? completed.categories[mapIndex][selectedCat] : cat === "Challenges" ? challengesAll : regionComplete);
+    $("map-base").classList.toggle("completed-map", regionComplete);
+    $("all-done-banner").hidden = !regionComplete;
+    $("counts").classList.toggle("completed-count", regionComplete);
   }
 
   // ---------- legend + list ----------
@@ -1010,8 +1655,11 @@ function applyCategoryColors(p) {
     var region = regionItems();
     var cats = ci >= 0 ? [ci] : CATS.map(function (_, i) { return i; }).filter(function (i) { return region.some(function (it) { return it.cat === i; }); });
     var k = kind();
+    if (cat === "Challenges") cats = [];
+    var completedCats = leonidaCompletedGroups(done).categories[mapIndex];
     $("legend").innerHTML = cats.map(function (c) {
-      return '<button type="button" class="legend-item" data-cat="' + c + '"><span class="dot" style="background:' + catColor(c, k) + '"></span>' + esc(CATS[c]) + "</button>";
+      var finished = completedCats[c];
+      return '<button type="button" class="legend-item' + (finished ? " completed" : "") + '" data-cat="' + c + '"><span class="dot" style="background:' + (finished ? "var(--faint)" : catColor(c, k)) + '"></span>' + esc(CATS[c] + (finished ? " ✓" : "")) + "</button>";
     }).join("");
     var sw = $("cat-swatch");
     if (ci >= 0) {
@@ -1043,8 +1691,9 @@ function applyCategoryColors(p) {
     CATS.forEach(function (c, ci) {
       var rows = filtered.filter(function (i) { return i.cat === ci; });
       if (!rows.length) return;
-      var color = catColor(ci, k);
-      html += '<div class="cat-group"><div class="cat-head" style="border-bottom-color:' + color + '"><span class="dot" style="background:' + color + '"></span>' + esc(c + " · " + rows.length) + "</div>";
+      var groupComplete = leonidaAll(region.filter(function (i) { return i.cat === ci; }), done);
+      var color = groupComplete ? "var(--faint)" : catColor(ci, k);
+      html += '<div class="cat-group"><div class="cat-head' + (groupComplete ? " completed" : "") + '" style="border-bottom-color:' + color + '"><span class="dot" style="background:' + color + '"></span>' + esc(c + " · " + rows.length + (groupComplete ? " ✓" : "")) + "</div>";
       if (LOOT_NOTES[c]) html += '<div class="cat-note">' + esc(LOOT_NOTES[c]) + "</div>";
       rows.forEach(function (i) {
         var checked = !!done[i.id];
@@ -1058,7 +1707,7 @@ function applyCategoryColors(p) {
       });
       html += "</div>";
     });
-    if (!filtered.length) html = '<div class="muted" style="padding:12px 0">Nothing matches this region and category.</div>';
+    if (!filtered.length) html = cat === "Challenges" ? '<div class="muted" style="padding:12px 0">Challenges are listed below. Location-based challenges appear as pins on the map where their location is known.</div>' : '<div class="muted" style="padding:12px 0">Nothing matches this region and category.</div>';
     $("list").innerHTML = html;
   }
   $("list").addEventListener("click", function (e) {
@@ -1077,6 +1726,7 @@ function applyCategoryColors(p) {
     renderList();
     renderPins();
     renderActive();
+    renderCompleted();
   }
 
   // ---------- colors panel ----------
@@ -1222,6 +1872,7 @@ function applyCategoryColors(p) {
     if (!b) return;
     var id = b.getAttribute("data-unlock");
     if (unlockDone[id]) delete unlockDone[id]; else unlockDone[id] = true;
+    leonidaUnlockTick(id, !!unlockDone[id], unlockDone);
     try { window.localStorage.setItem(UNLOCK_STORE_KEY, JSON.stringify(unlockDone)); } catch (err) { /* ignore */ }
     renderUnlocks();
   });
@@ -1230,7 +1881,8 @@ function applyCategoryColors(p) {
   $("export").addEventListener("click", function () {
     var payload = {
       format: EXPORT_FORMAT, version: 1, exportedAt: new Date().toISOString(),
-      collected: ITEMS.filter(function (it) { return done[it.id]; }).map(function (it) { return it.id; })
+      collected: ITEMS.filter(function (it) { return done[it.id]; }).map(function (it) { return it.id; }),
+      challenges: CHALLENGES.filter(function (c) { return leonidaGetChallenges()[c.id] === true; }).map(function (c) { return c.id; })
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
@@ -1268,7 +1920,16 @@ function applyCategoryColors(p) {
       if (byId[id]) out[id] = true; else ignored++;
     });
     if (Array.isArray(obj) && ids.length && !countDone(out)) throw new Error("This is not a GTA 6 progress file.");
-    return { data: out, ignored: ignored };
+    var challengeData = null;
+    if (obj && obj.format === EXPORT_FORMAT && obj.challenges !== undefined) {
+      if (!Array.isArray(obj.challenges)) throw new Error("The progress file contains invalid challenges.");
+      challengeData = Object.create(null);
+      obj.challenges.forEach(function (id) {
+        if (typeof id !== "string") throw new Error("The progress file contains invalid challenges.");
+        if (CHALLENGES.some(function (c) { return c.id === id; })) challengeData[id] = true;
+      });
+    }
+    return { data: out, ignored: ignored, challenges: challengeData };
   }
   function openDialog(d) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
   function closeDialog(d) { if (d.close) d.close(); else d.removeAttribute("open"); }
@@ -1277,11 +1938,17 @@ function applyCategoryColors(p) {
     var next = Object.assign(Object.create(null), pendingImport.data);
     if (mode === "merge") Object.keys(done).forEach(function (id) { if (done[id]) next[id] = true; });
     done = next;
+    if (pendingImport.challenges) {
+      var nextChallenges = Object.assign({}, pendingImport.challenges);
+      if (mode === "merge") Object.assign(nextChallenges, leonidaGetChallenges());
+      leonidaSetChallenges(nextChallenges);
+    }
     var ignored = pendingImport.ignored;
     pendingImport = null;
     closeDialog($("import-dialog"));
     var saved = saveTicks();
     renderAll();
+    leonidaImported(done);
     if (saved) announce("Imported progress: " + countDone(done) + " entries ticked." + (ignored ? " Skipped " + ignored + " entries that are not in this checklist." : ""));
   }
   $("import-file").addEventListener("change", function () {
@@ -1293,7 +1960,7 @@ function applyCategoryColors(p) {
     reader.onload = function () {
       try {
         pendingImport = parseImport(String(reader.result));
-        if (countDone(done) > 0) {
+        if (countDone(done) > 0 || (pendingImport.challenges && Object.keys(leonidaGetChallenges()).length > 0)) {
           $("import-message").textContent = "This file contains " + countDone(pendingImport.data) + " ticked entries. You currently have " + countDone(done) + ". Replace your current progress, or merge to keep all ticks from both.";
           openDialog($("import-dialog"));
         } else finishImport("replace");
@@ -1313,6 +1980,65 @@ function applyCategoryColors(p) {
     return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
   }).join("");
 
+
+  // ---------- completion settings, challenges, recent achievements ----------
+  var challengeFilter = "All challenges";
+  fillSelect($("challenge-filter"), ["All challenges"].concat(CHALLENGE_CATS), challengeFilter);
+  function renderChallenges() {
+    var state = leonidaGetChallenges();
+    var counts = leonidaChallengeBefore(state);
+    $("challenge-total").textContent = counts.all + " of 80 challenges complete · " + Math.min(counts.all, 70) + " of 70 needed for 100%";
+    $("challenge-progress").innerHTML = CHALLENGE_CATS.map(function (c) {
+      return '<button type="button" class="challenge-progress' + (counts[c] === 10 ? " completed" : "") + '" data-challenge-cat="' + esc(c) + '" aria-pressed="' + (challengeFilter === c) + '"><span>' + esc(c + (counts[c] === 10 ? " ✓" : "")) + '</span><strong>' + counts[c] + '/10</strong></button>';
+    }).join("");
+    $("challenge-filter").value = challengeFilter;
+    var rows = CHALLENGES.filter(function (c) {
+      return (challengeFilter === "All challenges" || c.cat === challengeFilter) && !(hideDone && state[c.id]);
+    });
+    $("challenge-list").innerHTML = rows.map(function (c) {
+      var checked = !!state[c.id];
+      return '<div class="unlock-row challenge-row' + (activeChallenge === c.id ? " active" : "") + '" data-challenge-row="' + esc(c.id) + '">' +
+        '<button type="button" class="tick unlock-tick" data-challenge-tick="' + esc(c.id) + '" aria-pressed="' + checked + '" aria-label="' + esc((checked ? "Untick " : "Tick ") + c.name) + '">' + (checked ? "✓" : "") + '</button>' +
+        '<div class="unlock-main"><div class="row-name' + (checked ? " checked" : "") + '">' + esc(c.name) + ' <span class="row-pin">· ' + esc(c.cat) + '</span></div>' +
+        '<div class="challenge-req">' + esc(c.req) + '</div><div class="row-how">Tip: ' + esc(c.tip) + '</div>' +
+        (c.flag ? '<div class="row-flag">' + esc(c.flag) + '</div>' : "") + '</div></div>';
+    }).join("") || '<div class="muted">Every challenge in this filter is ticked.</div>';
+  }
+  $("challenge-filter").addEventListener("change", function () { challengeFilter = this.value; renderChallenges(); });
+  $("challenge-progress").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-challenge-cat]");
+    if (!b) return;
+    var c = b.getAttribute("data-challenge-cat");
+    challengeFilter = challengeFilter === c ? "All challenges" : c;
+    renderChallenges();
+  });
+  $("challenge-list").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-challenge-tick]");
+    if (b) leonidaToggleChallenge(b.getAttribute("data-challenge-tick"));
+  });
+  $("hide-done").addEventListener("click", renderChallenges);
+  $("category").addEventListener("change", function () {
+    if (cat === "Challenges") { challengeFilter = "All challenges"; renderChallenges(); }
+  });
+
+  function renderRecent() {
+    var box = $("recent-achievements");
+    box.hidden = leonidaRecent.length === 0;
+    $("recent-list").innerHTML = leonidaRecent.map(function (n) {
+      return '<li><strong>' + esc(n.title) + '</strong><div class="small muted">' + esc(n.detail) + '</div></li>';
+    }).join("");
+    $("completion-popups").checked = leonidaPopupEnabled;
+  }
+  $("completion-popups").addEventListener("change", function () { leonidaSetPopups(this.checked); });
+  leonidaSubscribe(function () {
+    renderRecent();
+    renderChallenges();
+  });
+  $("challenge-list").addEventListener("click", function () {
+    renderPins();
+    renderCompleted();
+  });
+
   // ---------- start ----------
   loadTicks();
   loadUnlocks();
@@ -1320,6 +2046,8 @@ function applyCategoryColors(p) {
   renderColorPanel();
   renderAll();
   renderUnlocks();
+  renderChallenges();
+  renderRecent();
 
   window.__leonida = {
     rows: ITEMS.length,
