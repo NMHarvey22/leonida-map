@@ -1,8 +1,14 @@
 # GTA 6 Leonida Collectibles
 
-A fan-made, installable map and checklist with 1,691 entries and 12 regional maps. It includes search, category and region filters, a full-screen map viewer with zoom and pan, and saved checkboxes.
+A fan-made, installable map and checklist with 2,437 entries, 74 unlockables, and 12 regional maps. The page opens on the map: pick a region and a category, tick the matching rows, and see category-colored pins. Search and **Hide ticked** sit under the map. **Colors** offers 12 map styles plus custom terrain colors, 23 category color pickers, **Show map numbers** (off by default, so the clean maps without the numbered circles are shown), and **Show collected pins** (off by default, so a ticked item's pin disappears).
+
+Unlockables, About, Gaps and Category notes, and Sources are collapsed at the bottom. The full 100% completion table is the last section.
 
 During the first visit, the service worker saves the app and all maps on the device. Once that download finishes, the app works without an internet connection. External links to source guides still need a connection.
+
+## Share
+
+Send this link: https://nmharvey22.github.io/leonida-map/
 
 ## Publish on GitHub Pages
 
@@ -27,9 +33,17 @@ Then open http://localhost:8000/leonida-map/.
 - **Android:** Open the site in Chrome and choose **Install app** or **Add to Home screen**.
 - **Desktop:** In Chrome or Edge, use the install icon in the address bar or the browser menu.
 
+## Use
+
+1. Open the link and wait for the offline notice at the bottom on the first visit.
+2. Choose a **Region / area** and a **Category** above the map.
+3. Tap a pin to highlight its row, or tick the checkbox on a row. A ticked item's pin disappears unless **Show collected pins** is on.
+4. Use search and **Hide ticked** under the map to narrow the list.
+5. Open **Colors** to change the map style or category colors. Turn on **Show map numbers** to see the original numbered maps.
+
 ## Progress
 
-Ticks are saved only in the current browser or installed app on that device. They are not sent to a server or synchronized between people. Use **Export progress** and **Import progress** to move ticks between devices, browsers, or from the standalone HTML file.
+Ticks are saved only in the current browser or installed app on that device, under the same saved-progress key as the earlier public checklist, so ticks already saved there carry over. They are not sent to a server or synchronized between people. Use **Export progress** and **Import progress** to move ticks between devices or browsers. Unlockable ticks and color choices are saved separately on the same device.
 
 ## Updating files
 
@@ -37,6 +51,6 @@ Replace the changed files on the host and set VERSION in sw.js to a new unique v
 
 ## Credits
 
-Maps and much of the collectible data come from [GTA 6 Neon Map](https://gta6neonmap.com/); additional guides are credited inside the app.
+Maps and much of the collectible data come from [GTA 6 Neon Map](https://gta6neonmap.com/). The clean base maps without the numbered circles are cut from GTA 6 Neon Map's public day tiles, drawn in its night colors and aligned to the regional images; map data by [gtadb.org](https://gtadb.org) and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified. Additional guides are credited inside the app.
 
 Fan-made guide, not affiliated with Rockstar Games.

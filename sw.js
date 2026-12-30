@@ -1,6 +1,6 @@
 /* Change VERSION if you manually edit cached files. */
 "use strict";
-var VERSION = "813133fe32cf";
+var VERSION = "mapfirst-2437-1";
 var SCOPE = new URL(self.registration.scope);
 var PREFIX = "leonida-collectibles:" + SCOPE.pathname + ":";
 var CACHE = PREFIX + VERSION;
@@ -20,6 +20,18 @@ var ASSETS = [
   "./maps/hamlet.webp",
   "./maps/capri.webp",
   "./maps/leonida-keys.webp",
+  "./maps/clean-vice-beach.webp",
+  "./maps/clean-vice-city.webp",
+  "./maps/clean-vice-dale-county.webp",
+  "./maps/clean-belville.webp",
+  "./maps/clean-port-gellhorn.webp",
+  "./maps/clean-buckskin-swamp.webp",
+  "./maps/clean-ambrosia.webp",
+  "./maps/clean-mount-kalaga-national-park.webp",
+  "./maps/clean-grassrivers.webp",
+  "./maps/clean-hamlet.webp",
+  "./maps/clean-capri.webp",
+  "./maps/clean-leonida-keys.webp",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"
