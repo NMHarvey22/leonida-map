@@ -65,8 +65,14 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--o
 .color-row span{overflow-wrap:anywhere;min-width:0}
 input[type=color]{width:44px;flex:0 0 44px;height:38px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--panel);cursor:pointer}
 .subhead{margin-top:14px;font-size:14px;font-weight:600}
-#map-scroll{position:relative;width:100%;max-width:100%;overflow:auto;border-radius:12px;border:1px solid var(--border);background:var(--soft);touch-action:pan-y}
-#map-inner{position:relative;width:100%}
+#map-scroll{position:relative;width:100%;max-width:100%;overflow:auto;border-radius:12px;border:1px solid var(--border);background:var(--soft);touch-action:pan-y;overflow-anchor:none;overscroll-behavior-x:contain}
+#map-scroll::before{content:"";display:block;width:100%;padding-top:var(--map-base-height,133.272727%);pointer-events:none}
+#map-inner{position:absolute;left:0;top:0;width:100%}
+#map-scroll:not([data-base-zoom="false"]){overflow:hidden}
+body.roadtrip-active #map-scroll{overflow:auto}
+.map-wrap:has(#public-card-layer:not([hidden])) #map-scroll{overflow:auto}
+#zoom-in,#zoom-out,#zoom-reset{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+@media(max-width:720px){body.roadtrip-active #map-scroll::before{display:none}}
 #map-base{position:relative}
 #map-img{display:block;width:100%;height:auto}
 #recolor{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
@@ -293,7 +299,6 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 .pqw-backup .pqw-row{display:flex;gap:8px;margin-top:8px}
 body.pqw-contrast #pins button.pin{outline:2px solid #fff;outline-offset:1px}
 body.pqw-contrast #pins button.pin.icon-pin{outline:2px solid #fff;outline-offset:0;border-radius:6px!important}
-body.pqw-large .row,body.pqw-large .small,body.pqw-large p,body.pqw-large li,body.pqw-large dd,body.pqw-large label,body.pqw-large .lc-loc,body.pqw-large .pqw-row-name{font-size:calc(1em * var(--pqw-text,1))}
 #map-scroll{-webkit-touch-callout:none}
 </style>
 <style id="leonida-auto-marker-style">
@@ -660,7 +665,7 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b1</p>
+<p class="small muted" id="build-info">Build 20261230-b2</p>
 </footer>
 </div>
 
@@ -2678,6 +2683,7 @@ function leonidaCountsForHundred(id) {
     var src = showNumbers ? "./maps/" + m.slug + ".webp" : "./maps/clean-" + m.slug + ".webp";
     mapImg.alt = m.label + (showNumbers ? " numbered map" : " map");
     mapImg.style.aspectRatio = m.w + " / " + m.h;
+    $("map-scroll").style.setProperty("--map-base-height", (m.h / m.w * 100) + "%");
     if (mapImg.getAttribute("src") !== src) mapImg.setAttribute("src", src);
     scheduleRecolor();
   }
@@ -2745,43 +2751,59 @@ function leonidaCountsForHundred(id) {
   // ---------- zoom ----------
   function setZoom(z) {
     zoom = Math.max(1, Math.min(5, z));
+    var sc = $("map-scroll"), m = currentMap();
+    sc.style.setProperty("--map-base-height", (m.h / m.w * 100) + "%");
     $("map-inner").style.width = zoom * 100 + "%";
-    $("map-scroll").style.touchAction = zoom > 1 ? "pan-x pan-y" : "pan-y";
+    sc.style.touchAction = zoom > 1 ? "pan-x pan-y" : "pan-y";
+    sc.setAttribute("data-base-zoom", zoom > 1 ? "false" : "true");
     renderPins();
   }
-  $("zoom-in").addEventListener("click", function () { setZoom(Math.min(5, Math.round((zoom + 0.5) * 2) / 2)); });
-  $("zoom-out").addEventListener("click", function () { setZoom(Math.max(1, Math.round((zoom - 0.5) * 2) / 2)); });
-  $("zoom-reset").addEventListener("click", function () { setZoom(1); });
-  (function () {
-    var scroll = $("map-scroll");
-    var pointers = {};
-    var pinch = null;
-    scroll.addEventListener("pointerdown", function (e) {
-      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
-      var ids = Object.keys(pointers);
-      if (ids.length === 2) {
-        var a = pointers[ids[0]], b = pointers[ids[1]];
-        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom };
-      }
+  function zoomMapAt(z, clientX, clientY) {
+    var sc = $("map-scroll"), inner = $("map-inner");
+    var sr = sc.getBoundingClientRect(), ir = inner.getBoundingClientRect();
+    var ox = typeof clientX === "number" ? clientX - sr.left : sc.clientLeft + sc.clientWidth / 2;
+    var oy = typeof clientY === "number" ? clientY - sr.top : sc.clientTop + sc.clientHeight / 2;
+    var fx = ir.width ? (sr.left + ox - ir.left) / ir.width : 0.5;
+    var fy = ir.height ? (sr.top + oy - ir.top) / ir.height : 0.5;
+    setZoom(Math.max(1, Math.min(5, z)));
+    if (zoom <= 1 && !inner.__leonidaExpanded) {
+      sc.scrollLeft = 0;
+      sc.scrollTop = 0;
+      return;
+    }
+    var ns = sc.getBoundingClientRect(), nr = inner.getBoundingClientRect();
+    sc.scrollLeft += nr.left + fx * nr.width - (ns.left + ox);
+    sc.scrollTop += nr.top + fy * nr.height - (ns.top + oy);
+  }
+  $("zoom-in").addEventListener("click", function (e) { e.preventDefault(); zoomMapAt(Math.min(5, Math.round((zoom + 0.5) * 2) / 2)); });
+  $("zoom-out").addEventListener("click", function (e) { e.preventDefault(); zoomMapAt(Math.max(1, Math.round((zoom - 0.5) * 2) / 2)); });
+  $("zoom-reset").addEventListener("click", function (e) { e.preventDefault(); zoomMapAt(1); });
+  ["zoom-in", "zoom-out", "zoom-reset"].forEach(function (id) {
+    var button = $(id), position = null;
+    button.type = "button";
+    ["pointerdown", "mousedown"].forEach(function (type) {
+      button.addEventListener(type, function (e) { if (e.cancelable) e.preventDefault(); });
     });
-    scroll.addEventListener("pointermove", function (e) {
-      if (!pointers[e.pointerId]) return;
-      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
-      var ids = Object.keys(pointers);
-      if (ids.length === 2 && pinch && pinch.d > 0) {
-        var a = pointers[ids[0]], b = pointers[ids[1]];
-        var dist = Math.hypot(a.x - b.x, a.y - b.y);
-        var z = Math.max(1, Math.min(5, pinch.z * dist / pinch.d));
-        setZoom(Math.round(z * 20) / 20);
+    button.addEventListener("click", function (e) {
+      e.preventDefault();
+      position = { x: window.scrollX, y: window.scrollY };
+    }, true);
+    button.addEventListener("click", function (e) {
+      if (document.activeElement === button && e.detail > 0) button.blur();
+      if (position && (window.scrollX !== position.x || window.scrollY !== position.y)) {
+        window.scrollTo({ left: position.x, top: position.y, behavior: "instant" });
       }
+      position = null;
     });
-    var up = function (e) {
-      delete pointers[e.pointerId];
-      if (Object.keys(pointers).length < 2) pinch = null;
-    };
-    scroll.addEventListener("pointerup", up);
-    scroll.addEventListener("pointercancel", up);
-  })();
+  });
+  leonidaAttachGestures($("map-scroll"), {
+    zoom: function () { return zoom; },
+    set: zoomMapAt,
+    blocked: function () {
+      return (typeof roadState !== "undefined" && roadState && roadState.on && !!roadMode) || (typeof pqwHereMode !== "undefined" && pqwHereMode);
+    },
+    save: function () { if (typeof pqwSaveView === "function") pqwSaveView(); }
+  });
 
   // ---------- marker appearance (view only) ----------
   var MARKER_KEY = "gta6-leonida-map-markers-v1";
@@ -3318,6 +3340,151 @@ function leonidaCardProgress(item, challenge, map, ticks) {
     color: catColor(item.cat, "dark")
   };
 }
+function leonidaAttachGestures(scroll, opts) {
+  var pointers = {};
+  var pinch = null;
+  var lastTap = null;
+  var tap = null;
+  var saveTimer = 0;
+  var lastTouchCount = 0;
+  var lastTouchTime = 0;
+
+  function resetPinch() {
+    var ids = Object.keys(pointers);
+    pinch = null;
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: opts.zoom() };
+    }
+  }
+  function isControl(t) {
+    return !!(t && t.closest && t.closest("button, a, input, select, textarea, [data-waypoint], [role='dialog']"));
+  }
+  function persist() {
+    if (!opts.save) return;
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(opts.save, 150);
+  }
+  function down(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.isPrimary) { pointers = {}; pinch = null; }
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY, type: e.pointerType };
+    if (Object.keys(pointers).length === 1 && e.pointerType !== "mouse" && !isControl(e.target)) {
+      tap = { id: e.pointerId, x: e.clientX, y: e.clientY, time: Date.now() };
+    } else {
+      tap = null;
+      lastTap = null;
+    }
+    resetPinch();
+  }
+  function move(e) {
+    var previous = pointers[e.pointerId];
+    if (!previous) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY, type: e.pointerType };
+    if (tap && tap.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) {
+      tap = null;
+      lastTap = null;
+    }
+    var ids = Object.keys(pointers);
+    if (ids.length === 2 && pinch && pinch.d > 0) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      if (a.type !== "touch" || b.type !== "touch" || lastTouchCount < 2) return;
+      var dist = Math.hypot(a.x - b.x, a.y - b.y);
+      var z = Math.round(Math.max(1, Math.min(5, pinch.z * dist / pinch.d)) * 20) / 20;
+      if (z !== opts.zoom()) opts.set(z, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      return;
+    }
+    if (ids.length === 1 && e.pointerType === "mouse" && (e.buttons & 1) && opts.zoom() > 1 && !(e.target && e.target.closest && e.target.closest("[data-waypoint]"))) {
+      scroll.scrollLeft -= e.clientX - previous.x;
+      scroll.scrollTop -= e.clientY - previous.y;
+    }
+  }
+  function touch(e) {
+    lastTouchCount = e.touches.length;
+    lastTouchTime = Date.now();
+    if (e.type === "touchmove" && e.touches.length >= 2 && e.cancelable) e.preventDefault();
+    if (e.type === "touchcancel") {
+      tap = null;
+      lastTap = null;
+      pointers = {};
+      pinch = null;
+    }
+  }
+  function up(e) {
+    var existed = !!pointers[e.pointerId];
+    delete pointers[e.pointerId];
+    resetPinch();
+    if (!existed) return;
+    if (e.type === "pointercancel") {
+      tap = null;
+      lastTap = null;
+      return;
+    }
+    if (tap && tap.id === e.pointerId) {
+      var t = tap;
+      tap = null;
+      var now = Date.now();
+      if (now - t.time < 450 && Math.hypot(e.clientX - t.x, e.clientY - t.y) <= 10 && !opts.blocked()) {
+        if (lastTap && now - lastTap.time < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+          lastTap = null;
+          opts.set(opts.zoom() >= 3 ? 1 : Math.min(5, opts.zoom() + 1), e.clientX, e.clientY);
+        } else {
+          lastTap = { x: e.clientX, y: e.clientY, time: now };
+        }
+      } else lastTap = null;
+    }
+    if (e.pointerType === "touch" && Object.keys(pointers).length === 0) persist();
+  }
+  function wheel(e) {
+    var delta = e.deltaY;
+    if (!delta) return;
+    if (e.deltaMode === 1) delta *= 16;
+    else if (e.deltaMode === 2) delta *= scroll.clientHeight;
+    delta = Math.max(-240, Math.min(240, delta));
+    var current = opts.zoom();
+    var next = Math.max(1, Math.min(5, current * Math.exp(-delta * 0.002)));
+    if (e.cancelable) e.preventDefault();
+    if (Math.abs(next - current) > 0.0001) {
+      opts.set(next, e.clientX, e.clientY);
+      persist();
+    }
+  }
+  function dbl(e) {
+    if (isControl(e.target) || opts.blocked()) return;
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    if (Date.now() - lastTouchTime < 700) return;
+    e.preventDefault();
+    opts.set(opts.zoom() >= 3 ? 1 : Math.min(5, opts.zoom() + 1), e.clientX, e.clientY);
+    persist();
+  }
+  function clear() {
+    pointers = {};
+    pinch = null;
+    tap = null;
+    lastTap = null;
+    lastTouchCount = 0;
+  }
+
+  var listeners = [
+    [scroll, "pointerdown", down, false],
+    [scroll, "pointermove", move, false],
+    [window, "pointerup", up, false],
+    [window, "pointercancel", up, false],
+    [scroll, "touchstart", touch, { passive: true }],
+    [scroll, "touchmove", touch, { passive: false }],
+    [scroll, "touchend", touch, { passive: true }],
+    [scroll, "touchcancel", touch, { passive: true }],
+    [scroll, "wheel", wheel, { passive: false }],
+    [scroll, "dblclick", dbl, false],
+    [window, "blur", clear, false]
+  ];
+  listeners.forEach(function (l) { l[0].addEventListener(l[1], l[2], l[3]); });
+  return function () {
+    window.clearTimeout(saveTimer);
+    listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
+  };
+}
+
 function leonidaPositionCard(card, scroll, inner, point, map) {
   const layer = card.parentElement;
   if (!layer) return;
@@ -4954,15 +5121,19 @@ function leonidaSaveSections(next) {
     catch (e) { return {}; }
   }
   var pqw = pqwLoad();
+  if (Object.prototype.hasOwnProperty.call(pqw, "textSize")) {
+    delete pqw.textSize;
+    try { window.localStorage.setItem(PQW_KEY, JSON.stringify(pqw)); } catch (e) {}
+  }
   var pqwSaveFailed = false;
   function pqwSave(patch) {
     for (var k in patch) pqw[k] = patch[k];
+    delete pqw.textSize;
     try { window.localStorage.setItem(PQW_KEY, JSON.stringify(pqw)); }
     catch (e) { pqwSaveFailed = true; pqwRenderNotices(); }
   }
   var pqwPicked = Array.isArray(pqw.cats) ? pqw.cats.filter(function (c) { return CATS.indexOf(c) >= 0; }) : [];
   var pqwOnly100 = pqw.only100 === true;
-  var pqwText = [1, 1.15, 1.3].indexOf(pqw.textSize) >= 0 ? pqw.textSize : 1;
   var pqwContrast = pqw.highContrast === true;
   var pqwPinSize = typeof pqw.pinSize === "number" && pqw.pinSize >= 0.7 && pqw.pinSize <= 2 ? pqw.pinSize : 1;
   var pqwHereMode = false;
@@ -4990,7 +5161,6 @@ function leonidaSaveSections(next) {
     '<div class="pqw-row pqw-access">' +
       '<label>Pin size <input type="range" id="pqw-pin-size" min="0.7" max="2" step="0.1" aria-label="Pin size"></label>' +
       '<label><input type="checkbox" id="pqw-contrast"> High-contrast pin outline</label>' +
-      '<label>Text size <select id="pqw-text-size" aria-label="Text size"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Larger</option></select></label>' +
     '</div>';
   var filtersEl = document.querySelector("#map .filters");
   filtersEl.parentNode.insertBefore(pqwBox, filtersEl.nextSibling);
@@ -5073,19 +5243,11 @@ function leonidaSaveSections(next) {
 
   // ----- accessibility -----
   function pqwApplyAccess() {
-    document.documentElement.style.setProperty("--pqw-text", String(pqwText));
-    document.body.classList.toggle("pqw-large", pqwText > 1);
     document.body.classList.toggle("pqw-contrast", pqwContrast);
     document.documentElement.style.setProperty("--pqw-pin", String(pqwPinSize));
-    $("pqw-text-size").value = String(pqwText);
     $("pqw-contrast").checked = pqwContrast;
     $("pqw-pin-size").value = String(pqwPinSize);
   }
-  $("pqw-text-size").addEventListener("change", function () {
-    pqwText = Number(this.value) || 1;
-    pqwSave({ textSize: pqwText });
-    pqwApplyAccess();
-  });
   $("pqw-contrast").addEventListener("change", function () {
     pqwContrast = this.checked;
     pqwSave({ highContrast: pqwContrast });
@@ -5620,7 +5782,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b1";
+ var BUILD_ID="20261230-b2";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
