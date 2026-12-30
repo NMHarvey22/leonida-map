@@ -714,7 +714,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b13</p>
+<p class="small muted" id="build-info">Build 20261230-b14</p>
 </footer>
 </div>
 
@@ -4051,7 +4051,7 @@ document.addEventListener("click", function (e) {
     try { alignCompactCard(); } catch (error) { console.error(error); }
   });
   function collectButtonInner(on) {
-    return on ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Collected</span>' : '<span>Collect</span>';
+    return on ? '<span>Collected</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>' : '<span>Collect</span>';
   }
   function refreshCompactCount() {
     var box = $("active-card");
@@ -6639,7 +6639,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b13";
+ var BUILD_ID="20261230-b14";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
