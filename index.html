@@ -216,6 +216,55 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 .neon-icon.marker-classic,.icon-legend .neon-icon.marker-classic,.icon-field-swatch .neon-icon.marker-classic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .neon-icon.marker-radar,.icon-legend .neon-icon.marker-radar,.icon-field-swatch .neon-icon.marker-radar{filter:drop-shadow(0 0 .6px #0b0b12) drop-shadow(0 0 .8px #0b0b12) drop-shadow(0 0 1px #0b0b12)}
 .neon-icon.marker-lookalike,.icon-legend .neon-icon.marker-lookalike,.icon-field-swatch .neon-icon.marker-lookalike{filter:drop-shadow(0 1px 1px rgba(8,7,16,.65))}
+
+#public-card-layer{position:absolute;inset:0;pointer-events:none;z-index:40}
+
+#active-card.lc-card{position:absolute;left:8px;right:8px;bottom:6px;margin:0 auto;max-width:560px;min-height:calc(20% - 6px);max-height:calc(30% - 6px);padding:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:#102c32;border:1px solid #4b777b;border-radius:14px;color:#fff;box-shadow:0 8px 26px #0008;font:13px/17px Inter,Arial,sans-serif;pointer-events:auto;touch-action:pan-y;z-index:40}
+.lc-head{flex:0 0 auto;background:var(--lc-color);color:var(--lc-ink);padding:4px 10px 4px}
+.lc-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;line-height:17px;font-weight:650}
+.lc-cat{display:flex;align-items:center;gap:5px;min-width:0}
+.lc-cat>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-icon{width:16px;height:16px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;overflow:visible;filter:var(--lc-filter)}
+.lc-icon>svg{width:16px!important;height:16px!important;filter:none!important;max-width:none;display:block}
+.lc-count{white-space:nowrap;flex:0 0 auto;font-size:12px;font-weight:550}
+.lc-track{height:3px;background:rgba(0,0,0,.19);border-radius:4px;margin-top:3px;overflow:hidden}
+.lc-track>div{height:100%;background:var(--lc-ink)}
+.lc-body{padding:6px 10px 7px;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;justify-content:space-between;gap:4px;box-sizing:border-box}
+.lc-content{min-height:0;overflow-y:auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;overflow-wrap:anywhere}
+.lc-name{margin:0 0 3px;padding:0;font-size:16px;line-height:19px;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.lc-loc{font-size:13px;line-height:17px;display:flex;align-items:flex-start;gap:6px;color:#f1fbfb;white-space:normal}
+.lc-pin{width:15px;height:15px;flex:0 0 auto;margin-top:1px;color:var(--lc-color);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lc-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.lc-est{display:inline-block;font-size:10px;line-height:13px;font-weight:600;color:#c4ced0;background:#29484e;border:1px solid #527276;border-radius:3px;padding:0 3px;margin-right:4px;vertical-align:1px}
+.lc-extra{margin-top:6px;padding-top:5px;border-top:1px solid #36565b;color:#dce8e8;font-size:12px;line-height:16px}
+.lc-actions{display:flex;gap:6px;margin-top:3px;align-items:center;flex:0 0 auto}
+.lc-card .lc-actions button{font-family:inherit;font-size:12px;line-height:1;font-weight:600;margin:0;height:29px;min-height:29px;min-width:0;border-radius:8px;border:1px solid #527b80;padding:0 5px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;background:#1d4148;color:#fff;box-sizing:border-box;flex:1}
+.lc-card .lc-actions button.lc-collect{flex:1.4;background:#8ce7dc;border-color:#8ce7dc;color:#092b29}
+.lc-card .lc-actions button.lc-more,.lc-card .lc-actions button.lc-close{flex:.8}
+.lc-card .lc-actions button:disabled{opacity:.5;cursor:default}
+
+
+.lc-card .lc-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.lc-card .lc-location-full{display:block;overflow:visible;white-space:normal}
+.lc-tags{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;margin-top:4px;overflow-x:auto;white-space:nowrap;min-width:0;scrollbar-width:none}
+.lc-tags::-webkit-scrollbar{display:none}
+.lc-tag{display:inline-block;flex:0 0 auto;font-size:9px;line-height:13px;padding:0 4px;border-radius:3px;background:#24464c;color:#d2e1e1;border:1px solid #45666a}
+#active-card[data-card-error]{position:absolute;left:8px;right:8px;bottom:6px;padding:8px;background:#102c32;color:#fff;border:1px solid #4b777b;border-radius:14px;pointer-events:auto}
+#pins button.pin>.neon-icon{filter:var(--auto-marker-filter,drop-shadow(0 0 1.5px var(--marker-color)) drop-shadow(0 0 1.3px #100d1d) drop-shadow(0 1px 1.5px #100d1d))}
+</style>
+<style id="leonida-auto-marker-style">
+#pins button.pin.icon-pin > .neon-icon[style*="--auto-marker-filter"]{filter:var(--auto-marker-filter)}
+</style>
+<style id="leonida-section-controls">
+.section-controls{display:flex;gap:8px;margin:8px 0}
+.section-controls button{flex:1;min-height:44px;padding:8px 12px;font-size:14px;font-weight:600;touch-action:manipulation}
+#list button.checklist-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;box-sizing:border-box;padding:8px 10px;text-align:left;border:0;border-bottom:2px solid var(--border);border-radius:8px;background:var(--soft);color:inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.checklist-toggle .dot{flex:0 0 auto}
+.checklist-toggle .checklist-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.checklist-toggle [data-checklist-count]{flex:0 0 auto;font-size:13px}
+#list [hidden]{display:none!important}
+#list button.checklist-toggle:focus-visible,.section-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.challenge-group>summary{min-height:48px;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -260,11 +309,16 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
   <div id="leonida-color-panel" role="region" aria-label="Map and category colors" hidden>
     <div class="color-top">
       <label><span class="color-label">Map style</span><select id="map-style" aria-label="Map style"></select></label>
-      <button type="button" id="reset-colors">Reset colors</button>
+      <div class="color-save-actions" style="position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px;width:100%;padding:6px 0;background:var(--soft);order:-1">
+      <button type="button" id="save-colors" style="flex:1;min-height:44px;background:#8ce7dc;color:#092b29;font-weight:700;touch-action:manipulation">Save</button>
+      <button type="button" id="reset-colors" style="flex:1;min-height:44px;touch-action:manipulation">Reset to default</button>
+      <span id="colors-status" role="status" style="width:100%;font-size:12px">Changes apply when you tap Save.</span>
+    </div>
     </div>
     <div class="toggles">
       <label><input type="checkbox" role="switch" id="show-numbers"> Show map numbers</label>
       <label><input type="checkbox" role="switch" id="show-collected"> Show collected pins</label>
+      <label style="min-height:44px"><input type="checkbox" role="switch" id="auto-match-icons" checked> Auto-match icons to map</label>
       <label><input type="checkbox" role="switch" id="completion-popups" checked> Completion pop-ups</label>
     </div>
     <label class="marker-setting" for="marker-style">Map markers:
@@ -289,7 +343,7 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
       </div>
     </div>
     <div class="subhead">Category colors</div>
-    <div class="small muted" style="margin-top:3px">Colors are saved on this device. Each map style remembers its own category colors.</div>
+    <div class="small muted" style="margin-top:3px">Tap Save to remember colors on this device. Each map style remembers its own category colors.</div>
     <div class="color-grid" id="cat-colors"></div>
   </div>
 </div></div>
@@ -307,6 +361,7 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
       <div id="pins"></div>
   </div>
 </div>
+<div id="public-card-layer" hidden><div id="active-card" role="dialog" aria-modal="false" hidden></div></div>
 </div>
 <div class="zoombar">
   <button type="button" class="btn" id="zoom-out" aria-label="Zoom out">−</button>
@@ -329,7 +384,6 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
   <p class="small muted" id="roadtrip-note"></p>
   <ul id="waypoint-list" class="waypoint-list"></ul>
 </div>
-<div id="active-card" hidden></div>
 <div id="legend"></div>
 <div class="checklist-progress" id="checklist-progress">
   <div class="small" id="checklist-progress-text">Checklist: 0 / 2,769 (0%)</div>
@@ -357,6 +411,7 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 <h2>Challenges</h2>
 <p>80 in-game challenges in 8 categories of 10. <strong>Any 70 count toward 100% completion</strong>; you can skip 10. Complete 50 for the One Last Thing trophy. Each category unlocks cheats at 5 and 10 challenges. Ticks save on this device.</p>
 <div class="small muted" id="challenge-total"></div>
+<div class="section-controls" data-section-controls="challenges"><button type="button" data-challenges-all="close">Collapse all</button><button type="button" data-challenges-all="open">Expand all</button></div>
 <div id="challenge-list"></div>
 <p class="small muted" style="margin-top:10px">Sources: <a href="https://www.powerpyx.com/gta-6-all-challenges-guide/" target="_blank" rel="noopener noreferrer">PowerPyx</a>, <a href="https://gtaplaybook.com/gta6/challenges/" target="_blank" rel="noopener noreferrer">GTA Playbook</a> and <a href="https://gtavi-vice.com/guides/gta-6-challenges" target="_blank" rel="noopener noreferrer">GTAVI Vice</a>. Choose Challenges in the Category dropdown above the map to see challenge locations on that regional map.</p>
 </section>
@@ -966,8 +1021,159 @@ MAP_STYLES.forEach((st, si) => {
   out[24] = BRIDGE_STYLE_COLORS[st.id];
   STYLE_CATEGORY_COLORS[st.id] = out;
 });
+let leonidaSavedColorPrefs = null;
+function leonidaHsl(hex) {
+  const c = hexRgb(hex).map((v) => v / 255);
+  const r = c[0], g = c[1], b = c[2];
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  const l = (max + min) / 2;
+  let h = 0, s = 0;
+  if (d) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === r) h = 60 * ((g - b) / d % 6);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+    if (h < 0) h += 360;
+  }
+  return [h, s, l];
+}
+function leonidaMapAccent(p) {
+  const id = p.style === "custom" ? p.customFrom : p.style;
+  const accents = {
+    "original": "#36e5f0",
+    "night-neon": "#30e8ff",
+    "vice-city-sunset": "#ffdb70",
+    "satellite-natural": "#f4dfa5",
+    "high-contrast": "#ffffff",
+    "blueprint": "#c7ecff",
+    "pastel-miami": "#70445f",
+    "monochrome": "#ffffff",
+    "colorblind-safe": "#18334d",
+    "retro-paper": "#59412b",
+    "swamp-earthy": "#eff0bd",
+    "ocean-deep-blue": "#65e7ff"
+  };
+  if (p.style === "custom") {
+    const b = leonidaHsl(baseForPrefs(p)[3]);
+    return hslHex((b[0] + 180) % 360, Math.min(0.55, b[1] + 0.15), mapIsDark(p) ? 0.82 : 0.28);
+  }
+  return accents[id] || (mapIsDark(p) ? "#ffffff" : "#302b35");
+}
+const leonidaAutoCache = {};
+let leonidaAutoCacheCount = 0;
+function leonidaAutoColor(p, cat, marker) {
+  const cc = ORIGINAL_CATEGORY_COLORS[cat] ? cat : 0;
+  const ov = p.overrides && p.overrides[p.style] ? p.overrides[p.style][String(cc)] : "";
+  const key = [p.style, p.customFrom, p.style === "custom" ? baseForPrefs(p).join(",") : "", cc, ov || "", marker].join("|");
+  if (leonidaAutoCache[key]) return leonidaAutoCache[key];
+  const result = leonidaComputeAutoColor(p, cat, marker);
+  if (leonidaAutoCacheCount > 1500) {
+    Object.keys(leonidaAutoCache).forEach((k) => {
+      delete leonidaAutoCache[k];
+    });
+    leonidaAutoCacheCount = 0;
+  }
+  leonidaAutoCache[key] = result;
+  leonidaAutoCacheCount++;
+  return result;
+}
+function leonidaComputeAutoColor(p, cat, marker) {
+  const c = ORIGINAL_CATEGORY_COLORS[cat] ? cat : 0;
+  const override = p.overrides && p.overrides[p.style] ? p.overrides[p.style][String(c)] : null;
+  const custom = isHex(override);
+  const source = custom ? override : ORIGINAL_CATEGORY_COLORS[c].dark;
+  const hsl = leonidaHsl(source);
+  const dark = mapIsDark(p);
+  const id = p.style === "custom" ? p.customFrom : p.style;
+  let s = hsl[1], l = hsl[2];
+  if (!custom && s > 0.04) {
+    const factor = id === "retro-paper" ? 0.68 : id === "pastel-miami" ? 0.82 : id === "swamp-earthy" ? 0.82 : id === "satellite-natural" ? 0.9 : 1;
+    s = Math.max(0.55 * factor, Math.min(0.98, s * 1.08)) * (factor < 1 ? factor : 1);
+    if (id === "night-neon" || id === "original" || id === "ocean-deep-blue") s = Math.min(1, Math.max(s, 0.86));
+  }
+  const badge = marker === "lookalike";
+  const darkBadge = marker === "neon-border";
+  if (badge || darkBadge) {
+    l = Math.max(l, dark ? 0.68 : 0.62);
+    l = Math.min(l, 0.84);
+  } else if (dark) {
+    const target = id === "night-neon" ? 0.76 : id === "blueprint" ? 0.8 : marker === "classic" ? 0.65 : marker === "pins" ? 0.66 : 0.71;
+    l = custom ? l < target - 0.08 ? target - 0.08 : l : target;
+    if (hsl[0] > 210 && hsl[0] < 275) l = Math.max(l, 0.73);
+  } else {
+    const target = marker === "classic" ? 0.34 : marker === "pins" ? 0.36 : id === "retro-paper" ? 0.3 : 0.29;
+    l = custom ? l > 0.43 ? target : l : target;
+    if (!custom && hsl[0] >= 40 && hsl[0] <= 80) l += 0.06;
+  }
+  return hslHex(hsl[0], Math.max(0, Math.min(1, s)), Math.max(0, Math.min(1, l)));
+}
+function leonidaMarkerFilter(p, marker, color) {
+  if (!p || p.autoMatch === false) return void 0;
+  const dark = mapIsDark(p);
+  const accent = leonidaMapAccent(p);
+  if (!dark) {
+    const edge = marker === "classic" || marker === "pins" ? "#ffffff" : mixColor(accent, "#ffffff", 0.78);
+    return "drop-shadow(0 0 1px #25212b) drop-shadow(0 0 1.5px " + edge + ") drop-shadow(0 1px 2px " + accent + ")";
+  }
+  if (marker === "neon" || marker === "icons" || marker === "neon-border") {
+    return "drop-shadow(0 0 1px #100d1d) drop-shadow(0 0 2.5px " + color + ") drop-shadow(0 0 3px " + accent + ")";
+  }
+  if (marker === "radar") return "drop-shadow(0 0 1px #10151c) drop-shadow(0 0 2px " + accent + ")";
+  if (marker === "classic") return "drop-shadow(0 0 1px " + accent + ") drop-shadow(0 1px 2px #100d1d)";
+  return "drop-shadow(0 0 1px " + accent + ") drop-shadow(0 1px 2px #100d1d)";
+}
+function leonidaColorPanelValue(p, cat, kind) {
+  const override = p.overrides && p.overrides[p.style] && p.overrides[p.style][String(cat)];
+  if (isHex(override)) return override;
+  if (p.autoMatch !== false) return leonidaAutoColor(p, cat, "neon");
+  return styleCategoryColor(p, cat, kind);
+}
+function leonidaTintCategoryMap(canvas, map, p) {
+  const overrides = p && p.overrides && p.overrides[p.style];
+  if (!overrides || !Object.keys(overrides).length) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.save();
+  const m = map.m;
+  const radius = Math.max(18, Math.round(Math.min(canvas.width, canvas.height) * 0.045));
+  for (let i = 0; i < ITEMS.length; i++) {
+    const item = ITEMS[i];
+    const color = overrides[String(item.cat)];
+    if (Array.isArray(map.areas) && map.areas.indexOf(item.area) < 0 || !isHex(color) || typeof item.x !== "number" || typeof item.y !== "number") continue;
+    let x = m[0] * item.x + m[1] * item.y + m[2];
+    let y = m[3] * item.x + m[4] * item.y + m[5];
+    if (x < 0 || y < 0 || x > map.w || y > map.h) continue;
+    x = x / map.w * canvas.width;
+    y = y / map.h * canvas.height;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, color + "66");
+    g.addColorStop(1, color + "00");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  ctx.restore();
+}
+function leonidaCloneColors(p) {
+  return JSON.parse(JSON.stringify(p));
+}
+function leonidaPaletteFor(p) {
+  return ORIGINAL_CATEGORY_COLORS.map((original, i) => {
+    if (p.autoMatch !== false) {
+      const c = leonidaAutoColor(p, i, "neon");
+      return { light: c, dark: c };
+    }
+    if (p.style === "original" && !(p.overrides.original && p.overrides.original[String(i)])) return original;
+    return { light: styleCategoryColor(p, i, "light"), dark: styleCategoryColor(p, i, "dark") };
+  });
+}
+function leonidaResolvedMarker(p, cat, marker, fallback) {
+  if (!p || p.autoMatch === false) return fallback;
+  if (cat < 0) return mapIsDark(p) ? leonidaMapAccent(p) : "#24334c";
+  return leonidaAutoColor(p, cat, marker);
+}
+
 function defaultColorPrefs() {
-  return { style: "original", custom: null, customFrom: "original", overrides: {}, showMapNumbers: false, showCollectedPins: false };
+  return { style: "original", custom: null, customFrom: "original", overrides: {}, showMapNumbers: false, showCollectedPins: false, autoMatch: true };
 }
 function styleById(id) {
   return MAP_STYLES.find((s) => s.id === id) || MAP_STYLES[0];
@@ -999,6 +1205,7 @@ function loadColorPrefs() {
     const known = (id) => typeof id === "string" && MAP_STYLES.some((s) => s.id === id);
     def.showMapNumbers = v.showMapNumbers === true;
     def.showCollectedPins = v.showCollectedPins === true;
+    def.autoMatch = v.autoMatch !== false;
     if (known(v.style) || v.style === "custom") def.style = v.style;
     if (Array.isArray(v.custom) && v.custom.length === 7 && v.custom.every(isHex)) def.custom = v.custom.slice();
     if (known(v.customFrom)) def.customFrom = v.customFrom;
@@ -1230,13 +1437,7 @@ function renderMapColors(p, key, base, style) {
 }
 
 function applyCategoryColors(p) {
-  PALETTE.category = ORIGINAL_CATEGORY_COLORS.map((original, i) => {
-    if (p.style === "original" && !(p.overrides.original && p.overrides.original[String(i)])) return original;
-    return {
-      light: styleCategoryColor(p, i, "light"),
-      dark: styleCategoryColor(p, i, "dark"),
-    };
-  });
+  PALETTE.category = leonidaPaletteFor(p);
 }
 
 </script>
@@ -2206,11 +2407,7 @@ function leonidaCountsForHundred(id) {
   function saveColors(next) {
     colorPrefs = next;
     try {
-      if (next.style === "original" && next.custom === null && Object.keys(next.overrides).length === 0 && !next.showMapNumbers && !next.showCollectedPins) {
-        window.localStorage.removeItem(COLORS_STORE_KEY);
-      } else {
-        window.localStorage.setItem(COLORS_STORE_KEY, JSON.stringify(next));
-      }
+      window.localStorage.setItem(COLORS_STORE_KEY, JSON.stringify(next));
     } catch (e) { /* colors still work for this visit */ }
   }
 
@@ -2341,8 +2538,9 @@ function leonidaCountsForHundred(id) {
     var m = currentMap();
     var style = colorPrefs.style;
     var showNumbers = colorPrefs.showMapNumbers === true;
+    var hasTint = Object.keys(colorPrefs.overrides[style] || {}).length > 0;
     mapError.hidden = true;
-    if (style === "original") {
+    if (style === "original" && !hasTint) {
       recolor.style.visibility = "hidden";
       recolor.width = 0;
       recolor.height = 0;
@@ -2365,6 +2563,7 @@ function leonidaCountsForHundred(id) {
       var ctx = recolor.getContext("2d");
       if (!ctx) throw new Error("Canvas unavailable");
       ctx.drawImage(result, 0, 0);
+      leonidaTintCategoryMap(recolor, m, colorPrefs);
       recolor.style.visibility = "visible";
       mapImg.style.opacity = "0";
     } catch (e) {
@@ -2426,10 +2625,22 @@ function leonidaCountsForHundred(id) {
     if (!slug) return "";
     var prefix = markerMode === "icons" ? "nv-" : "nv-" + markerMode + "-";
     var iconColor = ci >= 0 ? catColor(ci, markerMode === "classic" ? "light" : "dark") : color;
-    return '<svg class="neon-icon marker-' + markerMode + (cls ? " " + cls : "") + '" style="' + (iconColor ? "--marker-color:" + esc(iconColor) : "") + '" viewBox="0 0 32 32" aria-hidden="true" focusable="false" data-marker="' + esc(slug) + '" data-collected="' + (collected ? "true" : "false") + '"><use href="#' + prefix + (collected ? "collected-" : "") + slug + '"></use></svg>';
+    var autoIcon = colorPrefs && colorPrefs.autoMatch !== false;
+    if (autoIcon) iconColor = leonidaResolvedMarker(colorPrefs, ci, markerMode, iconColor);
+    var iconFilter = autoIcon ? leonidaMarkerFilter(colorPrefs, markerMode, iconColor) : "";
+    return '<svg class="neon-icon marker-' + markerMode + (cls ? " " + cls : "") + '" style="' + (iconColor ? "--marker-color:" + esc(iconColor) : "") + (iconFilter ? ";--auto-marker-filter:" + esc(iconFilter) : "") + '" viewBox="0 0 32 32" aria-hidden="true" focusable="false" data-marker="' + esc(slug) + '" data-collected="' + (collected ? "true" : "false") + '"><use href="#' + prefix + (collected ? "collected-" : "") + slug + '"></use></svg>';
   }
   function markerPin(id, challenge, x, y, ci, color, isDone, selected, original) {
-    if (markerMode === "pins") return original;
+    if (markerMode === "pins") {
+      if (colorPrefs.autoMatch !== false) {
+        var pinColor = leonidaResolvedMarker(colorPrefs, challenge ? -2 : ci, "pins", color);
+        var pinFilter = leonidaMarkerFilter(colorPrefs, "pins", pinColor) || "";
+        return original.replace(/ style="/, ' data-auto-pin="1" data-unused="').replace('></button>', '></button>').replace(/ data-auto-pin="1" data-unused="([^"]*)"/, function (_, oldStyle) {
+          return ' data-auto-pin="1" style="' + oldStyle + ';background:' + pinColor + ';filter:' + pinFilter + '"';
+        });
+      }
+      return original;
+    }
     var attr = challenge ? 'data-challenge="' : 'data-id="';
     var item = challenge ? CHALLENGES.find(function (c) { return c.id === id; }) : byId[id];
     var titleMatch = original.match(/ title="([^"]*)" aria-label="([^"]*)"/);
@@ -2476,45 +2687,582 @@ function leonidaCountsForHundred(id) {
     $("pins").innerHTML = html;
     $("pin-count").textContent = visible.length + " pins on this map · pinch or use + / − to zoom, drag to pan";
   }
-  var activeChallenge = "";
   $("pins").addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button.pin") : null;
     if (!b) return;
     if (b.hasAttribute("data-challenge")) {
-      activeChallenge = b.getAttribute("data-challenge");
-      CHALLENGES.forEach(function (c) { if (c.id === activeChallenge) collapsedChallengeCats[c.cat] = false; });
-      renderChallenges();
-      var ch = document.querySelector('#challenge-list [data-challenge-row="' + cssEscape(activeChallenge) + '"]');
-      if (ch) ch.scrollIntoView({block:"center"});
+      showChallengeDetail(b.getAttribute("data-challenge"));
       return;
     }
     var id = b.getAttribute("data-id");
-    setActive(active === id ? "" : id, true);
+    setActive(active === id ? "" : id, false);
   });
 
   function setActive(id, scrollRow) {
     active = id;
-    renderPins();
+    activeChallenge = "";
+    try {
+      renderPins();
+    } catch (error) { console.error("Could not refresh map markers", error); }
     renderActive();
-    renderList();
-    if (id && scrollRow) {
-      var row = document.querySelector('.row[data-id="' + cssEscape(id) + '"]');
-      if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
-    }
+    try { renderList(); } catch (error) { console.error("Could not refresh checklist", error); }
   }
   function cssEscape(s) { return window.CSS && CSS.escape ? CSS.escape(s) : s.replace(/["\\]/g, "\\$&"); }
 
-  function renderActive() {
-    var box = $("active-card");
-    var item = active ? byId[active] : null;
-    if (!item) { box.hidden = true; box.innerHTML = ""; return; }
-    var color = catColor(item.cat, kind());
-    box.hidden = false;
-    box.style.borderLeftColor = color;
-    box.innerHTML = '<div class="active-name">' + esc(item.name) + '</div>' +
-      '<div class="muted small">' + esc(CATS[item.cat] + " · " + item.how) + '</div>' +
-      '<button type="button" class="btn" data-toggle="' + esc(item.id) + '">' + (done[item.id] ? "Untick" : "Tick as done") + "</button>";
+  var activeChallenge = "";
+function leonidaCardText(v) {
+  return typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
+}
+function leonidaCardInk(color) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(color || ""));
+  if (!m) return "#15131a";
+  const n = parseInt(m[1], 16);
+  const rgb = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  return lum > 0.179 ? "#15131a" : "#ffffff";
+}
+function leonidaSentences(text) {
+  return text.replace(/([.!?])\s+(?=[A-ZÀ-Ý0-9"“(])/g, (all, punct, offset, whole) => {
+    const before = whole.slice(0, offset + 1);
+    if (punct === "." && /\b(?:St|Dr|Ave|Rd|Mt|Ft|Mr|Mrs|Ms|Jr|Sr|No|vs|approx|Ch|Lt|Inc|Ltd)\.$/i.test(before)) return all;
+    return punct + "";
+  }).split("").map((s) => s.trim()).filter(Boolean);
+}
+function leonidaExactSpot(item, challenge, area) {
+  const full = leonidaCardText(challenge ? item.req : item.how).trim();
+  if (challenge) {
+    const locations = Array.isArray(item.locations) ? item.locations : [];
+    const useful = locations.map((l) => leonidaCardText(l && l.label).trim()).filter((label) => label && label.toLowerCase() !== leonidaCardText(area).toLowerCase() && label.toLowerCase() !== leonidaCardText(item.name).toLowerCase() && /\b(in|inside|on|at|under|underneath|behind|beside|near|next to|north|south|east|west|outside|by)\b/i.test(label) && !/neon map|unconfirmed|unknown|approximate/i.test(label));
+    return { spot: useful.length ? useful[0] : "Exact spot unconfirmed", unconfirmed: !useful.length };
   }
+  let prefix = "";
+  let body = full;
+  const sep = full.indexOf(" \u2014 ");
+  if (sep >= 0) {
+    prefix = full.slice(0, sep).trim();
+    body = full.slice(sep + 3).trim();
+  }
+  const streets = [];
+  body = body.replace(/\s+(?=(?:Base|Source|Sources|Class|Era|Pay|Price|Reward|Height hint|Street|Nearest scuba gear):)/g, "");
+  const parts = body.split("").flatMap((part) => leonidaSentences(part.trim()));
+  const kept = [];
+  parts.forEach((part) => {
+    const idx = part.search(/\bStreet:\s*/i);
+    if (idx >= 0) {
+      const street = part.slice(idx).replace(/^Street:\s*/i, "").replace(/[.]+$/, "").trim();
+      if (street) streets.push(street);
+      const before = part.slice(0, idx).trim();
+      if (before) kept.push(before);
+    } else kept.push(part);
+  });
+  const excluded = /^(?:In the game|Restore |Search for |Source|Sources|Base|Class|Era|Pay|Pays|Price|Value|Reward|Rewards|Trigger|Triggers|Safe code|Code|Chapter|Nearest scuba gear|Height hint|Contents are random|Part of the \d+ official|Sell spare sets|Found by a player|It belongs to|Belongs to|Animal Log|Best weapon|Unlocks|Use |Take |Go |Enter \d|Scan the|Scan it|Interact|Destroy |Shoot |Bring |Dive straight|Kick it|Talk to)/i;
+  const generic = /(?:pinned on|(?:event|treasure|map|underwater) pins? on|pins on GTA|pin on GTA|Neon Map marks|no guide details|exact spot is not known|exact location is (?:not|unknown)|location unknown|not verified)/i;
+  const adviceLead = /^(?:Look for|Look behind|Look under|Look in|Look at|Search for|Search|Check|Find|Head to|Head toward)\s+/i;
+  const object = /\b(?:house|building|mansion|room|bedroom|bathroom|kitchen|kitchenette|living room|garage|warehouse|roof|rooftop|floor|upstairs|downstairs|balcony|terrace|deck|dock|docks|pier|jetty|marina|boat|ship|wreck|island|islet|beach|shore|shoreline|coast|street|road|drive|avenue|ave|rd|highway|hwy|lane|court|parking|lot|yard|garden|field|farm|ranch|forest|swamp|lake|river|canal|pond|cave|cliff|bridge|overpass|underpass|tower|station|airport|airfield|airbase|base|stadium|park|garden|trail|path|campsite|camp|cabin|trailer|shed|barn|container|counter|countertop|table|bed|desk|shelf|shelves|bookshelf|sofa|couch|locker|crate|closet|drawer|toilet|stall|store|shop|restaurant|bar|hotel|motel|hospital|church|prison|jail|office|lobby|entrance|gate|fence|wall|corner|alley|hammock|bench|rocks?|seabed|sea|ocean|gulf|bay|wreckage|pool|stadium|factory|facility|complex|compound|apartment|villa|resort|school|college|club|cinema|theater|theatre|studio|lab|bunker|tunnel|mine|quarry|lighthouse|memorial|statue|sign|tree|trees|trash|dumpster|truck|tent|RV|mall|plaza|museum|cemetery|racetrack|raceway|track|windmill|pier|reef|ruins|subway|railway|railroad)\b/i;
+  const relation = /\b(?:in|inside|on|onto|at|under|underneath|behind|beside|next to|near|nearby|outside|across|along|above|below|beneath|between|by|off|opposite|atop|around|front|north|south|east|west|north-west|north-east|south-west|south-east|northwest|northeast|southwest|southeast|top|end|upstairs|downstairs|upstairs)\b/i;
+  let best = -100;
+  let bestIndex = -1;
+  const cleaned = [];
+  kept.forEach((original, i) => {
+    let s = original.replace(/^(?:Location|Details(?:\s*\([^)]*\))?)\s*:\s*/i, "");
+    s = s.replace(/^(?:Yellow loot box|Mailbox|Safe)\s*[—–]\s*(?:can hold|holds|contains)\b[^.]*\.\s*/i, "");
+    s = s.replace(/^Watch\s*#\s*\d+(?:\/\d+)?\s*(?:\([^)]*\))?\s*(?:[—–]\s*)?/i, "");
+    s = s.replace(/\s*\(([^()]*)\)/g, (all, inner) => {
+      if (/^(?:Eurogamer|GTA 6 Neon Map|Neon Map|PowerPyx|IGN|GAMES\.GG|TheTechBasket|everyeasteregg\.com|infopovod\.org|Rock Paper Shotgun|Dexerto|VI Field Guide)(?:\s*[/;,]\s*.*)?$/i.test(inner) || /^(?:use|enter|break|bring|check|look|scan|shoot|interact|need|requires|climb|cut|t-\d+|same .+ recommended)/i.test(inner)) return "";
+      return all;
+    });
+    s = s.split(/;\s*/).filter((clause, ci) => ci === 0 || !/^(?:use|bring|check|look|scan|shoot|interact|take|go|climb|dive|enter|open|kick|destroy|sold|it belongs|requires|needs?)\b/i.test(clause)).join("; ");
+    s = s.replace(/\s+[—–]\s+(?:follow|use|bring|check|look|scan|shoot|interact|take|go|climb|dive|enter|open|kick|destroy|sold)\b.*$/i, "");
+    s = s.replace(/^Look for\s+/i, "").replace(/^(?:Located|Found|Found by|Located at)\s+(?=(?:at|in|inside|on|near)\b)/i, "");
+    s = s.replace(/^It (?:is|sits|lies|rests|spawns)\s+/i, "");
+    s = s.replace(/^It spawns\s+/i, "");
+    s = s.trim();
+    if (s) s = s.charAt(0).toUpperCase() + s.slice(1);
+    cleaned.push(s);
+    let score = -100;
+    if (s && !excluded.test(original) && !generic.test(original) && !/^Collectible Card\b/i.test(original) && !/^Part of the\b/i.test(original) && !/\bexact (?:spot|location) (?:is )?(?:not known|unknown|unconfirmed)\b/i.test(original)) {
+      const hasObject = object.test(s);
+      const hasRelation = relation.test(s);
+      const startsSpatial = /^(?:Upper|Lower|First|Second|Third|Fourth|Fifth|Ground|Basement|Back|Front|Left|Right|Roof|In|Inside|On|At|Under|Underneath|Behind|Beside|Next to|Near|Outside|Across|Along|Above|Below|Beneath|Between|By|Off|Opposite|Atop|Around|Top|Roof|Upstairs|Downstairs|North|South|East|West|Northwest|Northeast|Southwest|Southeast|North-west|North-east|South-west|South-east|\d+\s*m)\b/i.test(s);
+      const placement = /\b(?:located|found|sits|sitting|lies|lying|rests|resting|parked|moored|hidden|spawns|leans|hangs|hanging|stored)\b/i.test(s);
+      if (hasObject && hasRelation || startsSpatial && hasObject || /\b\d+\s*m\s+(?:north|south|east|west|north-east|north-west|south-east|south-west)/i.test(s)) {
+        score = 2 + (hasObject ? 2 : 0) + (startsSpatial ? 4 : 0) + (placement ? 3 : 0);
+        if (/\b(?:inside|inside the|on the|on top of|under|behind|beneath|next to|upstairs|downstairs|rooftop|roof|bedroom|bathroom|kitchen)\b/i.test(s)) score += 2;
+        if (/^(?:Climb|Head|Go|Follow|Search|Check|Pick|Grab|Talk)/i.test(original)) score -= 3;
+        if (adviceLead.test(original)) score -= 1;
+        if (/\b(?:cheapest|sell|buy|purchased|purchase|pays|reward for|unlocks)\b/i.test(s)) score -= 4;
+        if (/\b(?:says|according to|places it|reported)\b/i.test(s)) score -= 2;
+      }
+    }
+    if (score > -100 && prefix && s.replace(/[.]+$/, "").toLowerCase().replace(/^(?:in|at)\s+/, "") === prefix.toLowerCase()) score = -100;
+    if (score < 0 && s && /^Sold (?:exclusively )?(?:at|in|by)\s+/i.test(s)) score = 7;
+    if (score > best) {
+      best = score;
+      bestIndex = i;
+    }
+  });
+  let chosen = [];
+  if (best >= 4 && bestIndex >= 0) {
+    chosen.push(cleaned[bestIndex]);
+    for (const j of [bestIndex - 1, bestIndex + 1]) {
+      if (j < 0 || j >= kept.length || j === bestIndex) continue;
+      const a = cleaned[j];
+      if (!a || excluded.test(kept[j]) || generic.test(kept[j]) || /^(?:Collectible Card|Part of the)/i.test(kept[j])) continue;
+      if (j === bestIndex - 1 && /^(?:Go upstairs|Go downstairs|Climb the|Enter the|Head inside)\b/i.test(kept[j])) {
+        const place = kept[j].replace(/^Go\s+/i, "").replace(/^Climb the\s+/i, "Up the ").replace(/^Enter the\s+/i, "Inside the ");
+        if (place.length < 70) chosen.unshift(place.charAt(0).toUpperCase() + place.slice(1));
+      } else if (j === bestIndex + 1 && /^(?:Inside|On|In|Under|Behind|Upstairs|Downstairs|Next to|Beside)\b/i.test(a) && object.test(a)) {
+        chosen.push(a);
+      } else if (j === bestIndex - 1 && /(?:townhouse|house|building|warehouse|garage|lot|complex|pier|dock|cabin|room|floor)[^.]{0,80}[.]?$/i.test(a) && /^(?:At|Inside|In|Behind|Near|Outside)\b/i.test(a) && a.length < 110) {
+        chosen.unshift(a);
+      }
+    }
+  } else if (streets.length === 0) {
+    const p = prefix;
+    const specific = /\b(?:house|building|room|bedroom|garage|warehouse|roof|rooftop|floor|upstairs|downstairs|balcony|dock|pier|wreck|cave|bridge|tower|airport|airfield|pool|parking lot|cabin|trailer|shed|barn|store|shop|restaurant|hotel|motel|hospital|church|office|bunker|lighthouse|memorial|complex|compound|apartment|villa|studio|station|yard|counter|table)\b/i;
+    if (p && !generic.test(p) && !/not pinned|unknown|unconfirmed|search area/i.test(p) && specific.test(p)) {
+      chosen.push(p.replace(/[.\s]+$/, "") + ".");
+    }
+  }
+  if (!chosen.length) return { spot: "Exact spot unconfirmed", unconfirmed: true };
+  let spot = chosen.join(" ").replace(/\s+/g, " ").trim();
+  spot = spot.replace(/^(?:Parked|Moored|Located|Found)\s+(?=(?:in|inside|on|at|under|behind|near|next|by)\b)/i, "");
+  spot = spot.replace(/^Sold (?:exclusively )?(?:at|in|by)\s+/i, "At ").replace(/\s*\(\$[\d,]+(?:[^)]*)?\)/g, "");
+  spot = spot.charAt(0).toUpperCase() + spot.slice(1);
+  spot = spot.replace(/\s+(?:—|–)\s+(?:reach it|follow|look|use|take|bring|check|interact)\b.*$/i, ".");
+  spot = spot.replace(/:\s+(?:help|take a canoe|use|look for|check)\b.*$/i, (clause) => {
+    const rest = clause.split(/,\s*/).slice(1).filter((x) => /\b(?:is|are|lies|sits)\b/i.test(x));
+    return rest.length ? ". " + rest.join(", ").charAt(0).toUpperCase() + rest.join(", ").slice(1) : ".";
+  });
+  spot = spot.replace(/\s+\([^()]*-[a-z]?\d+[^()]*\)/gi, (x) => /\((?:illegal-op\s+)?[a-z0-9-]*\d+[a-z0-9-]*\)/i.test(x) && !/\s/.test(x.slice(1, -1)) ? "" : x);
+  return { spot, unconfirmed: false };
+}
+let leonidaLandmarkIndex = null;
+let leonidaLandmarkCount = -1;
+function leonidaEstimateSpot(item, challenge, area) {
+  const full = leonidaCardText(challenge ? item.req : item.how);
+  const sep = full.indexOf(" \u2014 ");
+  let place = !challenge && sep > 0 ? full.slice(0, sep).trim() : leonidaCardText(area);
+  place = place.replace(/[.]+$/, "").replace(/\s*Not pinned.*$/i, "");
+  if (!place || place.length > 90) place = leonidaCardText(area) || "this region";
+  place = place.replace(/^(.*?)\s+(north|south|east|west)$/i, (_, name, dir) => dir.toLowerCase() + " " + name);
+  if (!leonidaLandmarkIndex || leonidaLandmarkCount !== ITEMS.length) {
+    const index = [];
+    const word = "(?:[A-Z0-9][A-Za-z0-9'\u2019$-]*|[0-9]+)";
+    const streetSuffix = "(?:Drive|Dr|Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Highway|Hwy|Lane|Ln|Way|Court|Ct|Causeway|Expressway|Parkway)";
+    const landmarkSuffix = "(?:Gas|Gas Station|Store|Shop|Mart|Market|Marina|Motel|Hotel|Station|Air Station|Airfield|Airport|Golf Club|Country Club|Club|Bar|Restaurant|Bank|Hospital|Church|Tower|Park|Pier|Dock|Lighthouse|Prison|University|College|Museum|Mall|Theater|Theatre|Cinema|Garage|Warehouse|Factory|Farm|Ranch|Bridge|Mansion|Apartments|Condos|Resort|Stadium|School|Cemetery|Substation|Trailer Park|RV Park|Boathouse|Outpost|Diner|Mall|Center|Centre|House|Galleries|Gym|Beach|Island|Key)";
+    const streetRe = new RegExp("\\b(?:" + word + "\\s+){1,3}" + streetSuffix + "\\b|\\bUS-\\d+\\b", "g");
+    const landmarkRe = new RegExp("\\b(?:" + word + "\\s+){1,3}" + landmarkSuffix + "\\b", "g");
+    const bad = /^(?:Neon|GTA|Vice City Neon|Source|Street|The Street|North|South|East|West|In|On|At|Near|Behind|Inside|Outside|By|Off|Across|Along|Along The|South West|East West)$/i;
+    const clean = (v) => {
+      let parts = v.trim().split(/\s+/);
+      while (parts.length && /^(?:In|Inside|On|At|Near|Behind|Beside|Outside|By|Off|Across|Along|From|Next|To|North|South|East|West|Northeast|Northwest|Southeast|Southwest|Found|Located|Parked|Street|The?$)/.test(parts[0]) && parts[0] !== "The") {
+        parts.shift();
+      }
+      while (parts.length && /^(?:The)$/.test(parts[0]) && false) parts.shift();
+      return parts.join(" ").replace(/[.,;:]+$/, "").trim();
+    };
+    ITEMS.forEach((other) => {
+      if (typeof other.x !== "number" || typeof other.y !== "number") return;
+      const text = leonidaCardText(other.how);
+      const split = text.indexOf(" \u2014 ");
+      const prefix = split >= 0 ? text.slice(0, split).trim() : "";
+      const body = (split >= 0 ? text.slice(split + 3) : text).split(/\s+(?:Source|Sources|Nearest scuba gear):/i)[0].replace(/GTA\s*6\s*Neon Map|Neon Map/gi, "");
+      const seen = {};
+      const add = (value, kind) => {
+        const name2 = clean(value);
+        if (!name2 || name2.length > 65 || bad.test(name2)) return;
+        if (/^(?:Road|Street|Drive|Ave|Avenue|The Road|Park|Beach|Island|House|Key)$/i.test(name2)) return;
+        if (AREAS.some((a) => a.toLowerCase() === name2.toLowerCase())) return;
+        if (/^(?:Vice Beach|Vice City|Mount Kalaga|Leonida|Neon Map)$/i.test(name2)) return;
+        if (kind === "street" && /^(?:(?:N|S|E|W|NE|NW|SE|SW|The|North|South|East|West)\s+)?(?:Ave|Avenue|Street|St|Road|Rd|Drive|Dr|Way|Lane|Ln|Court|Ct)$/i.test(name2)) return;
+        const key = kind + name2.toLowerCase();
+        if (seen[key]) return;
+        seen[key] = true;
+        index.push({ id: other.id, x: other.x, y: other.y, name: name2, kind, area: other.area });
+      };
+      const explicit = body.match(/\bStreet:\s*([^.!;]+)/i);
+      if (explicit) {
+        explicit[1].split(/,\s*/).forEach((v) => {
+          if (v.trim().split(/\s+/).length > 1) add(v.trim(), "street");
+        });
+      }
+      let m;
+      streetRe.lastIndex = 0;
+      while ((m = streetRe.exec(body)) !== null) add(m[0], "street");
+      landmarkRe.lastIndex = 0;
+      while ((m = landmarkRe.exec(body)) !== null) {
+        const value = clean(m[0]);
+        if (value.toLowerCase() !== prefix.toLowerCase()) add(value, "landmark");
+      }
+      const them = body.match(/\b(?:The)\s+[A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){0,2}/g);
+      if (them) them.forEach((v) => add(v, "landmark"));
+      const name = leonidaCardText(other.name);
+      if (/\((?:landmark|sculpture)\)/i.test(name)) {
+        const v = name.replace(/\s*\((?:landmark|sculpture)\)/ig, "").trim();
+        if (v) add(v, "landmark");
+      }
+    });
+    leonidaLandmarkIndex = index;
+    leonidaLandmarkCount = ITEMS.length;
+  }
+  let x = item.x, y = item.y;
+  if (challenge && Array.isArray(item.locations) && item.locations.length) {
+    x = item.locations[0].x;
+    y = item.locations[0].y;
+  }
+  let landmark = null, street = null;
+  let ld = Infinity, sd = Infinity;
+  if (typeof x === "number" && typeof y === "number" && isFinite(x) && isFinite(y)) {
+    for (const entry of leonidaLandmarkIndex || []) {
+      if (entry.id === item.id) continue;
+      const dx = entry.x - x, dy = entry.y - y;
+      const d = dx * dx + dy * dy;
+      if (entry.kind === "landmark") {
+        if (d < ld) {
+          ld = d;
+          landmark = entry;
+        }
+      } else if (d < sd) {
+        sd = d;
+        street = entry;
+      }
+    }
+  }
+  let where = "";
+  if (landmark && ld <= 1500 * 1500) {
+    const name = landmark.name;
+    where = "near " + (/^The\s/.test(name) ? "the " + name.slice(4) : name);
+    if (street && sd <= 600 * 600 && where.toLowerCase().indexOf(street.name.toLowerCase()) < 0) {
+      const sx = street.x - landmark.x, sy = street.y - landmark.y;
+      if (sx * sx + sy * sy <= 400 * 400) where += " on " + street.name;
+      else where += " and " + street.name;
+    }
+  } else if (street && sd <= 1500 * 1500) {
+    where = "near " + street.name;
+  } else if (challenge && Array.isArray(item.locations) && item.locations.length && item.locations[0].label) {
+    where = "around " + leonidaCardText(item.locations[0].label);
+  } else {
+    where = "around " + place;
+  }
+  if (place && where.toLowerCase().indexOf(place.toLowerCase()) < 0) where += ", " + place;
+  const catName = challenge ? "Challenges" : leonidaCardText(CATS[item.cat]);
+  const height = full.match(/Height hint:\s*z\s*=\s*(-?\d+(?:\.\d+)?)\s*m/i);
+  let typical = "";
+  if (height && full.indexOf("upper floor, balcony, or rooftop") >= 0) typical = "on an upper floor, balcony, or rooftop";
+  else if (/Pinned on GTA 6 Neon Map \(underwater\)/i.test(full)) typical = "underwater";
+  else if (catName === "Under the bridge") typical = "under a bridge";
+  if (typical) where = typical + " " + where;
+  return "Est.: " + where.replace(/[.]+$/, "") + ".";
+}
+const leonidaCardCache = /* @__PURE__ */ Object.create(null);
+function leonidaCardTags(item, challenge) {
+  const tags = [];
+  const text = [leonidaCardText(item.name), leonidaCardText(challenge ? item.req : item.how), challenge ? leonidaCardText(item.tip) : "", leonidaCardText(item.flag)].join(". ");
+  const hundred = challenge ? /\b(?:counts? toward(?:s)? (?:the )?100%|required for (?:the )?100%)\b/i.test(text) && !/\bnot (?:required for|count)/i.test(text) : leonidaCountsForHundred(item.id);
+  if (hundred) tags.push("100%");
+  if (/\bmissable\b/i.test(text) && !/\b(?:not|isn't|is not|un) missable\b/i.test(text)) {
+    let label = "Missable";
+    const before = text.match(/\bmissable\b[^.;]{0,45}?\bbefore\s+(?:chapter|ch\.?)\s*(\d+)/i);
+    const after = text.match(/\bmissable\s+(?:after|once you (?:finish|complete))\s+(?:chapter|ch\.?)\s*(\d+)/i);
+    const chapter = text.match(/\b(?:chapter|ch\.?)\s*(\d+)[^.;]{0,100}?\bmissable\b/i) || text.match(/\bmissable\b[^.;]{0,45}?\b(?:chapter|ch\.?)\s*(\d+)/i);
+    if (before) label += ": before Ch " + before[1];
+    else if (after) label += ": before end of Ch " + after[1];
+    else if (chapter) label += ": Ch " + chapter[1];
+    tags.push(label);
+  }
+  const street = leonidaCardText(item.how).match(/\bStreet:\s*([^\n]*)/i);
+  if (!challenge && street) {
+    const first = (street[1].match(/^(.+?)(?:\.|\u0001)(?:\s+(?=[A-Z]))/) || [null, street[1]])[1] || "";
+    let value = first.split(/\s+(?:Source|Sources|Base|Class|Era):/i)[0];
+    const words = value.split(/\s+/);
+    for (let i = 0; i < words.length; i++) {
+      if (/[.]$/.test(words[i]) && (i === words.length - 1 || !/^(?:St|Dr|Ave|Rd|Mt|Ft|Jr|Sr)\.$/i.test(words[i]))) {
+        value = words.slice(0, i + 1).join(" ");
+        break;
+      }
+    }
+    value = value.replace(/[.]+$/, "").trim();
+    if (value && !/^(?:Road|Street|unknown|none|n\/a)$/i.test(value)) tags.push(value);
+  }
+  return tags;
+}
+function leonidaCardData(item, challenge, area) {
+  if (!item) throw new Error("Item unavailable");
+  const key = (challenge ? "c:" : "i:") + leonidaCardText(item.id) + ":" + area + ":" + ITEMS.length;
+  const full = leonidaCardText(challenge ? item.req : item.how);
+  const cached = leonidaCardCache[key];
+  if (cached && cached.full === full && cached.name === (leonidaCardText(item.name) || "Item")) return cached;
+  const exact = leonidaExactSpot(item, challenge, area);
+  const location = exact.unconfirmed ? leonidaEstimateSpot(item, challenge, area) : exact.spot;
+  const extra = [full, challenge ? leonidaCardText(item.tip) : "", leonidaCardText(item.flag)].filter(Boolean);
+  const data = {
+    full,
+    name: leonidaCardText(item.name) || "Item",
+    location,
+    estimated: !!exact.unconfirmed,
+    extra,
+    hasMore: extra.length > 0
+  };
+  leonidaCardCache[key] = data;
+  return data;
+}
+function leonidaCardProgress(item, challenge, map, ticks) {
+  if (challenge) {
+    const ids = /* @__PURE__ */ Object.create(null);
+    leonidaChallengePins(map, true).forEach((p) => {
+      ids[p.id] = true;
+    });
+    const group2 = CHALLENGES.filter((c) => c.cat === item.cat && ids[c.id]);
+    return {
+      category: leonidaCardText(item.cat) || "Challenges",
+      count: group2.filter((c) => ticks[c.id] === true).length,
+      total: group2.length,
+      color: "#8ce7dc"
+    };
+  }
+  const group = ITEMS.filter((i) => i.cat === item.cat && Array.isArray(map.areas) && map.areas.indexOf(i.area) >= 0);
+  return {
+    category: leonidaCardText(CATS[item.cat]) || "Items",
+    count: group.filter((i) => !!ticks[i.id]).length,
+    total: group.length,
+    color: catColor(item.cat, "dark")
+  };
+}
+function leonidaPositionCard(card, scroll, inner, point, map) {
+  const layer = card.parentElement;
+  if (!layer) return;
+  const e = inner;
+  if (!e.__leonidaExpanded && scroll.clientHeight < 600 && scroll.clientWidth < 700) {
+    const oldHeight = scroll.clientHeight;
+    const target = Math.min(620, Math.max(500, Math.floor(window.innerHeight * 0.7)));
+    if (oldHeight > 0 && oldHeight < target) {
+      e.__leonidaExpanded = {
+        scroll,
+        height: scroll.style.height,
+        maxHeight: scroll.style.maxHeight,
+        width: inner.style.width,
+        top: scroll.scrollTop,
+        left: scroll.scrollLeft
+      };
+      scroll.style.height = target + "px";
+      scroll.style.maxHeight = "none";
+      const innerRect = inner.getBoundingClientRect();
+      const natural = innerRect.height || innerRect.width * map.h / map.w;
+      if (natural > 0 && natural < scroll.clientHeight) {
+        const current = parseFloat(inner.style.width) || 100;
+        inner.style.width = Math.ceil(current * scroll.clientHeight / natural * 100) / 100 + "%";
+      }
+      e.__leonidaExpanded.target = target;
+      e.__leonidaExpanded.setWidth = inner.style.width;
+      e.__leonidaCenter = true;
+    }
+  } else if (e.__leonidaExpanded) {
+    const saved = e.__leonidaExpanded;
+    if (saved.target) {
+      const height = saved.target + "px";
+      if (scroll.style.height !== height) {
+        scroll.style.height = height;
+        scroll.style.maxHeight = "none";
+      }
+    }
+    if (saved.setWidth && inner.style.width === saved.width && saved.width !== saved.setWidth) inner.style.width = saved.setWidth;
+  }
+  let wrapper = layer.parentElement;
+  while (wrapper && wrapper.parentElement && window.getComputedStyle(wrapper).position === "static") wrapper = wrapper.parentElement;
+  if (wrapper) {
+    const wr = wrapper.getBoundingClientRect(), sr2 = scroll.getBoundingClientRect();
+    layer.style.top = sr2.top - wr.top - wrapper.clientTop + "px";
+    layer.style.left = sr2.left - wr.left - wrapper.clientLeft + "px";
+    layer.style.right = "auto";
+    layer.style.bottom = "auto";
+    layer.style.width = scroll.clientWidth + "px";
+    layer.style.height = scroll.clientHeight + "px";
+    card.style.maxHeight = Math.floor(scroll.clientHeight * 0.3 - 6) + "px";
+  }
+  if (!point || !map) return;
+  const ir = inner.getBoundingClientRect();
+  const x = ir.left + point.px / map.w * ir.width;
+  const y = ir.top + point.py / map.h * ir.height;
+  const margin = 16;
+  const sr = scroll.getBoundingClientRect(), cr = card.getBoundingClientRect();
+  const covered = x >= cr.left - margin && x <= cr.right + margin && y >= cr.top - margin && y <= cr.bottom + margin;
+  const center = !!e.__leonidaCenter;
+  e.__leonidaCenter = false;
+  if (center || covered || y < sr.top + margin || y > sr.bottom - margin) {
+    const delta = y - (sr.top + scroll.clientHeight * 0.32);
+    const before = scroll.scrollTop;
+    scroll.scrollTop += delta;
+    const remaining = delta - (scroll.scrollTop - before);
+    if (Math.abs(remaining) > 1) {
+      const old = e.__leonidaCardShift || 0;
+      const next = old - remaining;
+      if (next <= 0) {
+        if (!("leonidaOriginalTransform" in e)) e.leonidaOriginalTransform = inner.style.transform;
+        e.__leonidaCardShift = next;
+        inner.style.transform = "translateY(" + next + "px)";
+      }
+    }
+  }
+  if (center || x < sr.left + margin || x > sr.right - margin) {
+    scroll.scrollLeft += x - (sr.left + scroll.clientWidth / 2);
+  }
+}
+function leonidaClearCardSpace(inner) {
+  if (!inner) return;
+  const e = inner;
+  if ("leonidaOriginalTransform" in e) {
+    inner.style.transform = e.leonidaOriginalTransform;
+    delete e.leonidaOriginalTransform;
+    delete e.__leonidaCardShift;
+  }
+  if (e.__leonidaExpanded) {
+    const saved = e.__leonidaExpanded;
+    saved.scroll.style.height = saved.height;
+    saved.scroll.style.maxHeight = saved.maxHeight;
+    if (inner.style.width === saved.setWidth) inner.style.width = saved.width;
+    saved.scroll.scrollTop = saved.top;
+    saved.scroll.scrollLeft = saved.left;
+    delete e.__leonidaExpanded;
+    delete e.__leonidaCenter;
+  }
+}
+
+  var compactCard = { id: "", challenge: false, more: false };
+  var compactTimer = 0;
+  function clearCompactCard() {
+    window.clearTimeout(compactTimer);
+    leonidaClearCardSpace($("map-inner"));
+    compactCard = { id: "", challenge: false, more: false };
+    var box = $("active-card"), layer = $("public-card-layer");
+    box.hidden = true;
+    box.removeAttribute("data-item-card");
+    box.innerHTML = "";
+    layer.hidden = true;
+  }
+  function closeCompactCard() {
+    clearCompactCard();
+    active = "";
+    activeChallenge = "";
+    try { renderPins(); renderList(); } catch (error) { console.error("Could not refresh map", error); }
+  }
+  function alignCompactCard() {
+    var box = $("active-card"), layer = $("public-card-layer"), scroll = $("map-scroll");
+    if (!box || box.hidden) return;
+    var m = currentMap(), point = null;
+    if (compactCard.id) {
+      if (compactCard.challenge) {
+        var c = CHALLENGES.find(function (x) { return x.id === compactCard.id; });
+        if (c && Array.isArray(c.locations)) {
+          for (var i = 0; i < c.locations.length; i++) {
+            var q = roadTripMapPoint(m, c.locations[i].x, c.locations[i].y);
+            if (q.px >= 0 && q.py >= 0 && q.px <= m.w && q.py <= m.h) { point = q; break; }
+          }
+        }
+      } else {
+        var item = byId[compactCard.id];
+        if (item && item.x !== undefined && item.y !== undefined) point = roadTripMapPoint(m, item.x, item.y);
+      }
+    }
+    layer.hidden = false;
+    leonidaPositionCard(box, scroll, $("map-inner"), point, m);
+  }
+  function drawCompactCard(item, challenge) {
+    var box = $("active-card"), layer = $("public-card-layer");
+    try {
+      var id = item ? item.id : "";
+      if (compactCard.id !== id || compactCard.challenge !== challenge) {
+        leonidaClearCardSpace($("map-inner"));
+        compactCard = { id: id, challenge: challenge, more: false };
+      }
+      var m = currentMap();
+      var data = leonidaCardData(item, challenge, challenge ? m.label : AREAS[item && item.area]);
+      var checked = challenge ? leonidaGetChallenges()[id] === true : !!done[id];
+      var progress = leonidaCardProgress(item, challenge, m, challenge ? leonidaGetChallenges() : done);
+      var ink = leonidaCardInk(progress.color);
+      var attr = challenge ? 'data-challenge-detail' : 'data-toggle';
+      var slug = challenge ? "challenges" : MARKER_SLUGS[String(item.cat)];
+      var icon = slug && document.getElementById("nv-" + slug) ? '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#nv-' + esc(slug) + '"></use></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#000"/></svg>';
+      var location = data.estimated ? '<span class="lc-est">Est.:</span>' + esc(data.location.slice(5).trim()) : esc(data.location);
+      box.innerHTML = '<div class="lc-head" data-card-header=""><div class="lc-row"><span class="lc-cat"><span class="lc-icon" aria-hidden="true">' + icon + '</span><span>' + esc(progress.category + " · " + m.label.split(" & ")[0]) + '</span></span>' +
+        '<span class="lc-count" data-card-count="" aria-live="polite">' + progress.count + ' / ' + progress.total + ' collected</span></div>' +
+        '<div class="lc-track" role="progressbar" aria-label="' + esc(progress.category + ' collected') + '" aria-valuemin="0" aria-valuemax="' + progress.total + '" aria-valuenow="' + progress.count + '"><div style="width:' + (progress.total ? Math.min(100, progress.count / progress.total * 100) : 0) + '%"></div></div></div>' +
+        '<div class="lc-body"><div class="lc-content" data-card-content=""><div class="lc-name active-name" title="' + esc(data.name) + '">' + esc(data.name) + '</div>' +
+        '<div class="lc-loc"><svg class="lc-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lc-location-full">' + location + '</span></div>' +
+        (leonidaCardTags(item, challenge).length ? '<div class="lc-tags" data-card-tags="">' + leonidaCardTags(item, challenge).map(function (tag) { return '<span class="lc-tag">' + esc(tag) + '</span>'; }).join("") + '</div>' : '') + '</div>' +
+        '<div class="lc-actions"><button type="button" class="lc-collect" aria-pressed="' + String(checked) + '" ' + attr + '="' + esc(id) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Collected</span></button>' +
+        '<button type="button" class="lc-close" data-card-close="" aria-label="Close item card">Close</button></div></div>';
+      box.className = "lc-card";
+      box.style.borderLeftColor = "";
+      box.style.setProperty("--lc-color", progress.color);
+      box.style.setProperty("--lc-ink", ink);
+      box.style.setProperty("--lc-filter", ink === "#ffffff" ? "brightness(0) invert(1)" : "brightness(0)");
+      box.setAttribute("data-item-card", "1");
+      box.setAttribute("data-card-id", id);
+      box.removeAttribute("data-card-error");
+      box.setAttribute("aria-label", data.name);
+      box.hidden = false;
+      layer.hidden = false;
+      alignCompactCard();
+      window.clearTimeout(compactTimer);
+      compactTimer = window.setTimeout(function () {
+        try { alignCompactCard(); } catch (error) { console.error("Could not position item card", error); }
+      }, 100);
+    } catch (error) {
+      console.error("Item card failed to render", error);
+      box.className = "";
+      box.innerHTML = '<div role="alert">This item could not be displayed.</div><button type="button" data-card-close="" aria-label="Close item card">Close</button>';
+      box.setAttribute("data-item-card", "1");
+      box.setAttribute("data-card-error", "1");
+      box.hidden = false;
+      layer.hidden = false;
+    }
+  }
+  function renderActive() {
+    var item = active ? byId[active] : null;
+    if (!active) { clearCompactCard(); return; }
+    drawCompactCard(item, false);
+  }
+  window.addEventListener("resize", function () {
+    try { alignCompactCard(); } catch (error) { console.error(error); }
+  });
+  function refreshCompactCount() {
+    var box = $("active-card");
+    if (!box || box.hidden || box.hasAttribute("data-card-error") || !compactCard.id) return;
+    try {
+      var challenge = compactCard.challenge;
+      var item = challenge ? CHALLENGES.find(function (c) { return c.id === compactCard.id; }) : byId[compactCard.id];
+      if (!item) return;
+      var ticks = challenge ? leonidaGetChallenges() : done;
+      var progress = leonidaCardProgress(item, challenge, currentMap(), ticks);
+      var count = box.querySelector("[data-card-count]");
+      var label = progress.count + " / " + progress.total + " collected";
+      if (count && count.textContent !== label) count.textContent = label;
+      var track = box.querySelector(".lc-track");
+      if (track) {
+        track.setAttribute("aria-valuenow", String(progress.count));
+        track.setAttribute("aria-valuemax", String(progress.total));
+        track.firstChild.style.width = (progress.total ? Math.min(100, progress.count / progress.total * 100) : 0) + "%";
+      }
+      var button = box.querySelector(".lc-collect");
+      if (button) button.setAttribute("aria-pressed", String(!!ticks[compactCard.id]));
+    } catch (error) { console.error("Could not update item progress", error); }
+  }
+  document.addEventListener("click", function () { window.setTimeout(refreshCompactCount, 0); });
+  document.addEventListener("change", function () { window.setTimeout(refreshCompactCount, 0); });
+  window.addEventListener("storage", function () { window.setTimeout(refreshCompactCount, 0); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("active-card").hidden) closeCompactCard();
+  });
+  $("active-card").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    if (b.hasAttribute("data-card-close")) { closeCompactCard(); return; }
+  });
   $("active-card").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-toggle]");
     if (b) toggleTick(b.getAttribute("data-toggle"));
@@ -2599,6 +3347,28 @@ function leonidaCountsForHundred(id) {
     renderAll();
   });
 
+const LEONIDA_SECTIONS_KEY = "gta6-leonida-public-sections-v1";
+let leonidaSectionsState = null;
+function leonidaSections() {
+  if (!leonidaSectionsState) {
+    leonidaSectionsState = {};
+    try {
+      const v = JSON.parse(window.localStorage.getItem(LEONIDA_SECTIONS_KEY) || "{}");
+      if (v && typeof v === "object" && !Array.isArray(v)) leonidaSectionsState = v;
+    } catch (e) {
+    }
+  }
+  return leonidaSectionsState;
+}
+function leonidaSaveSections(next) {
+  leonidaSectionsState = next;
+  try {
+    window.localStorage.setItem(LEONIDA_SECTIONS_KEY, JSON.stringify(next));
+  } catch (e) {
+  }
+  return next;
+}
+
   function renderList() {
     applyCategoryColors(colorPrefs);
     var k = kind();
@@ -2613,7 +3383,11 @@ function leonidaCountsForHundred(id) {
       if (!rows.length) return;
       var groupComplete = leonidaAll(region.filter(function (i) { return i.cat === ci; }), done);
       var color = groupComplete ? "var(--faint)" : catColor(ci, k);
-      html += '<div class="cat-group"><div class="cat-head' + (groupComplete ? " completed" : "") + '" style="border-bottom-color:' + color + '"><span class="dot" style="background:' + color + '"></span>' + esc(c + " · " + rows.length + (groupComplete ? " ✓" : "")) + "</div>";
+      var sectionKey = "checklist:" + currentMap().slug + ":" + ci;
+      var sectionOpen = leonidaSections()[sectionKey] === true;
+      var categoryRows = regionItems().filter(function (i) { return i.cat === ci; });
+      var categoryDone = categoryRows.filter(function (i) { return !!done[i.id]; }).length;
+      html += '<div class="cat-group" data-checklist-group="' + ci + '"><button type="button" class="cat-head checklist-toggle' + (groupComplete ? " completed" : "") + '" data-checklist-toggle="' + ci + '" aria-expanded="' + sectionOpen + '" aria-controls="leonida-checklist-' + ci + '" style="border-bottom-color:' + color + '"><span aria-hidden="true">' + (sectionOpen ? "▾" : "▸") + '</span><span class="dot" aria-hidden="true" style="background:' + color + '"></span><span class="checklist-label">' + esc(c + (groupComplete ? " ✓" : "")) + '</span><span data-checklist-count="">' + categoryDone + '/' + categoryRows.length + '</span></button><div id="leonida-checklist-' + ci + '"' + (sectionOpen ? '' : ' hidden') + '>';
       if (LOOT_NOTES[c]) html += '<div class="cat-note">' + esc(LOOT_NOTES[c]) + "</div>";
       rows.forEach(function (i) {
         var checked = !!done[i.id];
@@ -2625,14 +3399,34 @@ function leonidaCountsForHundred(id) {
           (i.flag ? '<span class="row-flag">' + esc(i.flag) + "</span>" : "") +
           "</button></div>";
       });
-      html += "</div>";
+      html += "</div></div>";
     });
     if (!filtered.length) html = cat === "Challenges" ? '<div class="muted" style="padding:12px 0">Challenges are listed below. Location-based challenges appear as pins on the map where their location is known.</div>' : '<div class="muted" style="padding:12px 0">Nothing matches this region and category.</div>';
+    if (filtered.length) html = '<div class="section-controls" data-section-controls="checklist"><button type="button" data-checklist-all="close">Collapse all</button><button type="button" data-checklist-all="open">Expand all</button></div>' + html;
     $("list").innerHTML = html;
   }
   $("list").addEventListener("click", function (e) {
     var t = e.target.closest("button");
     if (!t) return;
+    if (t.hasAttribute("data-checklist-toggle") || t.hasAttribute("data-checklist-all")) {
+      var nextSections = Object.assign({}, leonidaSections());
+      var prefix = "checklist:" + currentMap().slug + ":";
+      var focusSelector;
+      if (t.hasAttribute("data-checklist-toggle")) {
+        var ci = Number(t.getAttribute("data-checklist-toggle"));
+        nextSections[prefix + ci] = !nextSections[prefix + ci];
+        focusSelector = '[data-checklist-toggle="' + ci + '"]';
+      } else {
+        var openSections = t.getAttribute("data-checklist-all") === "open";
+        filteredItems().forEach(function (i) { nextSections[prefix + i.cat] = openSections; });
+        focusSelector = '[data-checklist-all="' + (openSections ? "open" : "close") + '"]';
+      }
+      leonidaSaveSections(nextSections);
+      renderList();
+      var focus = $("list").querySelector(focusSelector);
+      if (focus) focus.focus({ preventScroll: true });
+      return;
+    }
     if (t.hasAttribute("data-tick")) toggleTick(t.getAttribute("data-tick"));
     else if (t.hasAttribute("data-activate")) {
       var id = t.getAttribute("data-activate");
@@ -2653,12 +3447,21 @@ function leonidaCountsForHundred(id) {
 
   // ---------- colors panel ----------
   var panelOpen = false;
-  function renderColorPanel() {
-    applyCategoryColors(colorPrefs);
+  var colorDraft = null;
+  function colorDraftPrefs() {
+    if (!colorDraft) colorDraft = leonidaCloneColors(colorPrefs);
+    return colorDraft;
+  }
+  function updateColorSwatches() {
     var base = baseForPrefs(colorPrefs);
     $("swatch-0").style.background = base[0];
     $("swatch-1").style.background = base[3];
     $("swatch-2").style.background = base[5];
+  }
+  function renderColorPanel() {
+    var draft = colorDraft || colorPrefs;
+    var base = baseForPrefs(draft);
+    updateColorSwatches();
     var panel = $("leonida-color-panel");
     panel.hidden = !panelOpen;
     $("colors-toggle").setAttribute("aria-expanded", panelOpen ? "true" : "false");
@@ -2668,10 +3471,11 @@ function leonidaCountsForHundred(id) {
       fillSelect(styleSel, MAP_STYLES.map(function (s) { return s.name; }).concat(["Custom"]), "");
       Array.prototype.forEach.call(styleSel.options, function (o, i) { o.value = i < MAP_STYLES.length ? MAP_STYLES[i].id : "custom"; });
     }
-    styleSel.value = colorPrefs.style;
-    $("show-numbers").checked = colorPrefs.showMapNumbers === true;
-    $("show-collected").checked = colorPrefs.showCollectedPins === true;
-    var custom = colorPrefs.style === "custom";
+    styleSel.value = draft.style;
+    $("show-numbers").checked = draft.showMapNumbers === true;
+    $("show-collected").checked = draft.showCollectedPins === true;
+    $("auto-match-icons").checked = draft.autoMatch !== false;
+    var custom = draft.style === "custom";
     $("customize").hidden = custom;
     $("custom-colors").hidden = !custom;
     if (custom) {
@@ -2681,78 +3485,133 @@ function leonidaCountsForHundred(id) {
     }
     var k = kind();
     $("cat-colors").innerHTML = CATS.map(function (name, i) {
-      return '<label class="color-row"><span>' + esc(name) + '</span><input type="color" aria-label="' + esc(name + " color") + '" data-cat="' + i + '" value="' + catColor(i, k).toLowerCase() + '"></label>';
+      var value = leonidaColorPanelValue(draft, i, k).toLowerCase();
+      return '<label class="color-row"><span>' + esc(name) + '</span><input type="color" aria-label="' + esc(name + " color") + '" data-cat="' + i + '" data-shown="' + value + '" value="' + value + '"></label>';
     }).join("");
   }
-  $("colors-toggle").addEventListener("click", function () { panelOpen = !panelOpen; renderColorPanel(); });
-  function colorsChanged(redrawMap) {
-    renderColorPanel();
-    if (redrawMap) scheduleRecolor();
+  function stageColors(next, rerender) {
+    colorDraft = leonidaCloneColors(next);
+    $("colors-status").textContent = "Unsaved changes";
+    if (rerender !== false) renderColorPanel();
+  }
+  function applySavedColors(next) {
+    var numbersChanged = (colorPrefs.showMapNumbers === true) !== (next.showMapNumbers === true);
+    saveColors(leonidaCloneColors(next));
+    colorDraft = null;
+    applyCategoryColors(colorPrefs);
+    if (numbersChanged) updateMapImage(); else scheduleRecolor();
     renderAll();
+    renderColorPanel();
+    var inner = $("map-inner");
+    if (inner) {
+      inner.setAttribute("data-map-color-style", colorPrefs.style);
+      inner.setAttribute("data-auto-match", colorPrefs.autoMatch === false ? "off" : "on");
+    }
+  }
+  $("colors-toggle").addEventListener("click", function () {
+    panelOpen = !panelOpen;
+    colorDraft = null;
+    $("colors-status").textContent = "Changes apply when you tap Save.";
+    renderColorPanel();
+  });
+  function draftCustomMap(resetLayers) {
+    var d = colorDraftPrefs();
+    if (d.style === "custom" && !resetLayers) return d;
+    var next = leonidaCloneColors(d);
+    var inherited = Object.assign({}, d.overrides[d.style] || {});
+    if (resetLayers || !d.custom) {
+      next.custom = baseForPrefs(d).slice();
+      next.customFrom = d.style === "custom" ? d.customFrom : d.style;
+      next.overrides.custom = inherited;
+    }
+    next.style = "custom";
+    return next;
   }
   $("map-style").addEventListener("change", function () {
     var id = this.value;
-    if (id === "custom") {
-      if (!colorPrefs.custom) {
-        var inherited = {};
-        CATS.forEach(function (_, i) { inherited[String(i)] = catColor(i, kind()); });
-        saveColors(Object.assign({}, colorPrefs, { style: "custom", custom: baseForPrefs(colorPrefs).slice(), customFrom: "original", overrides: Object.assign({}, colorPrefs.overrides, { custom: inherited }) }));
-      } else {
-        saveColors(Object.assign({}, colorPrefs, { style: "custom" }));
-      }
-    } else {
-      saveColors(Object.assign({}, colorPrefs, { style: id }));
-    }
-    colorsChanged(true);
+    var d = colorDraftPrefs();
+    stageColors(id === "custom" ? draftCustomMap(false) : Object.assign({}, d, { style: id }));
   });
-  $("customize").addEventListener("click", function () {
-    var inherited = {};
-    CATS.forEach(function (_, i) { inherited[String(i)] = catColor(i, kind()); });
-    saveColors(Object.assign({}, colorPrefs, { style: "custom", custom: baseForPrefs(colorPrefs).slice(), customFrom: "original", overrides: Object.assign({}, colorPrefs.overrides, { custom: inherited }) }));
-    colorsChanged(true);
-  });
+  $("customize").addEventListener("click", function () { stageColors(draftCustomMap(true)); });
   $("reset-colors").addEventListener("click", function () {
-    saveColors(Object.assign({}, defaultColorPrefs(), { showMapNumbers: colorPrefs.showMapNumbers === true, showCollectedPins: colorPrefs.showCollectedPins === true }));
-    colorsChanged(true);
+    applySavedColors(Object.assign({}, defaultColorPrefs(), { showMapNumbers: colorPrefs.showMapNumbers === true, showCollectedPins: colorPrefs.showCollectedPins === true }));
+    $("colors-status").textContent = "Default colors restored";
   });
-  $("show-numbers").addEventListener("change", function () {
-    saveColors(Object.assign({}, colorPrefs, { showMapNumbers: this.checked }));
-    updateMapImage();
-    renderColorPanel();
-  });
-  $("show-collected").addEventListener("change", function () {
-    saveColors(Object.assign({}, colorPrefs, { showCollectedPins: this.checked }));
-    renderColorPanel();
-    renderPins();
-  });
-  COLOR_LAYERS.forEach(function (layer) {
-    $("layer-" + layer.index).addEventListener("input", function () {
-      var base = baseForPrefs(colorPrefs).slice();
-      var value = this.value;
-      base[layer.index] = value;
-      if (layer.index === 0) {
-        base[1] = mixColor(value, "#ffffff", 0.18);
-        base[2] = mixColor(value, "#ffffff", 0.42);
-      }
-      saveColors(Object.assign({}, colorPrefs, { custom: base }));
-      colorsChanged(true);
+  [["show-numbers", "showMapNumbers"], ["show-collected", "showCollectedPins"], ["auto-match-icons", "autoMatch"]].forEach(function (pair) {
+    $(pair[0]).addEventListener("change", function () {
+      var d = leonidaCloneColors(colorDraftPrefs());
+      d[pair[1]] = this.checked;
+      stageColors(d);
     });
   });
-  $("cat-colors").addEventListener("input", function (e) {
-    var input = e.target;
-    if (!input || input.type !== "color") return;
-    var i = input.getAttribute("data-cat");
-    var overrides = Object.assign({}, colorPrefs.overrides);
-    var forStyle = Object.assign({}, overrides[colorPrefs.style] || {});
-    forStyle[String(i)] = input.value;
-    overrides[colorPrefs.style] = forStyle;
-    saveColors(Object.assign({}, colorPrefs, { overrides: overrides }));
+  function setDraftLayer(index, value) {
+    if (!isHex(value)) return;
+    var d = leonidaCloneColors(colorDraftPrefs());
+    var base = baseForPrefs(d).slice();
+    base[index] = value;
+    if (index === 0) {
+      base[1] = mixColor(value, "#ffffff", 0.18);
+      base[2] = mixColor(value, "#ffffff", 0.42);
+    }
+    d.custom = base;
+    stageColors(d, false);
+  }
+  function setDraftCategory(i, value) {
+    if (i === null || !isHex(value)) return;
+    var d = leonidaCloneColors(colorDraftPrefs());
+    d.overrides[d.style] = Object.assign({}, d.overrides[d.style] || {});
+    d.overrides[d.style][String(i)] = value;
+    stageColors(d, false);
+  }
+  COLOR_LAYERS.forEach(function (layer) {
+    ["input", "change"].forEach(function (eventName) {
+      $("layer-" + layer.index).addEventListener(eventName, function () { setDraftLayer(layer.index, this.value); });
+    });
+  });
+  ["input", "change"].forEach(function (eventName) {
+    $("cat-colors").addEventListener(eventName, function (e) {
+      var input = e.target;
+      if (!input || input.type !== "color") return;
+      setDraftCategory(input.getAttribute("data-cat"), input.value);
+    });
+  });
+  $("save-colors").addEventListener("click", function () {
+    // Read the controls again in case a mobile picker has not delivered its final event.
+    Array.prototype.forEach.call($("cat-colors").querySelectorAll("input[type=color]"), function (input) {
+      var i = input.getAttribute("data-cat");
+      var d = colorDraftPrefs();
+      var staged = d.overrides[d.style] && d.overrides[d.style][String(i)];
+      var shown = input.getAttribute("data-shown");
+      if (input.value.toLowerCase() !== String(shown || "").toLowerCase() || (staged && staged.toLowerCase() !== input.value.toLowerCase() && document.activeElement === input)) {
+        setDraftCategory(i, input.value);
+      }
+    });
+    var d = colorDraftPrefs();
+    if (d.style === "custom") {
+      var base = baseForPrefs(d);
+      COLOR_LAYERS.forEach(function (layer) {
+        var value = $("layer-" + layer.index).value;
+        if (value.toLowerCase() !== String(base[layer.index]).toLowerCase()) setDraftLayer(layer.index, value);
+      });
+    }
+    d = leonidaCloneColors(colorDraftPrefs());
+    d.showMapNumbers = $("show-numbers").checked;
+    d.showCollectedPins = $("show-collected").checked;
+    d.autoMatch = $("auto-match-icons").checked;
+    applySavedColors(d);
+    $("colors-status").textContent = "Colors saved";
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key !== null && e.key !== COLORS_STORE_KEY) return;
+    colorPrefs = loadColorPrefs();
     applyCategoryColors(colorPrefs);
+    updateMapImage();
     renderAll();
+    if (!colorDraft) renderColorPanel(); else updateColorSwatches();
   });
 
   if (darkQuery) {
-    var onTheme = function () { renderColorPanel(); renderAll(); };
+    var onTheme = function () { if (!colorDraft) renderColorPanel(); renderAll(); };
     if (darkQuery.addEventListener) darkQuery.addEventListener("change", onTheme);
     else if (darkQuery.addListener) darkQuery.addListener(onTheme);
   }
@@ -2905,6 +3764,12 @@ function leonidaCountsForHundred(id) {
 
   // ---------- completion settings, challenges, recent achievements ----------
   var collapsedChallengeCats = {};
+  CHALLENGE_CATS.forEach(function (g) { collapsedChallengeCats[g] = leonidaSections()["challenge:" + g] === false; });
+  function saveChallengeSections() {
+    var next = Object.assign({}, leonidaSections());
+    CHALLENGE_CATS.forEach(function (g) { next["challenge:" + g] = !collapsedChallengeCats[g]; });
+    leonidaSaveSections(next);
+  }
   function renderChallenges() {
     var state = leonidaGetChallenges();
     var counts = leonidaChallengeBefore(state);
@@ -2928,11 +3793,22 @@ function leonidaCountsForHundred(id) {
   $("challenge-list").addEventListener("toggle", function (e) {
     var d = e.target;
     if (!d || !d.hasAttribute || !d.hasAttribute("data-challenge-group") || !d.isConnected) return;
-    collapsedChallengeCats[d.getAttribute("data-challenge-group")] = !d.open;
+      var group = d.getAttribute("data-challenge-group");
+      if (!!collapsedChallengeCats[group] === !d.open) return;
+      collapsedChallengeCats[group] = !d.open;
+      saveChallengeSections();
   }, true);
   $("challenge-list").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-challenge-tick]");
     if (b) leonidaToggleChallenge(b.getAttribute("data-challenge-tick"));
+  });
+  document.querySelector('[data-section-controls="challenges"]').addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-challenges-all]");
+    if (!b) return;
+    var open = b.getAttribute("data-challenges-all") === "open";
+    CHALLENGE_CATS.forEach(function (g) { collapsedChallengeCats[g] = !open; });
+    saveChallengeSections();
+    Array.prototype.forEach.call($("challenge-list").querySelectorAll("details[data-challenge-group]"), function (d) { d.open = open; });
   });
   $("hide-done").addEventListener("click", renderChallenges);
   $("category").addEventListener("change", function () {
@@ -3116,15 +3992,9 @@ function leonidaCountsForHundred(id) {
 
   function showChallengeDetail(id) {
     var c = CHALLENGES.find(function (x) { return x.id === id; });
-    var box = $("active-card");
-    if (!c) { box.hidden = true; return; }
-    var checked = leonidaGetChallenges()[c.id] === true;
-    box.hidden = false;
-    box.style.borderLeftColor = "var(--accent)";
-    box.innerHTML = '<div class="active-name">' + esc(c.name) + '</div>' +
-      '<div class="muted small">' + esc(c.cat + " challenge · " + c.req) + '</div>' +
-      '<div class="muted small">Tip: ' + esc(c.tip) + '</div>' +
-      '<button type="button" class="btn" data-challenge-detail="' + esc(c.id) + '">' + (checked ? "Untick" : "Tick as done") + "</button>";
+    activeChallenge = id;
+    active = "";
+    drawCompactCard(c, true);
   }
 
   function selectItem(id, focus) {
@@ -3140,6 +4010,7 @@ function leonidaCountsForHundred(id) {
       showChallengeDetail(itemChoice);
     } else {
       active = itemChoice;
+      activeChallenge = "";
       renderActive();
       renderList();
     }
