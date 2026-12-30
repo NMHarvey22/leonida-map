@@ -714,7 +714,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b11</p>
+<p class="small muted" id="build-info">Build 20261230-b12</p>
 </footer>
 </div>
 
@@ -6525,7 +6525,7 @@ function leonidaSaveSections(next) {
     var doneCount = rtm.order.filter(function (id) { return !!done[id]; }).length;
     $("route-count").textContent = "Trip: " + rtm.order.length + " stop" + (rtm.order.length === 1 ? "" : "s") + " · ~" + rtmMiles(total) + " · " + doneCount + " done";
     var startLabel = rtm.start ? rtm.start.label : "Start";
-    var html = '<div class="rtm-head"><button type="button" data-rtm-reopt="1">Re-optimize</button><button type="button" data-rtm-edit="1">Pick items</button><button type="button" data-rtm-clear="1">Clear trip</button>' +
+    var html = '<div class="rtm-head"><button type="button" data-rtm-edit="1">Pick items</button><button type="button" data-rtm-clear="1">Clear trip</button>' +
       '<span class="rtm-note">Starts at ' + esc(startLabel) + (rtm.end ? ", ends at your Destination" : "") + '. Distances follow roads where possible and are approximate (about 1 game unit = 1 m). Stops are on this map only.</span></div>';
     html += rtm.order.map(function (id, i) {
       var it = byId[id] || { name: id, cat: 0 };
@@ -6631,7 +6631,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b11";
+ var BUILD_ID="20261230-b12";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
@@ -7595,6 +7595,249 @@ function qsShareDialog(adapter) {
   document.getElementById("share-transfer-share").addEventListener("click", function () { qsShareDialog(adapter); });
 })();
 
+</script>
+<script id="sb-script">
+(function () {
+  "use strict";
+  var hd = document.querySelector(".app-header");
+  if (!hd || document.getElementById("sb-menu")) return;
+  var ICONS = {
+    map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+    region: '<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/>',
+    filters: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h4M12 12h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="10" cy="12" r="2"/>',
+    search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
+    here: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    road: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h9a3 3 0 0 0 0-6H7a3.5 3.5 0 0 1 0-7h9"/>',
+    pick: '<path d="m3 6 2 2 3-4M3 13l2 2 3-4M11 6h10M11 13h10M11 20h10M5 20h.01"/>',
+    check: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 1.5 1.5L12 8M14 9h3M8 15l1.5 1.5L12 14M14 15h3"/>',
+    trophy: '<path d="M8 3h8v6a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 13v5M8 21h8M9 18h6"/>',
+    warn: '<path d="M12 3 2.5 20h19z"/><path d="M12 9v5M12 17h.01"/>',
+    unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.6M12 15v2"/>',
+    share: '<path d="M12 15V3m-4 4 4-4 4 4M5 13v7h14v-7"/>',
+    transfer: '<path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.2-3.6 1.6 1.6 0 0 1 1-2.9H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01M17.5 11h.01" stroke-width="2.5"/>',
+    marker: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.5"/>',
+    settings: '<path d="m9 3-.5 2.2-2 .9L4.3 5.6 2.4 9l1.7 1.5v3L2.4 15l1.9 3.4 2.2-.5 2 .9L9 21h4l.5-2.2 2-.9 2.2.5L19.6 15l-1.7-1.5v-3L19.6 9l-1.9-3.4-2.2.5-2-.9L13 3z" transform="translate(1 0)"/><circle cx="12" cy="12" r="3"/>',
+    book: '<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',
+    chart: '<path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    note: '<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>'
+  };
+  function ic(k) { return '<svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + "</svg>"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function txt(id) { var e = $(id); return e ? e.textContent.trim() : ""; }
+  function selText(id) { var s = $(id); return s && s.options[s.selectedIndex] ? s.options[s.selectedIndex].textContent.trim() : ""; }
+
+  var css = document.createElement("style");
+  css.id = "sb-style";
+  css.textContent =
+    ".app-header .sb-menu{display:flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:40px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:#ff9dd6;box-shadow:none;cursor:pointer;margin-left:-10px;margin-right:-4px}" +
+    ".app-header .sb-menu svg{width:23px;height:23px}" +
+    ".app-header .sb-menu:focus-visible{outline:2px solid #ff9dd6;outline-offset:1px}" +
+    ".sb-backdrop{position:fixed;inset:0;z-index:2147483000;background:rgba(4,6,12,.55);opacity:0;transition:opacity .2s}" +
+    ".sb-backdrop.sb-in{opacity:1}" +
+    ".sb-drawer,.sb-drawer *{box-sizing:border-box}" +
+    ".sb-drawer{position:fixed;inset:0 auto 0 0;width:min(312px,88vw);z-index:2147483001;background:linear-gradient(180deg,#191b2b 0%,#11141c 27%,#11141c 100%);color:#edf0f6;font-family:Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;display:flex;flex-direction:column;border-right:1px solid #8d4d79;box-shadow:8px 0 32px rgba(0,0,0,.55);overflow:hidden;line-height:1.2;transform:translateX(-102%);transition:transform .22s ease;outline:none}" +
+    ".sb-drawer.sb-in{transform:none}" +
+    ".sb-drawer:before{content:\"\";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#f28cc6,#a88cff,#67e8df)}" +
+    ".sb-ic{width:19px;height:19px;flex:0 0 19px;display:block}" +
+    ".sb-top{display:flex;align-items:center;justify-content:space-between;height:43px;flex:none;padding:0 2px;margin-bottom:9px}" +
+    ".sb-title{display:flex;align-items:center;gap:10px;font:700 17px/1.15 'Plus Jakarta Sans',sans-serif;letter-spacing:-.3px}" +
+    ".sb-title small{display:block;margin-top:3px;font:500 10.5px/1 Inter,sans-serif;color:#b0bacb;letter-spacing:0}" +
+    ".sb-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#3c2236;color:#ff9dd6;border:1px solid #784568}" +
+    ".sb-logo svg{width:18px;height:18px}" +
+    ".sb-drawer .sb-close{width:34px;height:34px;min-height:0;padding:7px;border:1px solid #343e50;border-radius:9px;background:#232a38;color:#edf0f6;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer}" +
+    ".sb-progress{flex:none;background:#1c2130;border:1px solid #343e50;border-radius:12px;padding:10px 11px 11px;margin-bottom:10px}" +
+    ".sb-progress-label{margin-bottom:9px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;color:#b0bacb}" +
+    ".sb-pstack{display:flex;flex-direction:column;gap:9px}" +
+    ".sb-pline{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:550;margin-bottom:5px}" +
+    ".sb-pline b{font-size:14px;font-weight:750}" +
+    ".sb-pink .sb-pline b{color:#ff94d1}.sb-cyan .sb-pline b{color:#70eee3}" +
+    ".sb-bar{height:5px;background:#32394b;border-radius:10px;overflow:hidden}" +
+    ".sb-bar i{display:block;height:100%;border-radius:10px}" +
+    ".sb-pink .sb-bar i{background:linear-gradient(90deg,#ee6db5,#ffb2e2);box-shadow:0 0 8px #f28cc6}" +
+    ".sb-cyan .sb-bar i{background:linear-gradient(90deg,#3ed4cc,#9bf5e9)}" +
+    ".sb-nav{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}" +
+    ".sb-row{display:flex;align-items:center;gap:11px;padding:0 9px;border-radius:8px;flex:1 0 auto;min-height:34px;color:#edf0f6;background:transparent;border:0;box-shadow:none;text-align:left;width:100%;cursor:pointer;font-family:inherit}" +
+    ".sb-row:hover{background:rgba(255,255,255,.04)}" +
+    ".sb-row:focus-visible{outline:2px solid #79e5dc;outline-offset:-2px}" +
+    ".sb-row>.sb-ic{color:#79e5dc;filter:drop-shadow(0 0 3px rgba(112,238,227,.22))}" +
+    ".sb-text{display:flex;flex-direction:column;min-width:0;flex:1 0 auto;gap:3px}" +
+    ".sb-label{font-size:13.5px;font-weight:500;white-space:nowrap;line-height:1.15}" +
+    ".sb-sub{font-size:10.7px;color:#aeb8c9;white-space:nowrap;line-height:1.15}" +
+    ".sb-val{font-size:11px;color:#b0bacb;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis}" +
+    ".sb-count{font-weight:600;color:#cbd3e1}" +
+    ".sb-sep{flex:none;height:1px;background:#2a3242;margin:4px 6px}" +
+    ".sb-footer{height:31px;flex:none;display:flex;align-items:center;justify-content:center;border-top:1px solid #2a3242;color:#aeb8c9;font-size:10.5px;margin-top:5px;padding-bottom:env(safe-area-inset-bottom,0px)}" +
+    "@media (prefers-reduced-motion:reduce){.sb-drawer,.sb-backdrop{transition:none}}";
+  document.head.appendChild(css);
+
+  var menuBtn = document.createElement("button");
+  menuBtn.type = "button";
+  menuBtn.id = "sb-menu";
+  menuBtn.className = "sb-menu";
+  menuBtn.setAttribute("aria-label", "Open feature menu");
+  menuBtn.setAttribute("aria-haspopup", "dialog");
+  menuBtn.setAttribute("aria-expanded", "false");
+  menuBtn.setAttribute("aria-controls", "sb-drawer");
+  menuBtn.innerHTML = ic("menu");
+  hd.insertBefore(menuBtn, hd.firstChild);
+
+  function headerOffset() { return Math.round(hd.getBoundingClientRect().bottom + 8); }
+  function scrollToEl(el) {
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - headerOffset();
+    window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+  }
+  function openDetails(id) { var d = $(id); if (d && d.tagName === "DETAILS") d.open = true; return d; }
+  function focusEl(el) { if (!el) return; try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } }
+  function openColors() {
+    var p = $("leonida-color-panel");
+    if (p && p.hidden) { var t = $("colors-toggle"); if (t) t.click(); }
+    return p;
+  }
+  function roadOn() { var b = $("roadtrip-toggle"); return !!(b && b.getAttribute("aria-pressed") === "true"); }
+
+  var ENTRIES = [
+    { k: "map", i: "map", l: "Map", go: function () { scrollToEl($("map-scroll") || $("map")); } },
+    { k: "region", i: "region", l: "Region / All of Leonida", v: function () { return selText("region"); }, go: function () { scrollToEl($("region")); focusEl($("region")); } },
+    { k: "cats", i: "filters", l: "Categories & filters", v: function () { var b = document.querySelector('[data-show][aria-pressed="true"]'); return b ? b.textContent.trim() : ""; }, go: function () { scrollToEl($("category")); focusEl($("category")); } },
+    { k: "search", i: "search", l: "Search", go: function () { var s = $("pqw-search"); scrollToEl(s); focusEl(s); } },
+    { k: "here", i: "here", l: "You are here", v: function () { var b = $("pqw-here-mode"); return b && b.getAttribute("aria-pressed") === "true" ? "On" : ""; }, go: function () { var b = $("pqw-here-mode"); scrollToEl(b); focusEl(b); } },
+    { sep: 1 },
+    { k: "road", i: "road", l: "Road Trip", v: function () { return roadOn() ? "On" : ""; }, go: function () { if (!roadOn() && $("roadtrip-toggle")) $("roadtrip-toggle").click(); scrollToEl($("map-scroll")); } },
+    { k: "pick", i: "pick", l: "Pick items for trip", go: function () {
+      if (!roadOn() && $("roadtrip-toggle")) $("roadtrip-toggle").click();
+      var p = $("rt-pick");
+      if (p && p.getAttribute("aria-pressed") !== "true") p.click();
+      scrollToEl($("map-scroll"));
+    } },
+    { k: "check", i: "check", l: "Checklist", count: 1, v: function () { var m = txt("checklist-progress-text").match(/Checklist:\s*([\d,]+\s*\/\s*[\d,]+)/); return m ? m[1].replace(/\s/g, "") : ""; }, go: function () { scrollToEl($("checklist-progress")); } },
+    { sep: 1 },
+    { k: "challenges", i: "trophy", l: "Challenges", count: 1, v: function () { return txt("challenges-head-count").replace(/^·\s*/, ""); }, go: function () {
+      var b = $("challenges-collapse");
+      if (b && b.getAttribute("aria-expanded") !== "true") b.click();
+      scrollToEl($("challenges"));
+    } },
+    { k: "missables", i: "warn", l: "Missables", count: 1, v: function () { return txt("missables-total"); }, go: function () { scrollToEl(openDetails("missables")); } },
+    { k: "unlockables", i: "unlock", l: "Unlockables", count: 1, v: function () { var m = txt("checklist-progress-text").match(/Unlockables\s*(\d+\s*\/\s*\d+)/); return m ? m[1].replace(/\s/g, "") : ""; }, go: function () { scrollToEl(openDetails("unlockables")); } },
+    { sep: 1 },
+    { k: "share", i: "share", l: "Share progress", go: function () { var b = $("qs-share-progress"); if (b) b.click(); } },
+    { k: "transfer", i: "transfer", l: "Share & transfer", sub: "Export / Import / QR / backups", go: function () { scrollToEl(openDetails("share-transfer")); } },
+    { k: "qr", i: "transfer", l: "QR progress transfer", go: function () {
+      openDetails("share-transfer");
+      var t = $("qs-transfer-toggle");
+      if (t && t.getAttribute("aria-expanded") !== "true") t.click();
+      scrollToEl($("qs-transfer") || $("share-transfer"));
+    } },
+    { sep: 1 },
+    { k: "colors", i: "palette", l: "Colors & map style", v: function () { return selText("map-style"); }, go: function () { scrollToEl(openColors()); } },
+    { k: "markers", i: "marker", l: "Map markers", v: function () { return selText("marker-style"); }, go: function () { openColors(); var m = $("marker-style"); scrollToEl(m); focusEl(m); } },
+    { k: "settings", i: "settings", l: "Settings", sub: "Pin size, contrast, spoiler guard, pop-ups", go: function () { var p = $("pqw-pin-size"); scrollToEl(p && p.closest("label") || p); focusEl(p); } },
+    { sep: 1 },
+    { k: "notes", i: "note", l: "Gaps & notes", go: function () { scrollToEl(openDetails("notes")); } },
+    { k: "about", i: "book", l: "About", go: function () { scrollToEl(openDetails("about")); } },
+    { k: "sources", i: "book", l: "Sources", go: function () { scrollToEl(openDetails("sources")); } },
+    { k: "totals", i: "chart", l: "100% totals", count: 1, v: function () { var m = txt("hundred-pill").match(/:\s*(\d+)%/); return m ? m[1] + "%" : ""; }, go: function () { scrollToEl($("completion")); } }
+  ];
+
+  var backdrop = null, drawer = null, lastFocus = null, open = false;
+  function progressHtml() {
+    var hp = (txt("hundred-pill").match(/:\s*(\d+)%/) || [0, "0"])[1];
+    var ev = (txt("checklist-progress-text").match(/\((\d+)%\)/) || [0, "0"])[1];
+    return '<div class="sb-progress"><div class="sb-progress-label">Your progress</div><div class="sb-pstack">' +
+      '<div class="sb-p sb-pink"><div class="sb-pline"><span>In-game 100%</span><b>' + hp + '%</b></div><div class="sb-bar"><i style="width:' + hp + '%"></i></div></div>' +
+      '<div class="sb-p sb-cyan"><div class="sb-pline"><span>Everything</span><b>' + ev + '%</b></div><div class="sb-bar"><i style="width:' + ev + '%"></i></div></div>' +
+      "</div></div>";
+  }
+  function rowsHtml() {
+    return ENTRIES.map(function (e) {
+      if (e.sep) return '<div class="sb-sep" role="presentation"></div>';
+      var v = e.v ? e.v() : "";
+      return '<button type="button" class="sb-row" data-sb="' + e.k + '">' + ic(e.i) +
+        '<span class="sb-text"><span class="sb-label">' + esc(e.l) + "</span>" + (e.sub ? '<span class="sb-sub">' + esc(e.sub) + "</span>" : "") + "</span>" +
+        (v ? '<span class="sb-val' + (e.count ? " sb-count" : "") + '">' + esc(v) + "</span>" : "") + "</button>";
+    }).join("");
+  }
+  function focusables() {
+    return drawer ? Array.prototype.slice.call(drawer.querySelectorAll("button")) : [];
+  }
+  function openDrawer() {
+    if (open) return;
+    open = true;
+    lastFocus = document.activeElement;
+    backdrop = document.createElement("div");
+    backdrop.className = "sb-backdrop";
+    backdrop.id = "sb-backdrop";
+    drawer = document.createElement("aside");
+    drawer.className = "sb-drawer";
+    drawer.id = "sb-drawer";
+    drawer.setAttribute("role", "dialog");
+    drawer.setAttribute("aria-modal", "true");
+    drawer.setAttribute("aria-labelledby", "sb-title");
+    drawer.tabIndex = -1;
+    drawer.innerHTML = '<div class="sb-top"><div class="sb-title"><span class="sb-logo">' + ic("menu") + '</span><div id="sb-title">Feature menu<small>Jump to any part of the map</small></div></div><button type="button" class="sb-close" aria-label="Close feature menu">' + ic("close") + "</button></div>" +
+      progressHtml() + '<nav class="sb-nav" aria-label="Features">' + rowsHtml() + '</nav><div class="sb-footer">‹ Swipe left or tap outside to close</div>';
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+    document.documentElement.style.overflow = "hidden";
+    requestAnimationFrame(function () { if (backdrop) backdrop.classList.add("sb-in"); if (drawer) drawer.classList.add("sb-in"); });
+    menuBtn.setAttribute("aria-expanded", "true");
+    focusEl(drawer.querySelector(".sb-close"));
+  }
+  function closeDrawer(restoreFocus) {
+    if (!open) return;
+    open = false;
+    menuBtn.setAttribute("aria-expanded", "false");
+    document.documentElement.style.overflow = "";
+    var b = backdrop, d = drawer;
+    backdrop = drawer = null;
+    if (b) b.classList.remove("sb-in");
+    if (d) d.classList.remove("sb-in");
+    setTimeout(function () { if (b && b.parentNode) b.parentNode.removeChild(b); if (d && d.parentNode) d.parentNode.removeChild(d); }, 230);
+    if (restoreFocus !== false) focusEl(lastFocus || menuBtn);
+  }
+  menuBtn.addEventListener("click", function () { if (open) closeDrawer(); else openDrawer(); });
+  document.addEventListener("click", function (e) {
+    if (!open) return;
+    var t = e.target;
+    if (t === backdrop) { closeDrawer(); return; }
+    if (!drawer || !drawer.contains(t)) return;
+    if (t.closest(".sb-close")) { closeDrawer(); return; }
+    var row = t.closest("[data-sb]");
+    if (!row) return;
+    var k = row.getAttribute("data-sb");
+    var entry = null;
+    ENTRIES.forEach(function (x) { if (x.k === k) entry = x; });
+    closeDrawer(false);
+    if (entry) {
+      setTimeout(function () { try { entry.go(); } catch (err) {} }, 20);
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!open) return;
+    if (e.key === "Escape") { e.preventDefault(); closeDrawer(); return; }
+    if (e.key !== "Tab") return;
+    var f = focusables();
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !drawer.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  }, true);
+  var tx = null, ty = null;
+  document.addEventListener("touchstart", function (e) {
+    if (!open || !drawer || !drawer.contains(e.target)) { tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (tx === null || !open) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    tx = null;
+    if (dx < -50 && Math.abs(dy) < 60) closeDrawer();
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
