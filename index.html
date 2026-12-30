@@ -343,6 +343,15 @@ body.pqw-contrast #pins button.pin.icon-pin{outline:2px solid #fff;outline-offse
 .legend-item.dimmed{opacity:.42}
 .section-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .section-head-row h2{margin:0}
+#challenges{scroll-margin-top:76px}
+#challenges-header{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:44px;flex-wrap:nowrap}
+#challenges-header h2{flex:1;min-width:0;padding:6px 0}
+#challenges-collapse{min-height:44px;flex:0 0 auto}
+#challenges-body:not([hidden]){display:block;visibility:visible;pointer-events:auto}
+#challenges-body .ch-tiles{visibility:visible}
+#challenges .ch-tile{touch-action:manipulation}
+#challenge-list .empty-hint{color:var(--ink);border-color:var(--accent);font-size:14px}
+[data-open-challenges]{display:block;margin-top:10px;min-height:44px;padding:8px 12px}
 .section-collapse-btn{min-height:34px;padding:5px 12px;font-size:12.5px;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--soft);color:var(--ink);cursor:pointer}
 details.panel>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
 details.panel>summary::-webkit-details-marker{display:none}
@@ -570,7 +579,7 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 </details>
 
 <section class="panel" id="challenges">
-<div class="section-head-row">
+<div class="section-head-row" id="challenges-header">
   <h2>Challenges <span class="small muted" id="challenges-head-count" style="font-weight:400"></span></h2>
   <button type="button" class="section-collapse-btn" id="challenges-collapse" aria-expanded="true" aria-controls="challenges-body">Collapse ▾</button>
 </div>
@@ -682,7 +691,7 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b5</p>
+<p class="small muted" id="build-info">Build 20261230-b6</p>
 </footer>
 </div>
 
@@ -3977,7 +3986,7 @@ function leonidaSaveSections(next) {
       });
       html += "</div></div>";
     });
-    if (!filtered.length) html = cat === "Challenges" ? '<div class="muted" style="padding:12px 0">Challenges are listed below. Location-based challenges appear as pins on the map where their location is known.</div>' : '<div class="muted" style="padding:12px 0">Nothing matches this region and category.</div>';
+    if (!filtered.length) html = cat === "Challenges" ? '<div class="muted" style="padding:12px 0">Challenges are listed below. Location-based challenges appear as pins on the map where their location is known.<button type=\"button\" data-open-challenges>Show Challenges</button></div>' : '<div class="muted" style="padding:12px 0">Nothing matches this region and category.</div>';
     if (filtered.length) html = '<div class="section-controls" data-section-controls="checklist"><button type="button" data-checklist-all="close">Collapse all</button><button type="button" data-checklist-all="open">Expand all</button></div>' + html;
     $("list").innerHTML = html;
   }
@@ -4343,35 +4352,88 @@ function leonidaSaveSections(next) {
 
   // ---------- completion settings, challenges, recent achievements ----------
   var selectedChallengeCat = "";
-  var challengesSectionOpen = leonidaSections()["section:challenges"] !== false;
+  // Challenge visibility is independent of saved collapse preferences.
+  // Each page load starts open; ticks and other section preferences are untouched.
+  var challengesSectionOpen = true;
+  (function clearOldChallengeCollapse() {
+    ["gta6-leonida-public-sections-v1", "gta6-leonida-sections-v1", "gta6-qw-sections-v1"].forEach(function (key) {
+      try {
+        var raw = window.localStorage.getItem(key);
+        if (!raw) return;
+        var value = key === LEONIDA_SECTIONS_KEY ? leonidaSections() : JSON.parse(raw);
+        if (!value || typeof value !== "object" || Array.isArray(value)) return;
+        var next = Object.assign({}, value), changed = false;
+        Object.keys(next).forEach(function (k) {
+          if (k === "section:challenges" || k === "challenges" || k === "challenges:section" || k.indexOf("challenge:") === 0) {
+            delete next[k];
+            changed = true;
+          }
+        });
+        if (changed) {
+          if (key === LEONIDA_SECTIONS_KEY) leonidaSaveSections(next);
+          else window.localStorage.setItem(key, JSON.stringify(next));
+        }
+      } catch (e) {}
+    });
+  })();
   function syncChallengesCollapse() {
     var body = $("challenges-body");
     var btn = $("challenges-collapse");
-    if (body) body.hidden = !challengesSectionOpen;
+    if (body) {
+      body.hidden = !challengesSectionOpen;
+      if (challengesSectionOpen) {
+        body.removeAttribute("hidden");
+        body.removeAttribute("inert");
+        ["challenge-tiles", "challenge-list"].forEach(function (id) {
+          var el = $(id);
+          if (el) { el.hidden = false; el.removeAttribute("inert"); }
+        });
+      }
+    }
     if (btn) {
       btn.setAttribute("aria-expanded", String(challengesSectionOpen));
       btn.textContent = challengesSectionOpen ? "Collapse ▾" : "Expand ▸";
     }
   }
-  $("challenges-collapse").addEventListener("click", function () {
-    challengesSectionOpen = !challengesSectionOpen;
-    var next = Object.assign({}, leonidaSections());
-    next["section:challenges"] = challengesSectionOpen;
-    leonidaSaveSections(next);
+  function showChallenges() {
+    challengesSectionOpen = true;
     syncChallengesCollapse();
-  });
-  function selectChallengeTile(catName) {
-    selectedChallengeCat = catName || "";
-    if (selectedChallengeCat && !challengesSectionOpen) {
-      challengesSectionOpen = true;
-      var next = Object.assign({}, leonidaSections());
-      next["section:challenges"] = true;
-      leonidaSaveSections(next);
-      syncChallengesCollapse();
-    }
     renderChallenges();
   }
+  function selectChallengeTile(catName) {
+    selectedChallengeCat = catName && CHALLENGE_CATS.indexOf(catName) >= 0 ? catName : "";
+    if (selectedChallengeCat) challengesSectionOpen = true;
+    renderChallenges();
+  }
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (target && typeof target.closest !== "function") target = target.parentElement;
+    if (!target || typeof target.closest !== "function") return;
+    if (target.closest("[data-open-challenges]")) {
+      showChallenges();
+      $("challenges").scrollIntoView({ block: "start" });
+      return;
+    }
+    if (target.closest("#challenges-header")) {
+      var body = $("challenges-body"), btn = $("challenges-collapse");
+      var visible = challengesSectionOpen && body && !body.hidden && getComputedStyle(body).display !== "none" &&
+        btn && btn.getAttribute("aria-expanded") === "true";
+      if (visible) {
+        challengesSectionOpen = false;
+        syncChallengesCollapse();
+      } else {
+        showChallenges();
+      }
+      return;
+    }
+    var tile = target.closest("#challenge-tiles button[data-challenge-tile]");
+    if (tile) {
+      var category = tile.getAttribute("data-challenge-tile");
+      if (CHALLENGE_CATS.indexOf(category) >= 0) selectChallengeTile(category);
+    }
+  });
   function renderChallenges() {
+    if (selectedChallengeCat && CHALLENGE_CATS.indexOf(selectedChallengeCat) < 0) selectedChallengeCat = "";
     var state = leonidaGetChallenges();
     var counts = leonidaChallengeBefore(state);
     if ($("challenges-head-count")) $("challenges-head-count").textContent = "· " + counts.all + "/80";
@@ -4383,7 +4445,7 @@ function leonidaSaveSections(next) {
       return '<button type="button" class="ch-tile' + (done10 ? " completed" : "") + '" data-challenge-tile="' + esc(c0) + '" aria-pressed="' + on + '"><span>' + esc(c0 + (done10 ? " ✓" : "")) + '</span><strong>' + counts[c0] + '/10</strong></button>';
     }).join("");
     if (!selectedChallengeCat) {
-      $("challenge-list").innerHTML = '<div class="empty-hint">Tap a category tile above to view its challenges.</div>';
+      $("challenge-list").innerHTML = '<div class="empty-hint"><strong>Choose a category:</strong> tap one of the 8 tiles above to see its 10 challenges.</div>';
       return;
     }
     var rows = CHALLENGES.filter(function (c) {
@@ -4398,20 +4460,17 @@ function leonidaSaveSections(next) {
         (c.flag ? '<div class="row-flag">' + esc(c.flag) + '</div>' : "") + '</div></div>';
     }).join("") || '<div class="muted">Every challenge in this category is ticked.</div>';
   }
-  $("challenge-tiles").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-challenge-tile]");
-    if (!b) return;
-    var c0 = b.getAttribute("data-challenge-tile");
-    selectedChallengeCat = selectedChallengeCat === c0 ? "" : c0;
-    renderChallenges();
-  });
   $("challenge-list").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-challenge-tick]");
     if (b) leonidaToggleChallenge(b.getAttribute("data-challenge-tick"));
   });
   $("hide-done").addEventListener("click", renderChallenges);
   $("category").addEventListener("change", function () {
-    if (cat === "Challenges") { renderChallenges(); }
+    if (this.value === "Challenges") { showChallenges(); }
+  });
+
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) showChallenges();
   });
 
   function renderRecent() {
@@ -5805,7 +5864,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b5";
+ var BUILD_ID="20261230-b6";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
