@@ -88,6 +88,14 @@ body.roadtrip-active #map-scroll{overflow:auto}
 .legend-item{display:inline-flex;align-items:center;gap:6px;background:transparent;border:none;padding:2px 0;min-height:0;color:var(--muted);font-size:12px}
 .dot{width:11px;height:11px;border-radius:999px;display:inline-block;flex:0 0 auto}
 .listbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.checklist-summary{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 8px}
+.checklist-summary #counts{flex:1 1 auto;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.checklist-summary #hide-done{flex:0 0 auto;white-space:nowrap;font-size:13px;min-height:36px;padding:5px 10px}
+#qs-transfer{padding:0!important}
+#qs-transfer-toggle,#qs-transfer-toggle:hover{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px;border:0;background:transparent;color:inherit;text-align:left;font-weight:650}
+#qs-transfer-chev{display:inline-block;transition:transform .15s ease}
+#qs-transfer-toggle[aria-expanded="true"] #qs-transfer-chev{transform:rotate(90deg)}
+#qs-transfer-body[hidden]{display:none}
 #search{flex:1 1 200px;min-width:0;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--soft);color:var(--text)}
 #hide-done[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:650}
 .cat-group{margin-top:8px}
@@ -538,11 +546,10 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
   <button type="button" class="rt-sheet-head" id="route-sheet-toggle" aria-expanded="false"><span id="route-count">0 items on this route</span><span id="route-sheet-chev" aria-hidden="true">▸</span></button>
   <div id="route-list" hidden></div>
 </div>
-<div class="listbar">
-  <input type="search" id="search" placeholder="Search this region: item, street, landmark…" aria-label="Search this region" autocomplete="off">
+<div class="listbar checklist-summary">
+  <div class="small muted" id="counts"></div>
   <button type="button" id="hide-done" aria-pressed="false">Hide ticked</button>
 </div>
-<div class="small muted" id="counts"></div>
 <div id="list"></div>
 <div class="progress-tools">
   <button type="button" id="export">Export progress</button>
@@ -665,7 +672,7 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b2</p>
+<p class="small muted" id="build-info">Build 20261230-b3</p>
 </footer>
 </div>
 
@@ -2653,7 +2660,6 @@ function leonidaCountsForHundred(id) {
     cat = this.value;
     renderAll();
   });
-  $("search").addEventListener("input", function () { query = this.value; renderList(); renderPins(); });
   document.querySelector(".show-toggle").addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button[data-show]") : null;
     if (!b) return;
@@ -5782,7 +5788,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b2";
+ var BUILD_ID="20261230-b3";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
@@ -6301,15 +6307,28 @@ function qsConfirmDialog(adapter, incoming) {
 
 function qsInstallTransfer(adapter, container) {
   var wrap = qsEl("div", { id: "qs-transfer", class: "qs-transfer", style: "margin:10px 0 4px;padding:10px;border:1px solid rgba(128,128,128,.35);border-radius:10px" });
-  wrap.appendChild(qsEl("div", { style: "font-weight:650;margin-bottom:2px" }, "QR progress transfer"));
-  wrap.appendChild(qsEl("div", { style: "font-size:13px;opacity:.8;margin-bottom:8px" }, "Move your check marks between phone and PC with a QR code. No files or account needed."));
+  var key = "gta6-leonida-public-qr-transfer-open-v1";
+  var open = false;
+  try { open = window.localStorage.getItem(key) === "1"; } catch (e) {}
+  var toggle = qsEl("button", { type: "button", id: "qs-transfer-toggle", "aria-controls": "qs-transfer-body" }, '<span>QR progress transfer</span><span id="qs-transfer-chev" aria-hidden="true">▸</span>');
+  var body = qsEl("div", { id: "qs-transfer-body", style: "padding:0 10px 10px" });
+  body.appendChild(qsEl("div", { style: "font-size:13px;opacity:.8;margin-bottom:8px" }, "Move your check marks between phone and PC with a QR code. No files or account needed."));
+  function render() { toggle.setAttribute("aria-expanded", open ? "true" : "false"); body.hidden = !open; }
+  render();
+  toggle.addEventListener("click", function () {
+    open = !open;
+    render();
+    try { window.localStorage.setItem(key, open ? "1" : "0"); } catch (e) {}
+  });
+  wrap.appendChild(toggle);
+  wrap.appendChild(body);
   var row = qsEl("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
   var show = qsEl("button", { type: "button", id: "qs-show-qr", style: QS_BTN }, "Show QR");
   var scan = qsEl("button", { type: "button", id: "qs-scan-qr", style: QS_BTN }, "Scan QR");
   var copy = qsEl("button", { type: "button", id: "qs-copy-open", style: QS_BTN }, "Copy code");
   var paste = qsEl("button", { type: "button", id: "qs-paste-open", style: QS_BTN }, "Paste code");
   [show, scan, copy, paste].forEach(function (b) { row.appendChild(b); });
-  wrap.appendChild(row);
+  body.appendChild(row);
   show.addEventListener("click", function () { qsShowQrDialog(adapter); });
   copy.addEventListener("click", function () { qsShowQrDialog(adapter); var d = document.querySelector("#qs-code-text"); if (d) d.closest("details").open = true; });
   scan.addEventListener("click", function () { qsReceiveDialog(adapter, "camera"); });
