@@ -1,6 +1,6 @@
 /* Change VERSION if you manually edit cached files. */
 "use strict";
-var VERSION = "mapfirst-2769-15-20261230-b6";
+var VERSION = "mapfirst-2769-16-20261230-b7";
 var SCOPE = new URL(self.registration.scope);
 var PREFIX = "leonida-collectibles:" + SCOPE.pathname + ":";
 var CACHE = PREFIX + VERSION;

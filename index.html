@@ -691,7 +691,7 @@ details.panel[open]>summary::after{content:"Collapse ▾"}
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b6</p>
+<p class="small muted" id="build-info">Build 20261230-b7</p>
 </footer>
 </div>
 
@@ -2716,6 +2716,7 @@ function leonidaCountsForHundred(id) {
     mapImg.alt = m.label + (showNumbers ? " numbered map" : " map");
     mapImg.style.aspectRatio = m.w + " / " + m.h;
     $("map-scroll").style.setProperty("--map-base-height", (m.h / m.w * 100) + "%");
+    syncRoadMapFit(false);
     if (mapImg.getAttribute("src") !== src) mapImg.setAttribute("src", src);
     scheduleRecolor();
   }
@@ -2781,13 +2782,85 @@ function leonidaCountsForHundred(id) {
   }
 
   // ---------- zoom ----------
+  var roadFitPrevious = null;
+  function roadPhoneActive() {
+    return document.body.classList.contains("roadtrip-active") && window.matchMedia("(max-width: 720px)").matches;
+  }
+  function roadFillScale() {
+    if (!roadPhoneActive()) return 1;
+    var sc = $("map-scroll"), m = currentMap();
+    if (!sc || !m || !sc.clientWidth || !sc.clientHeight) return 1;
+    var natural = sc.clientWidth * m.h / m.w;
+    return natural >= sc.clientHeight ? 1 : (sc.clientHeight + 1) / natural;
+  }
+  function applyRoadZoomWidth() {
+    var sc = $("map-scroll"), inner = $("map-inner");
+    var fill = roadFillScale();
+    inner.style.width = (zoom * fill * 100) + "%";
+    var pannable = zoom > 1 || (roadPhoneActive() && fill > 1);
+    sc.style.touchAction = pannable ? "pan-x pan-y" : "pan-y";
+    sc.setAttribute("data-base-zoom", pannable ? "false" : "true");
+  }
+  function syncRoadMapFit(force) {
+    var sc = $("map-scroll"), inner = $("map-inner"), m = currentMap();
+    if (!sc || !inner || !m) return false;
+    var active = roadPhoneActive(), prev = roadFitPrevious;
+    if (!active && !prev) return false;
+    var w = sc.clientWidth, h = sc.clientHeight;
+    if (!w || !h) return false;
+    var changed = !prev || prev.active !== active || prev.map !== m.slug || prev.w !== w || prev.h !== h;
+    if (!changed && !force) return false;
+
+    var ir = inner.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+    var fx = ir.width ? (sr.left + sc.clientLeft + (prev ? prev.w : w) / 2 - ir.left) / ir.width : 0.5;
+    var fy = ir.height ? (sr.top + sc.clientTop + (prev ? prev.h : h) / 2 - ir.top) / ir.height : 0.5;
+    var toggled = !!prev !== active;
+    var entering = active && (!prev || !prev.active || prev.map !== m.slug);
+    if (entering) {
+      fx = 0.5; fy = 0.5;
+      if (typeof roadPoints === "function") {
+        var pts = roadPoints();
+        if (pts && pts.length) { fx = pts[0].px / m.w; fy = pts[0].py / m.h; }
+      }
+    }
+    if ("leonidaOriginalTransform" in inner && toggled) {
+      inner.style.transform = inner.leonidaOriginalTransform;
+      delete inner.leonidaOriginalTransform;
+      delete inner.__leonidaCardShift;
+    }
+    sc.style.setProperty("--map-base-height", (m.h / m.w * 100) + "%");
+    applyRoadZoomWidth();
+    if (!active && inner.__leonidaExpanded && inner.__leonidaExpanded.target) {
+      var natural = sc.clientWidth * m.h / m.w;
+      var needed = natural > 0 ? (sc.clientHeight + 1) / natural : 1;
+      if (needed > zoom) inner.style.width = needed * 100 + "%";
+    }
+    var nr = inner.getBoundingClientRect();
+    sc.scrollLeft = Math.max(0, Math.min(nr.width - sc.clientWidth, fx * nr.width - sc.clientWidth / 2));
+    sc.scrollTop = Math.max(0, Math.min(nr.height - sc.clientHeight, fy * nr.height - sc.clientHeight / 2));
+    roadFitPrevious = active ? { active: true, map: m.slug, w: sc.clientWidth, h: sc.clientHeight } : null;
+    return true;
+  }
+  function refitRoadMap(force) {
+    if (syncRoadMapFit(force)) {
+      var card = $("active-card");
+      if (card && !card.hidden && typeof alignCompactCard === "function") alignCompactCard();
+    }
+  }
+
   function setZoom(z) {
     zoom = Math.max(1, Math.min(5, z));
     var sc = $("map-scroll"), m = currentMap();
     sc.style.setProperty("--map-base-height", (m.h / m.w * 100) + "%");
-    $("map-inner").style.width = zoom * 100 + "%";
-    sc.style.touchAction = zoom > 1 ? "pan-x pan-y" : "pan-y";
-    sc.setAttribute("data-base-zoom", zoom > 1 ? "false" : "true");
+    var roadRefit = (roadPhoneActive() || roadFitPrevious) ? syncRoadMapFit(false) : false;
+    if (!roadRefit) {
+      if (roadPhoneActive()) applyRoadZoomWidth();
+      else {
+        $("map-inner").style.width = zoom * 100 + "%";
+        sc.style.touchAction = zoom > 1 ? "pan-x pan-y" : "pan-y";
+        sc.setAttribute("data-base-zoom", zoom > 1 ? "false" : "true");
+      }
+    }
     renderPins();
   }
   function zoomMapAt(z, clientX, clientY) {
@@ -2798,7 +2871,7 @@ function leonidaCountsForHundred(id) {
     var fx = ir.width ? (sr.left + ox - ir.left) / ir.width : 0.5;
     var fy = ir.height ? (sr.top + oy - ir.top) / ir.height : 0.5;
     setZoom(Math.max(1, Math.min(5, z)));
-    if (zoom <= 1 && !inner.__leonidaExpanded) {
+    if (zoom <= 1 && !inner.__leonidaExpanded && !(roadPhoneActive() && roadFillScale() > 1)) {
       sc.scrollLeft = 0;
       sc.scrollTop = 0;
       return;
@@ -3613,6 +3686,7 @@ function leonidaClearCardSpace(inner) {
     saved.scroll.scrollLeft = saved.left;
     delete e.__leonidaExpanded;
     delete e.__leonidaCenter;
+    if (typeof inner.__leonidaAfterCardClear === "function") inner.__leonidaAfterCardClear();
   }
 }
 
@@ -4769,6 +4843,7 @@ function leonidaSaveSections(next) {
   function renderRoadTrip() {
     var on = roadState.on;
     document.body.classList.toggle("roadtrip-active", on);
+    refitRoadMap(false);
     $("roadtrip-toggle").setAttribute("aria-pressed", on ? "true" : "false");
     $("roadtrip-toggle").classList.toggle("on", on);
     $("roadtrip-panel").hidden = true;
@@ -4963,6 +5038,22 @@ function leonidaSaveSections(next) {
       if (down && down.id === e.pointerId) down = null;
     });
   })();
+
+  $("map-inner").__leonidaAfterCardClear = function () { if (roadPhoneActive() || roadFitPrevious) syncRoadMapFit(true); };
+  var roadFitFrame = 0;
+  function scheduleRoadFit() {
+    if (roadFitFrame) return;
+    roadFitFrame = window.requestAnimationFrame(function () {
+      roadFitFrame = 0;
+      refitRoadMap(false);
+    });
+  }
+  window.addEventListener("resize", scheduleRoadFit);
+  window.addEventListener("orientationchange", scheduleRoadFit);
+  if (window.ResizeObserver) {
+    var roadFitObserver = new ResizeObserver(scheduleRoadFit);
+    roadFitObserver.observe($("map-scroll"));
+  }
 
   $("roadtrip-toggle").addEventListener("click", function () {
     roadState.on = !roadState.on;
@@ -5864,7 +5955,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b6";
+ var BUILD_ID="20261230-b7";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
