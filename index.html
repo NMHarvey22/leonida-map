@@ -249,6 +249,7 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 .lc-content{min-height:0;overflow-y:auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;overflow-wrap:anywhere}
 .lc-name{margin:0 0 3px;padding:0;font-size:16px;line-height:19px;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 .lc-loc{font-size:13px;line-height:17px;display:flex;align-items:flex-start;gap:6px;color:#f1fbfb;white-space:normal}
+.lc-card .lc-set{margin:0 0 3px;font-size:12px;line-height:16px;font-weight:600;color:#8ce7dc!important;overflow-wrap:anywhere}.card-set-group summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 8px;cursor:pointer;font-size:14px;font-weight:600;border-bottom:1px solid rgba(128,128,128,.3);list-style:none}.card-set-group summary::-webkit-details-marker{display:none}.card-set-group summary:before{content:"▸";flex:0 0 auto}.card-set-group[open]>summary:before{content:"▾"}.card-set-group summary>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.card-set-group summary>span:last-child{flex:0 0 auto;font-size:12px}.card-set-note{font-size:12px;line-height:17px;padding:5px 8px;opacity:.8}
 .lc-pin{width:15px;height:15px;flex:0 0 auto;margin-top:1px;color:var(--lc-color);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lc-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .lc-est{display:inline-block;font-size:10px;line-height:13px;font-weight:600;color:#c4ced0;background:#29484e;border:1px solid #527276;border-radius:3px;padding:0 3px;margin-right:4px;vertical-align:1px}
@@ -714,7 +715,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b14</p>
+<p class="small muted" id="build-info">Build 20261230-b15</p>
 </footer>
 </div>
 
@@ -3965,6 +3966,35 @@ document.addEventListener("click", function (e) {
   }
 });
 
+// Collectible card sets: https://gtaplaybook.com/gta6/answers/collectible-cards/ and https://metaforge.app/gta-6/gta-6-collectible-cards-all-sets
+const LEONIDA_CARD_SET_DATA = {"America's Next Top Hooker":"ks-card-drake rq-card-beverly 3646 3647 3648 3649 3650 3651 3652 3653 3654 3656 3657 3658 3659 3660 3661 3662 3663 3664 3665 3666 3667 3668","Backyard Wrestling":"3634 3635 3636 3637 3638 3639 3640 3641 3642 3643 3644 3645","Delights Dancers":"ks-card-thelma 3514 3515 3516 3517 3518 3519 3520 3521 3522 3523 3525 3526 3527 3528 3529 3530 3531","Ed Comics Universe":"kn-card-rightwing sh-card-diagnosis mk-card-femi 3742 3743 3744 3745 3746 3747 3749 3751 3752 3753 3754 3755 3756 3757 3758 3760 3761 3762 3763 3764 3765 3766 3767 3768 3769 3770 3771 3772 3773 3774 3775 3776 3777","Jack of Hearts Dancers":"ab-card-mona 3298 3299 3300 3301 3302 3303 3304 3305 3306 3307 3308 3309 3310 3311 3312 3313 3314 3315 3316 3317 3318 3319 3320 3321 3322 3323 3324 3325 3327 3328 3329 3330 3331 3332 3333","Liberty City Penetrators":"ks-card-remy rq-card-noah 3580 3581 3582 3583 3584 3586 3587 3588 3589 3590 3591 3592 3593 3594 3595 3596 3597 3598 3599 3600 3602 3603","Liberty City Swingers":"sh-card-christian 3556 3557 3558 3559 3560 3561 3563 3564 3565 3566 3567 3568 3569 3570 3571 3572 3573 3574 3575 3576 3577 3578 3579","Liberty City Wrath":"ks-card-dartanyon ck-card-robbie 3430 3431 3432 3433 3434 3435 3436 3437 3438 3440 3441 3442 3444 3445 3446 3447 3448 3449 3450 3451 3452 3453","Los Santos Corkers":"3334 3335 3336 3337 3338 3339 3340 3341 3342 3343 3344 3345 3346 3347 3348 3349 3350 3351 3352 3353 3354 3355 3356 3357","Los Santos Panic":"kn-card-marquise kn-card-santiago 3358 3359 3360 3361 3362 3363 3364 3366 3367 3368 3370 3371 3372 3373 3374 3375 3376 3377 3378 3379 3380 3381","Los Santos Pounders":"kn-card-lionel sw-card 3454 3455 3456 3457 3458 3459 3460 3462 3463 3465 3466 3467 3468 3469 3470 3471 3472 3473 3474 3475 3476 3477","Nine1Nine Dancers":"kn-card-aimie kn-card-georgia 3478 3479 3480 3481 3482 3483 3484 3485 3486 3487 3488 3489 3490 3491 3492 3493 3494 3497 3498 3499 3500 3501 3502 3503 3504 3505 3506 3507 3508 3509 3510 3511 3512 3513","Right Wing: America's Hero":"kn-card-educated mk-card-immig 3706 3707 3708 3709 3710 3711 3712 3713 3714 3715 3716 3717 3718 3719 3720 3721 3722 3723 3725 3726 3728 3729 3730 3731 3732 3733 3734 3735 3736 3737 3738 3739 3740 3741","The Legends of Ratface":"ks-card-wokester ks-card-swallow ck-card-kreuks 3670 3671 3672 3673 3674 3675 3676 3677 3678 3679 3680 3681 3682 3683 3684 3685 3687 3688 3689 3690 3691 3692 3693 3694 3695 3696 3697 3699 3700 3702 3703 3704 3705","Vice City Club de Fútbol":"kn-card-lupin 3604 3605 3606 3607 3609 3610 3611 3612 3613 3614 3615 3616 3617 3618 3619 3620 3621 3622 3623 3624 3625 3626 3627 3628 3629 3630 3631 3632 3633","Vice City Flamingos":"kn-card-jude mk-card-angel 3532 3533 3534 3535 3536 3537 3538 3539 3540 3541 3542 3543 3544 3545 3546 3548 3549 3550 3551 3553 3554 3555","Vice City Manatees":"kn-card-georgie ck-card-georgie 3406 3407 3408 3409 3410 3411 3412 3414 3415 3417 3418 3419 3420 3421 3422 3423 3424 3425 3426 3427 3428 3429","Vice City Narcos":"kn-card-carl 3382 3383 3384 3385 3386 3387 3388 3389 3390 3391 3392 3393 3394 3395 3396 3397 3398 3399 3400 3401 3402 3403 3405"};
+const LEONIDA_CARD_SET_LIST = Object.keys(LEONIDA_CARD_SET_DATA).map(function (name) {
+  return { name: name, ids: LEONIDA_CARD_SET_DATA[name].split(" ").map(function (id) { return /^\d+$/.test(id) ? "nm-t-" + id : id; }) };
+});
+const LEONIDA_CARD_SET_BY_ID = Object.create(null);
+LEONIDA_CARD_SET_LIST.forEach(function (s) { s.ids.forEach(function (id) { LEONIDA_CARD_SET_BY_ID[id] = s; }); });
+const LEONIDA_OPEN_CARD_SETS = Object.create(null);
+function leonidaSetCount(s, ticks) {
+  return s.ids.reduce(function (n, id) { return n + (ticks && ticks[id] ? 1 : 0); }, 0);
+}
+function leonidaCardSetText(id, ticks) {
+  var s = LEONIDA_CARD_SET_BY_ID[id];
+  if (!s) return "Set: unconfirmed";
+  var n = leonidaSetCount(s, ticks);
+  return "Set: " + s.name + " · " + n + " of " + s.ids.length + (n === s.ids.length ? " ✓" : "");
+}
+function leonidaCardSetGroups(rows) {
+  var groups = LEONIDA_CARD_SET_LIST.concat([{ name: "Set: unconfirmed", ids: [] }]);
+  return groups.map(function (s) {
+    return { name: s.name, set: s, rows: rows.filter(function (i) { return LEONIDA_CARD_SET_BY_ID[i.id] === s || (s.name === "Set: unconfirmed" && !LEONIDA_CARD_SET_BY_ID[i.id]); }) };
+  }).filter(function (g) { return g.rows.length > 0; });
+}
+function leonidaCardSetGroupCount(s, ticks, rows) {
+  if (!s.ids.length) return rows.filter(function (i) { return !!ticks[i.id]; }).length + "/" + rows.length;
+  var n = leonidaSetCount(s, ticks);
+  return n + "/" + s.ids.length + (n === s.ids.length ? " ✓ Complete" : "");
+}
+
   function drawCompactCard(item, challenge) {
     var box = $("active-card"), layer = $("public-card-layer");
     try {
@@ -4000,6 +4030,7 @@ document.addEventListener("click", function (e) {
         '<span class="lc-count" data-card-count="" aria-live="polite">' + progress.count + ' / ' + progress.total + ' collected</span></div>' +
         '<div class="lc-track" role="progressbar" aria-label="' + esc(progress.category + ' collected') + '" aria-valuemin="0" aria-valuemax="' + progress.total + '" aria-valuenow="' + progress.count + '"><div style="width:' + (progress.total ? Math.min(100, progress.count / progress.total * 100) : 0) + '%"></div></div></div>' +
         '<div class="lc-body"><div class="lc-content" data-card-content=""><div class="lc-name active-name" title="' + esc(data.name) + '">' + esc(data.name) + '</div>' +
+        (!challenge && item && item.cat === 0 && !disp.spoiled ? '<div class="lc-set" data-card-set-detail="' + esc(id) + '">' + esc(leonidaCardSetText(id, done)) + '</div>' : '') +
         '<div class="lc-loc"><svg class="lc-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lc-location-full">' + location + '</span></div>' +
         reqTagsHtml + spoilerHtml + sbVehicleHtml + seeitHtml + sbDetailsHtml +
         (leonidaCardTags(item, challenge).length ? '<div class="lc-tags" data-card-tags="">' + leonidaCardTags(item, challenge).map(function (tag) { return '<span class="lc-tag">' + esc(tag) + '</span>'; }).join("") + '</div>' : '') + '</div>' +
@@ -4065,6 +4096,11 @@ document.addEventListener("click", function (e) {
       var count = box.querySelector("[data-card-count]");
       var label = progress.count + " / " + progress.total + " collected";
       if (count && count.textContent !== label) count.textContent = label;
+      var setLine = box.querySelector("[data-card-set-detail]");
+      if (setLine && !challenge) {
+        var setText = leonidaCardSetText(item.id, done);
+        if (setLine.textContent !== setText) setLine.textContent = setText;
+      }
       var track = box.querySelector(".lc-track");
       if (track) {
         track.setAttribute("aria-valuenow", String(progress.count));
@@ -4080,6 +4116,25 @@ document.addEventListener("click", function (e) {
       }
     } catch (error) { console.error("Could not update item progress", error); }
   }
+  document.addEventListener("toggle", function (e) {
+    var g = e.target;
+    if (!g || !g.matches || !g.matches("details[data-card-set]") || !g.isConnected) return;
+    var name = g.getAttribute("data-card-set");
+    LEONIDA_OPEN_CARD_SETS[(g.getAttribute("data-searching") === "1" ? "search:" : "") + name] = g.open;
+  }, true);
+  function refreshCardSetChecklist() {
+    document.querySelectorAll("#leonida-checklist-0 [data-card-set]").forEach(function (g) {
+      var name = g.getAttribute("data-card-set");
+      var s = LEONIDA_CARD_SET_LIST.find(function (x) { return x.name === name; });
+      var rows = Array.prototype.map.call(g.querySelectorAll(".row[data-id]"), function (r) { return { id: r.getAttribute("data-id") }; });
+      var c = g.querySelector("[data-card-set-count]");
+      var text = leonidaCardSetGroupCount(s || { ids: [] }, done, rows);
+      if (c && c.textContent !== text) c.textContent = text;
+    });
+  }
+  document.addEventListener("click", function () { window.setTimeout(refreshCardSetChecklist, 0); });
+  document.addEventListener("change", function () { window.setTimeout(refreshCardSetChecklist, 0); });
+  window.addEventListener("storage", function () { window.setTimeout(refreshCardSetChecklist, 0); });
   document.addEventListener("click", function () { window.setTimeout(refreshCompactCount, 0); });
   document.addEventListener("change", function () { window.setTimeout(refreshCompactCount, 0); });
   window.addEventListener("storage", function () { window.setTimeout(refreshCompactCount, 0); });
@@ -4289,7 +4344,12 @@ function leonidaSaveSections(next) {
   return next;
 }
 
+  var lastCardSetQuery = "";
   function renderList() {
+    if (query.trim() !== lastCardSetQuery) {
+      lastCardSetQuery = query.trim();
+      Object.keys(LEONIDA_OPEN_CARD_SETS).forEach(function (k) { if (k.indexOf("search:") === 0) delete LEONIDA_OPEN_CARD_SETS[k]; });
+    }
     applyCategoryColors(colorPrefs);
     var k = kind();
     var filtered = filteredItems();
@@ -4316,7 +4376,7 @@ function leonidaSaveSections(next) {
       var categoryDone = categoryRows.filter(function (i) { return !!done[i.id]; }).length;
       html += '<div class="cat-group" data-checklist-group="' + ci + '"><button type="button" class="cat-head checklist-toggle' + (groupComplete ? " completed" : "") + '" data-checklist-toggle="' + ci + '" aria-expanded="' + sectionOpen + '" aria-controls="leonida-checklist-' + ci + '" style="border-bottom-color:' + color + '"><span aria-hidden="true">' + (sectionOpen ? "▾" : "▸") + '</span><span class="dot" aria-hidden="true" style="background:' + color + '"></span><span class="checklist-label">' + esc(c + (groupComplete ? " ✓" : "")) + '</span><span data-checklist-count="">' + categoryDone + '/' + categoryRows.length + '</span></button><div id="leonida-checklist-' + ci + '"' + (sectionOpen ? '' : ' hidden') + '>';
       if (LOOT_NOTES[c]) html += '<div class="cat-note">' + esc(LOOT_NOTES[c]) + "</div>";
-      rows.forEach(function (i) {
+      function renderChecklistRow(i) {
         var checked = !!done[i.id];
         var disp = leonidaSpoilerDisplay(i);
         html += '<div class="row' + (active === i.id ? " active" : "") + '" data-id="' + esc(i.id) + '" style="border-left-color:' + color + '">' +
@@ -4326,7 +4386,17 @@ function leonidaSaveSections(next) {
           '<span class="row-how">' + esc(disp.how) + "</span>" +
           (i.flag ? '<span class="row-flag">' + esc(i.flag) + "</span>" : "") +
           "</button></div>";
-      });
+      }
+      if (ci === 0) {
+        html += '<div class="card-set-note">Set progress counts cards across all of Leonida.</div>';
+        leonidaCardSetGroups(rows).forEach(function (g) {
+          var searching = !!query.trim();
+          var open = searching ? LEONIDA_OPEN_CARD_SETS["search:" + g.name] !== false : !!LEONIDA_OPEN_CARD_SETS[g.name];
+          html += '<details class="card-set-group" data-card-set="' + esc(g.name) + '" data-searching="' + (searching ? "1" : "0") + '"' + (open ? " open" : "") + '><summary><span>' + esc(g.name) + '</span><span data-card-set-count="">' + esc(leonidaCardSetGroupCount(g.set, done, g.rows)) + '</span></summary>';
+          g.rows.forEach(renderChecklistRow);
+          html += '</details>';
+        });
+      } else rows.forEach(renderChecklistRow);
       html += "</div></div>";
     });
     if (!filtered.length) html = cat === "Challenges" ? '<div class="muted" style="padding:12px 0">Challenges are listed below. Location-based challenges appear as pins on the map where their location is known.<button type=\"button\" data-open-challenges>Show Challenges</button></div>' : '<div class="muted" style="padding:12px 0">Nothing matches this region and category.</div>';
@@ -6639,7 +6709,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b14";
+ var BUILD_ID="20261230-b15";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
