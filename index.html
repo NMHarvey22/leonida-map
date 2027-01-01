@@ -201,13 +201,14 @@ option.completed-option,select.completed-select{color:#777;background:#e5e7eb}
 .challenge-group>summary strong{margin-left:auto;font-size:13px}
 .challenge-group.completed>summary{color:var(--faint);filter:grayscale(1);opacity:.72}
 .show-field{flex:0 1 auto}
+@media(min-width:521px){.show-field{flex:0 0 auto;min-width:320px}.show-toggle button{padding:5px 12px}}.show-field{flex:0 1 auto}
 .show-label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
 .show-toggle{display:inline-flex;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel)}
-.show-toggle button{flex:1 1 auto;min-height:40px;border:0;border-radius:0;padding:5px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--panel);color:var(--text)}
+.show-toggle button{flex:1 1 auto;min-width:0;min-height:40px;border:0;border-radius:0;padding:5px 7px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--panel);color:var(--text)}
 .show-toggle button+button{border-left:1px solid var(--border)}
 .show-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .show-toggle button:focus-visible{outline-offset:-3px}
-@media(max-width:520px){.show-field{flex:1 0 100%;display:flex;align-items:center;gap:8px}.show-label{margin:0}.show-toggle{flex:1}.show-toggle button{min-height:34px}}
+@media(max-width:520px){.show-field{flex:1 0 100%;display:flex;align-items:center;gap:8px}.show-label{margin:0}.show-toggle{flex:1}.show-label{flex:0 0 auto}.show-toggle{min-width:0}.show-toggle button{min-height:34px;padding:5px 3px;font-size:12px}}
 button.pin.stunt-pin{border-radius:3px;transform:rotate(45deg)}
 .legend-item[data-cat="23"] .dot{border-radius:2px;transform:rotate(45deg)}
 button.pin.bridge-pin{border-radius:2px}
@@ -546,8 +547,9 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
   <div class="field show-field">
     <span class="show-label" id="show-label">Show</span>
     <div class="show-toggle" role="group" aria-labelledby="show-label">
-      <button type="button" data-show="hundred" aria-pressed="false" title="Show items tracked by the in-game 100% estimate">In-game 100%</button>
-      <button type="button" data-show="everything" aria-pressed="true">Everything</button>
+      <button type="button" data-show="hundred" aria-pressed="true" title="Show 100% items and other numbered collections">In-game 100%</button>
+      <button type="button" data-show="extras" aria-pressed="false" title="Show Easter eggs, side events, and items without a numbered total">Extras</button>
+      <button type="button" data-show="everything" aria-pressed="false">Everything</button>
     </div>
   </div>
 </div>
@@ -805,7 +807,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20270101-b26</p>
+<p class="small muted" id="build-info">Build 20270101-b27</p>
 </footer>
 </div>
 
@@ -2452,6 +2454,44 @@ function leonidaCountsForHundred(id) {
   }
   return leonidaHundredIds.has(id);
 }
+
+// View-only classification for the three Show options. Header totals remain separate.
+let leonidaViewNumberedIds = null;
+function leonidaIsNumberedView(id) {
+  if (!leonidaViewNumberedIds) {
+    const ids = new Set();
+    ITEMS.forEach(function (i) {
+      let yes = leonidaCountsForHundred(i.id);
+      const text = String(i.name || "") + " " + String(i.how || "");
+      switch (i.cat) {
+        case 0: case 1: case 2: case 3: case 4: case 9: case 16: case 17: case 19:
+        case 21: case 23: case 24: case 26:
+          yes = true; break;
+        case 5:
+          yes = !/^nm-t-t-/.test(i.id) && i.id !== "nm-p3-safe-frampton-island-bunker-hatch-code-3612"; break;
+        case 6:
+          yes = yes || /kitty[ -]litter/i.test(i.id + " " + i.name); break;
+        case 10:
+          yes = !/^Moses Request:/i.test(i.name) && !/tribute car/i.test(i.name); break;
+        case 11:
+          yes = yes || !["kn-cloth-yardsale", "ks-cloth-coastal"].includes(i.id); break;
+        case 13:
+          yes = yes || /^nm-t-\d+$/.test(i.id) || /^kt-|^kenton-/.test(i.id) || /underwater discovery/i.test(text); break;
+        case 14:
+          yes = /^fish-\d+$/.test(i.id) || /^fish-cal-/.test(i.id) || i.id === "sh-cal"; break;
+        case 15:
+          yes = i.id !== "nm-find-florida-panther-mount-kalaga"; break;
+        case 18:
+          yes = i.id !== "sh-bottle-note"; break;
+        case 7: case 8: case 12: case 20: case 22: case 25:
+          yes = leonidaCountsForHundred(i.id); break;
+      }
+      if (yes) ids.add(i.id);
+    });
+    leonidaViewNumberedIds = ids;
+  }
+  return leonidaViewNumberedIds.has(id);
+}
 </script>
 <script>
 "use strict";
@@ -2546,12 +2586,18 @@ function leonidaCountsForHundred(id) {
     return ITEMS.filter(function (i) { return m.areas.indexOf(i.area) >= 0; });
   }
   var SHOW_KEY = "gta6-leonida-show-filter-v1";
-  var showMode = "everything";
+  var showMode = "hundred";
+  var lastRenderedShowMode = null;
   try {
-    if (window.localStorage.getItem(SHOW_KEY) === "hundred") showMode = "hundred";
+    var savedShow = window.localStorage.getItem(SHOW_KEY);
+    // Keep an explicit saved choice; the old 100% view and new visits default to In-game 100%.
+    if (savedShow === "everything" || savedShow === "extras") showMode = savedShow;
+    if (savedShow !== null && savedShow !== showMode) window.localStorage.setItem(SHOW_KEY, showMode);
   } catch (e) {}
   function inView(i) {
-    return showMode !== "hundred" || leonidaCountsForHundred(i.id);
+    if (showMode === "everything") return true;
+    if (showMode === "extras") return !leonidaIsNumberedView(i.id);
+    return leonidaIsNumberedView(i.id);
   }
   function syncShowCategories() {
     var regionShown = regionItems().filter(inView);
@@ -2610,7 +2656,8 @@ function leonidaCountsForHundred(id) {
   document.querySelector(".show-toggle").addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button[data-show]") : null;
     if (!b) return;
-    var next = b.getAttribute("data-show") === "hundred" ? "hundred" : "everything";
+    var next = b.getAttribute("data-show");
+    if (["hundred", "extras", "everything"].indexOf(next) < 0) return;
     // View only: never read from or write to saved progress here.
     showMode = next;
     try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) {}
@@ -2896,7 +2943,7 @@ function leonidaCountsForHundred(id) {
     var k = kind();
     var showCollected = colorPrefs.showCollectedPins === true;
     var visible = currentPins().filter(function (p) { return !done[p.item.id] || showCollected || active === p.item.id; });
-    if (active && byId[active] && !visible.some(function (p) { return p.item.id === active; })) {
+    if (active && byId[active] && inView(byId[active]) && !visible.some(function (p) { return p.item.id === active; })) {
       var actIt = byId[active];
       if (actIt.x !== undefined && actIt.y !== undefined) {
         var am = currentMap(), amm = am.m;
@@ -5575,7 +5622,7 @@ document.addEventListener("click", function (e) {
     }
   }
   function regionLegendCats() {
-    var region = regionItems();
+    var region = regionItems().filter(inView);
     return CATS.map(function (_, i) { return i; }).filter(function (i) { return region.some(function (it) { return leonidaInCat(it, i); }); });
   }
   function legendCatInfo(ci) {
@@ -5605,10 +5652,10 @@ document.addEventListener("click", function (e) {
       $("legend").parentNode.insertBefore(note, $("legend"));
     }
     var html = "";
-    if (showMode === "hundred") {
+    if (showMode !== "everything") {
       var shown = 0;
       CATS.forEach(function (_, ci) { var info = legendCatInfo(ci); if (info.count && info.inHundred) shown++; });
-      html += '<span>Showing 100% items only \u00b7 ' + shown + ' of ' + CATS.length + ' categories</span><button type="button" data-show-all="1">Show everything</button>';
+      html += '<span>' + (showMode === "extras" ? "Showing extras only" : "Showing 100% items and numbered collections") + ' \u00b7 ' + shown + ' of ' + CATS.length + ' categories</span><button type="button" data-show-all="1">Show everything</button>';
     }
     if (cat === "Challenges") {
       html += '<span>Challenges view \u00b7 tap a category chip to leave it</span><button type="button" data-leave-challenges="1">Show categories</button>';
@@ -5746,7 +5793,7 @@ function leonidaSaveSections(next) {
       var color = groupComplete ? "var(--faint)" : catColor(ci, k);
       var sectionKey = "checklist:" + currentMap().slug + ":" + ci;
       var sectionOpen = leonidaSections()[sectionKey] === true;
-      var categoryRows = regionItems().filter(function (i) { return leonidaInCat(i, ci); });
+      var categoryRows = regionItems().filter(function (i) { return inView(i) && leonidaInCat(i, ci); });
       var categoryDone = categoryRows.filter(function (i) { return !!done[i.id]; }).length;
       html += '<div class="cat-group" data-checklist-group="' + ci + '"><button type="button" class="cat-head checklist-toggle' + (groupComplete ? " completed" : "") + '" data-checklist-toggle="' + ci + '" aria-expanded="' + sectionOpen + '" aria-controls="leonida-checklist-' + ci + '" style="border-bottom-color:' + color + '"><span aria-hidden="true">' + (sectionOpen ? "▾" : "▸") + '</span><span class="dot" aria-hidden="true" style="background:' + color + '"></span><span class="checklist-label">' + esc(c + (groupComplete ? " ✓" : "")) + '</span><span data-checklist-count="">' + categoryDone + '/' + categoryRows.length + '</span></button><div id="leonida-checklist-' + ci + '"' + (sectionOpen ? '' : ' hidden') + '>';
       if (LOOT_NOTES[c]) html += '<div class="cat-note">' + esc(LOOT_NOTES[c]) + "</div>";
@@ -5814,12 +5861,16 @@ function leonidaSaveSections(next) {
     syncShowCategories();
     if (typeof renderMovedUnlocks === "function") renderMovedUnlocks();
     if (active && byId[active] && !inView(byId[active])) active = "";
+    var clusterBox = $("pqw-cluster-list");
+    if (clusterBox && lastRenderedShowMode !== showMode) { clusterBox.hidden = true; clusterBox.innerHTML = ""; }
+    lastRenderedShowMode = showMode;
     applyCategoryColors(colorPrefs);
     renderLegend();
     renderList();
     renderPins();
     renderActive();
     renderCompleted();
+    if (typeof window.__pqwRefreshSearch === "function") window.__pqwRefreshSearch();
   }
 
   // ---------- colors panel ----------
@@ -6064,7 +6115,7 @@ function leonidaSaveSections(next) {
     var here = ids.map(function (id) { return byId[id]; }).filter(function (i) { return i && currentMap().areas.indexOf(i.area) >= 0; });
     var item = here.find(function (i) { return i.x !== undefined; }) || here[0] || ids.map(function (id) { return byId[id]; }).find(function (i) { return i && i.x !== undefined; }) || byId[ids[0]];
     if (!item) return;
-    showMode = "everything";
+    if (!inView(item)) showMode = leonidaIsNumberedView(item.id) ? "hundred" : "extras";
     try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (err) { }
     if (currentMap().areas.indexOf(item.area) < 0) {
       var choices = MAPS.map(function (m, idx) { return idx; }).filter(function (idx) { return !MAPS[idx].all && MAPS[idx].areas.indexOf(item.area) >= 0; });
@@ -7345,7 +7396,7 @@ function leonidaSaveSections(next) {
     var m = currentMap();
     var showCollected = colorPrefs.showCollectedPins === true;
     var visible = currentPins().filter(function (p) { return !done[p.item.id] || showCollected || active === p.item.id; });
-    if (active && byId[active] && !visible.some(function (p) { return p.item.id === active; })) {
+    if (active && byId[active] && inView(byId[active]) && !visible.some(function (p) { return p.item.id === active; })) {
       var actIt = byId[active];
       if (actIt.x !== undefined && actIt.y !== undefined) {
         var am = currentMap(), amm = am.m;
@@ -7567,6 +7618,7 @@ function leonidaSaveSections(next) {
     var box = $("pqw-results");
     if (q.length < 2) { box.hidden = true; box.innerHTML = ""; return; }
     var hits = ITEMS.filter(function (i) {
+      if (!inView(i)) return false;
       var hay = (i.name + " " + i.how + " " + leonidaUnlockText(i.id) + " " + AREAS[i.area] + " " + CATS[i.cat] + " " + (i.pin || "")).toLowerCase();
       return hay.indexOf(q) >= 0;
     });
@@ -7579,6 +7631,7 @@ function leonidaSaveSections(next) {
     box.innerHTML = html || '<div class="pqw-empty">No matches</div>';
     box.hidden = false;
   }
+  window.__pqwRefreshSearch = function () { if ($("pqw-search") && !$("pqw-results").hidden) pqwSearch(); };
   $("pqw-search").addEventListener("input", pqwSearch);
   $("pqw-results").addEventListener("click", function (e) {
     var b = e.target.closest("button");
@@ -8363,8 +8416,15 @@ function leonidaSaveSections(next) {
           updateMapImage();
         }
       }
-      if (showMode !== "everything") {
-        showMode = "everything";
+      if (showMode !== "everything" && !cats.every(function (name) {
+        var ci = CATS.indexOf(name);
+        return ci >= 0 && ITEMS.some(function (i) { return leonidaInCat(i, ci) && inView(i); }) &&
+          !ITEMS.some(function (i) { return leonidaInCat(i, ci) && !inView(i); });
+      })) {
+        var linked = ITEMS.filter(function (i) { return cats.some(function (name) { var ci = CATS.indexOf(name); return ci >= 0 && leonidaInCat(i, ci); }); });
+        if (linked.length && linked.every(function (i) { return leonidaIsNumberedView(i.id); })) showMode = "hundred";
+        else if (linked.length && linked.every(function (i) { return !leonidaIsNumberedView(i.id); })) showMode = "extras";
+        else showMode = "everything";
         try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (e) {}
       }
       query = "";
@@ -8440,7 +8500,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20270101-b26";
+ var BUILD_ID="20270101-b27";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
