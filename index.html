@@ -271,6 +271,31 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 .lc-tag{display:inline-block;flex:0 0 auto;font-size:9px;line-height:13px;padding:0 4px;border-radius:3px;background:#24464c;color:#d2e1e1;border:1px solid #45666a}
 #active-card[data-card-error]{position:absolute;left:8px;right:8px;bottom:6px;padding:8px;background:#102c32;color:#fff;border:1px solid #4b777b;border-radius:14px;pointer-events:auto}
 #pins button.pin>.neon-icon{filter:var(--auto-marker-filter,drop-shadow(0 0 1.5px var(--marker-color)) drop-shadow(0 0 1.3px #100d1d) drop-shadow(0 1px 1.5px #100d1d))}
+
+.lc-steps{margin-top:5px;border:1px solid rgba(140,190,195,.45);border-radius:6px;background:rgba(10,30,36,.35)}
+.lc-steps>summary{cursor:pointer;font-weight:700;font-size:12px;padding:3px 7px;list-style-position:inside}
+.lc-steps ol{margin:2px 0 4px;padding:0 7px 0 24px;font-size:11.5px;line-height:1.3}
+.lc-steps li{margin:2px 0}
+.lc-step-row{display:flex;gap:5px;align-items:flex-start;cursor:pointer}
+.lc-step-row input{margin:2px 0 0;flex:none}
+.lc-step-done{text-decoration:line-through;opacity:.65}
+.lc-steps-req,.lc-steps-note,.lc-steps-src{font-size:11px;margin:2px 7px;opacity:.9}
+.lc-steps-note{color:#ffd28a}
+.lc-steps-src{opacity:.7}
+.lc-step-spoiler{margin-top:0}
+.lc-steps-locked .lc-steps-hidden{display:none}
+.lc-steps-locked:has(> .lc-spoiler-btn.revealed) .lc-steps-hidden{display:block}
+.lc-steps:not([open]){display:none}
+.lc-steps>summary{display:none}
+.lc-steps{margin-top:5px}
+.lc-steps-title{font-weight:700;font-size:12px;padding:3px 7px 0}
+.lc-steps-btn{height:17px!important;min-height:0!important;min-width:0!important;margin:0!important;box-sizing:border-box;flex:0 0 auto;margin-left:auto;font:inherit;font-size:11px;line-height:15px;font-weight:700;padding:0 6px;border-radius:999px;border:1px solid currentColor;background:rgba(255,255,255,.18);color:inherit;cursor:pointer;white-space:nowrap}
+.lc-steps-btn[aria-expanded="true"]{background:rgba(0,0,0,.28)}
+.lc-cat{min-width:0;overflow:hidden}
+.lc-steps-locked .lc-steps-hidden{display:block}
+.lc-steps-locked .lc-steps{display:none}
+.lc-steps-locked:has(> .lc-spoiler-btn.revealed) .lc-steps{display:block}
+.lc-steps-locked:has(> .lc-spoiler-btn.revealed) > .lc-spoiler-btn{display:none}
 </style>
 <style id="pqw-style">
 #pqw-tools{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
@@ -780,7 +805,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20270101-b22</p>
+<p class="small muted" id="build-info">Build 20270101-b23</p>
 </footer>
 </div>
 
@@ -4012,6 +4037,550 @@ function leonidaCardSetGroups(rows) {
   }).filter(function (g) { return g.rows.length > 0; });
 }
 
+
+// b23 step-by-step guides. Each guide: req (requirements), steps [[text, spoiler?]], note (conflicts / unconfirmed), src.
+var B23_GUIDES = {};
+(function () {
+  function g(ids, guide) { ids.forEach(function (id) { B23_GUIDES[id] = guide; }); }
+
+  var portal = { req: "MetaForge: Jason only. FramesGames: Lucia can do it too, but don't switch characters mid-run.", src: "MetaForge, FramesGames, GamerVersity, map pin texts",
+    note: "Conflict: MetaForge says only Jason can do the run; FramesGames says Lucia can too. FramesGames also reports a 24 in-game-hour limit; others only say no fast travel, no swap, no arrest.",
+    steps: [
+      ["Go to the Badger R&D Tower in south Key Lento and climb to the control room at the top."],
+      ["Flip the power lever, then press the button by the old TV until it shows the Malibu Club logo. Don't press it again mid-run."],
+      ["Save manually, then visit the 12 LPL substations in order, in one run. No fast travel, no character swap, don't get arrested."],
+      ["Stop 1, Downtown Vice City (wall L): 'D' button."],
+      ["Stop 2, west Balsero (wall iF): 'D' button."],
+      ["Stop 3, north Key Lento (wall Ei): the '•' dot button. Breaking the door sets off an alarm."],
+      ["Stop 4, north Penmarch Isle (wall S): 'A' button."],
+      ["Stop 5, northern Vice City (wall P): '•' lever."],
+      ["Stop 6, Port Gellhorn (wall A): 'A' lever."],
+      ["Stop 7, eastern Hamlet (wall Ss): 'A' button."],
+      ["Stop 8, Gloriana Key water works (wall iN): 'A' button."],
+      ["Stop 9, western Hamlet (wall G): '•' lever."],
+      ["Stop 10, south Port Gellhorn race track (wall Me): 'W' lever."],
+      ["Stop 11, southern Hamlet (wall B): only the 'D' lever."],
+      ["Stop 12, near Breakwater Quarry (wall Y): 'W' lever, then wait for the text."],
+      ["The text reads 'U-235 REACTOR2 19-06'. Go to Reactor 2 at Tortoise Head between 7 PM and 6 AM. FramesGames: go alone."],
+      ["Talk to Kent Paul in the Malibu Club. Rewards: Tommy's shirt, the Malibu Zombie Bobber and the American Glory livery."]
+    ] };
+  g(["ks-badger","lpl-00-start","kn-lpl","ee-danny-dyer-s-kent-paul-cameo","lpl-01-L","lpl-02-iF","lpl-03-Ei","lpl-04-S","lpl-05-P","lpl-06-A","lpl-07-Ss","lpl-08-iN","lpl-09-G","lpl-10-Me","lpl-11-B","lpl-12-Y"], portal);
+
+  g(["nm-t-1790","nm-t-0516"], { req: "Either character. During the fog event.", src: "RankedBoost, GTA Boom, map pin texts",
+    note: "Conflict: the map and RankedBoost put the code 955214 on a note on the roof; GTA Boom also finds it in red writing on the left stairwell wall, so the roof may not be needed. Conflict: the map says entering the code lifts the fog; GTA Boom says the fog stayed after the safe was opened.",
+    steps: [
+      ["Find the Marbelle Hotel in Vice City, south of the Crosstown. The front door is locked."],
+      ["Use the side door from the alley on NW 8th Street and climb the stairs."],
+      ["Read the code 955214. It's on a note on the roof, and GTA Boom also reports it in red writing on the left stairwell wall."],
+      ["Go to the ground-floor office and enter 955214 on the safe. Inside: the Crowex Ambassador 'Breakfast' watch and cash."]
+    ] });
+
+  var flush = { req: "Either character. From Chapter 1. Meet Dr. Merle at night.", src: "VGC, GTA Boom, GTA6.house, map pin texts",
+    note: "Conflict: VGC says Merle drives the van; GTA Boom says you drive. Panel puzzle: VGC says press the middle and bottom-left buttons, then pull the lever; GTA Boom says push each red button until three lights turn green, then tilt the lever.",
+    steps: [
+      ["Find a No Flushers poster ('STOP! DON'T FLUSH!' with a QR code), e.g. the public toilet on Corsair Key or the Watson Bay campsite."],
+      ["Scan the QR code with the WAiNK app and wait for the text."],
+      ["Reply TRUTH. You get the code 00-00-02 and are told to go to Frank's Waffles in Tequesta."],
+      ["At night, go to Frank's Waffles and talk to the man in the booth near the toilets. Give the code 00-00-02."],
+      ["Follow Dr. Merle to his van and ride to the sewage treatment plant."],
+      ["Follow Merle inside and solve the control panel puzzle (guides disagree on the exact buttons)."],
+      ["Flush Merle, then flush yourself despite the warning. Reward: permanent max stamina for the character who does it."]
+    ] };
+  g(["side-merle","ck-noflush","nm-find-ratface-in-the-toilet-no-flusher-qr-code"], flush);
+
+  var peewees = { req: "Either character. WAiNK app.", src: "Eurogamer, GTA Boss, The Click, map pin texts", note: "",
+    steps: [
+      ["Scan any Peewees billboard with WAiNK (or see the Snapmatic post) to start the hunt. Any order."],
+      ["Mariana County: US-82 freeway west of Hamlet, in the median between the lanes."],
+      ["Vice-Dale County: Balsero, near Ron."],
+      ["Lummox County: US-628 between Grayson and Mount Kalaga."],
+      ["Leonard County: north-east of Lake Leonida, by SR-27."],
+      ["Read the texts after each scan. The hidden letters spell BELVILLE."],
+      ["Go to the Peewees in Belville and talk to the manager, then choose Collect Prize. Reward: Mr Enigma x Peewees cap and tee."]
+    ] };
+  g(["nm-t-3881","nm-t-3882","nm-t-3883","nm-t-3884","ee-peewees-grand-prize-reward","ee-lake-leonida-billboard"], peewees);
+
+  var cal = { req: "Jason. Chapter 1, after Feng Shui. Fishing rod and the lures listed.", src: "GameRant, MrBossFTW, Vice City Pedia, map pin texts",
+    note: "Vice City Pedia said one video's car reward wasn't confirmed by the guides it checked; GameRant and the map's unlock list do confirm the Imponte Blazin' Phoenix and Scuttlebutt Drive Garage.",
+    steps: [
+      ["Meet Cal around the Coastal Auto Care with Joey in Key Lento, or in Gambit Bay."],
+      ["Dare 1: Stoplight Parrotfish over 2 lb in Gambit Bay, Small Saltwater lure. Take a photo for Cal."],
+      ["Dare 2: Atlantic Spadefish over 6 lb in the Leonida Straits, south of Key Lento. Medium Saltwater lure ($56)."],
+      ["Dare 3: Channel Catfish over 6 lb 2 oz in Buckskin Swamp. Medium Freshwater lure ($45)."],
+      ["Dare 4: Permit over 20 lb 2 oz east of the south tip of Catalan Key, from a boat. Large Saltwater lure ($125, from Chapter 3)."],
+      ["Dare 5: Cobia over 21 lb 1 oz off Ocean Beach. Large Saltwater lure."],
+      ["When Cal calls, return to Joey at the Coastal Auto Care. Reward: Imponte Blazin' Phoenix and the Scuttlebutt Drive Garage."]
+    ] };
+  g(["side-cal","sh-cal","fish-cal-1","fish-cal-2","fish-cal-3","fish-cal-4","fish-cal-5"], cal);
+
+  g(["side-kenton"], { req: "Jason. After Island Dreams (Chapter 1). Boat with scuba gear and the metal detector (Kenton's charter boat).", src: "GTA 6 Hub (Sixlore), Neural, map pin text",
+    note: "Sixlore: the last two sites open after Maritime Dispute, once the second group has been sold.",
+    steps: [
+      ["After Island Dreams, go to Kenton's dive shop / charter boat in Key Lento. He marks shipwrecks with purple chest icons."],
+      ["Take Kenton's boat with scuba gear and the metal detector."],
+      ["Dive sites 1–2 and recover their treasures."],
+      ["Sell the finds, then Check in With Kenton to get sites 3–5."],
+      ["In Chapter 3, after Meet the Heders / Maritime Disputes, sites 6–7 open."],
+      ["7 sites, 41 treasures in all. 5 of the 7 sets count for 100%."]
+    ] });
+
+  g(["side-alvan"], { req: "Chapter 2 (PC Gamer: can start in Chapter 1 as Jason). Either character.", src: "Push Square, GTA6.house, WikiDB, map pin text",
+    note: "Conflict: Push Square says go to the Trophy Room alone to improve Jason and Lucia's relationship; GTA6.house says going together improves it. WikiDB: the glasses reward is only on the solo route.",
+    steps: [
+      ["Read the missing-persons posters in the Starlet Motel reception in Kelly County. They give the Kelly County Tip Line."],
+      ["Go to the shed / warehouse across the road from Moses' garage in Port Gellhorn. Crawl in through the hole at the back right."],
+      ["Photograph the three clues in the Trophy Room."],
+      ["Body 1: the pink PRTYGRL car trunk at the junkyard east of the Pay 'N' Spray."],
+      ["Body 2: under a loose floorboard in the trailer park, beneath the rusty water tower."],
+      ["Body 3: a half-sunken car by a damaged tree in the marsh to the west, toward Wild Hog Point."],
+      ["Report each find to the tip line."],
+      ["A couple of in-game days later the tip line calls you back to the Trophy Room.", 1],
+      ["Go alone: you are kidnapped and taken to an abandoned mine near Dawson Dam. Free your partner, then kill Alvan. Go together: your partner steps in and it ends in the shed.", 1]
+    ] });
+
+  g(["side-shirley"], { req: "Jason only. Chapter 1, after Unwanted Attention and before Tourist Trap. Missable.", src: "Dexerto, Vice City Pedia, map pin text", note: "",
+    steps: [
+      ["Talk to Shirley, Jason's neighbour next to his house in Key Lento."],
+      ["Go to Three Sheets Liquor, ask the clerk for her prepaid bottle of rum, and bring it back."],
+      ["About an in-game day later she asks for another favour."],
+      ["Steal Peggy's mobility scooter and ride it into Shirley's porch."]
+    ] });
+
+  g(["side-kirk","nm-t-1799"], { req: "Either character. From Chapter 1. Meet Kirk at night, around 10 PM.", src: "IGN, AlcastHQ, map pin texts", note: "",
+    steps: [
+      ["First encounter the Skunk Ape on the roads through the Grassrivers around Cottonmouth Lake, south of Hamlet. Until then the posters don't appear."],
+      ["Interact with a Skunk Ape poster, e.g. inside The Rusty Anchor in Key Lento, right of the entrance (another is at Skeeter's in Hamlet)."],
+      ["Call the number on the poster. Kirk's voicemail says to meet near Thorpe Adventures in the evening."],
+      ["Around 10 PM go to Pelican Bay, north of Pelican Valley. Follow the drone lights to Kirk in his truck."],
+      ["Talk to Kirk, hit his truck with the stick he gives you, and follow him into the forest."],
+      ["Find the effigies: follow the Skunk Ape's grunts, using Focus to see the ripples."],
+      ["Later: the helicopter hunt for Mr. Mangrove.", 1],
+      ["Ending: side with Kirk or with Mr. Mangrove.", 1]
+    ] });
+
+  g(["side-kyle","nm-find-red-hulk"], { req: "Chapter 2. Map and Eurogamer: either character, but only one of them.", src: "Eurogamer, IGN, map pin text",
+    note: "MetaForge lists Kyle as Lucia only; Eurogamer and the map say either character can do it.",
+    steps: [
+      ["Go to McKittrick Farm, east of the Starlet Motel in Kelly County, and talk to Kyle by his plane. Accept the pilot job."],
+      ["Fly over Kyle and his fields and crop dust three times as he moves."],
+      ["Land and talk to Kyle. He pays $500."],
+      ["Later he texts about discontinued chemicals. Go to the Final Chapter gang's meth lab and tell the gate guard you're there for chemicals."],
+      ["At the white van, choose Negotiate, Pay Later, Give Collateral to get it free. Deliver it to the barn."],
+      ["After his strange texts, return to the farm, now full of police. Say you can help, then tell the Mutandis agent you're Kyle's friend.", 1],
+      ["In the barn, try to calm the mutated Kyle, then talk to him once he sits down.", 1],
+      ["After a couple of missions, return to the meth lab to see him again.", 1]
+    ] });
+
+  g(["side-freddie","nm-t-1802"], { req: "Chapter 1 onward. Either character; start as Lucia if you want the Bunny Pajamas.", src: "RankedBoost, Push Square, map pin text", note: "",
+    steps: [
+      ["Find Freddie's compound north of Lake Leonida, off SR-27 west of One-Eyed Willie's Auto Shop (Ripe Pick'ns Grove sign). Don't climb the electric fence."],
+      ["Go around to the container yard on the east side."],
+      ["Get in the HVY Bulldozer and push the orange container. Climb down the ladder and follow the tunnel inside."],
+      ["Avoid the mines (use Focus) and shoot the two drones, then use the intercom at the bunker door."],
+      ["Wait for Freddie's text, a few in-game days, until the FR marker shows."],
+      ["Get in the other way this time: if you used the tunnel, climb the water tower at the north-east corner. Shoot the drones (two, then three more) and open the bunker door."],
+      ["Follow Freddie through the bunker. When the hurricane warning shows, walk out or stay."],
+      ["Leaving drives you into the hurricane. Staying rides it out; your relationship drops by 1, and only Lucia gets the Bunny Pajamas. Either way: Freddie's Dubsta and at least $5,000."]
+    ] });
+
+  g(["side-billy"], { req: "Chapters 2–3, after Coffee Break. Either character. About $200–250 for the bike rental.", src: "MetaForge, GTA Boom, map pin text", note: "",
+    steps: [
+      ["Go to the Thrillbilly Mud Club near Frogswater, east of Port Gellhorn (map job: Check Out the Mud Club)."],
+      ["Buy something at the merch stall."],
+      ["Meet Billy and his riders."],
+      ["Rent a dirt bike at Rooster's Rentals (Sanchez $250 or Manchez $200)."],
+      ["Race. You don't have to win, just beat at least one of Billy's crew. Up to about $2,500."],
+      ["Later jobs: Twist Wrist, Smash, Grab."]
+    ] });
+
+  g(["side-dodos"], { req: "From Chapter 1, the day after Pipework (another guide files it under Chapter 3). First two missions: either character.", src: "GTA6Walk, IGN, map pin text",
+    note: "Conflict: PowerPyx says Twin Flames is Lucia only; another guide says both. Dodo, Rise! is Lucia only. Chapter: after Pipework in Chapter 1 vs Chapter 3.",
+    steps: [
+      ["Finish Pipework, sleep until the next day, and look for a purple ? Protest marker (it may take a few days)."],
+      ["Talk to the green-haired activist and agree to support Dodos Rising."],
+      ["Bring Out the Chimp (Noah) and Sisters of the Sea (Rosebud, free the orca), in either order."],
+      ["Twin Flames (Tyler)."],
+      ["Dodo, Rise! with the leader Yvonne. Reward: $5,000.", 1]
+    ] });
+
+  g(["side-yago"], { req: "Chapter 3, mostly Jason. Missable: do Race Against Yago as soon as it appears.", src: "Eurogamer, IGN, map pin text", note: "",
+    steps: [
+      ["Mentor Yago: pick him up at his workplace in Little Cuba."],
+      ["Drive to Euroform Automotive, fit the pro build kit and Nitrous Boost, then mod as you like."],
+      ["Drive to the race crew and race. Your placing doesn't matter."],
+      ["Race Against Yago (timed): go as soon as he invites you. Talk to Santiago and enter the Freeway Run. Placing doesn't matter."],
+      ["Brother to Brother: meet Yago at the restaurant in Little Cuba and drive with him to the deal.", 1],
+      ["After the deal goes wrong, grab the stash bag, follow Yago and escape the police until he crashes.", 1],
+      ["Try to free him. Save or leave: either way he dies, and you keep the stash bag and Yago's Elegy.", 1]
+    ] });
+
+  g(["side-andy"], { req: "Chapter 3, after Mami Knows Best and Car Service. Lucia only.", src: "GamerVersity, Gamepad, map pin text", note: "",
+    steps: [
+      ["Andy calls Lucia and texts her address in Belville."],
+      ["Climbing the Cellerichain: take the welcome kit, deliver the package; take Andy's photo, deliver to the market stall; collect the package from the garage and deliver it to Ambrosia."],
+      ["Pay the Cellerica Fee: send Andy $5,000."],
+      ["Peach!: follow Andy, get changed, join the initiation, drive to Cecilia's mansion, sit on the sofa, return to Andy."],
+      ["Read the Label: deal with the junkies, take the Cellerica van, deliver it to the warehouse."],
+      ["Puff Puff Pass: follow Felix, reach the locked room, escape the warehouse, drive to Cecilia's mansion, find Cecilia."]
+    ] });
+
+  g(["side-pete"], { req: "Jason only. After Company Property (Cartel Heist prep). Lockpick or Snap Gun for the office.", src: "GTA Boom, Fullclear, map pin text",
+    note: "Map text says Chapter 4, after Pool Day; GTA Boom says after Company Property. The safe code is read out by Pete and saved in Notes; GTA Boom's was 3718, so use the one in your Notes.",
+    steps: [
+      ["Wait for Pete's call, then go to hangar 3 at Sundown Private Airfield as Jason."],
+      ["Open the red office door at the back of the hangar. Pick up the M350 LMG and Pete's KZ-59 on the desk."],
+      ["Open the safe by the printer with the code in Notes."],
+      ["Fly Pete's plane low and make the three drops. Pete sends the next spot after each one."],
+      ["On the coastal leg, avoid the red Coast Guard radar areas. If spotted, fly low."],
+      ["Return the plane. Reward: $12,000."]
+    ] });
+
+  g(["side-audacity"], { req: "Chapter 3, shortly after Trial by Tire. Either character. A dirt bike is provided at each jump.", src: "Push Square, Rock Paper Shotgun, map pin text", note: "",
+    steps: [
+      ["After Trial by Tire, the AudaCity team contacts you with five purple jump markers."],
+      ["Mastodon Sand Mill: jump through the purple board and land on the highway."],
+      ["St. Vitus Medical Center: jump off the parking lot roof."],
+      ["Ocean Beach Parking: jump off the parking lot roof and land between the buildings."],
+      ["Dalton Island Statue and the other marked jumps, seven in all."],
+      ["Later missions: Catching a Whale and the rest of the AudaCity chain."]
+    ] });
+
+  g(["side-tyrone"], { req: "Jason only. Chapter 3, after Here, Kitty Kitty.", src: "RankedBoost, GTA Boom, map pin text", note: "",
+    steps: [
+      ["After Here, Kitty Kitty, check the East La Perle trailer park for the Spin On This van and pink smoke on the roof."],
+      ["Find Kitty Litter labs around Vice City. Tyrone marks some with a purple area; the rest you find yourself."],
+      ["Clear the guards and burn each lab. A burned lab stays burned."],
+      ["Burn 15 of the 20 labs to unlock the last job, Spin On This."],
+      ["Meet Tyrone for the finale at the diner near Grayson. $10,000 and the Spin On This! trophy."]
+    ] });
+
+  g(["side-moses"], { req: "Chapter 2, after Girl's Trip / Daily Driver.", src: "Eurogamer, IGN, map pin text", note: "",
+    steps: [
+      ["Steal any car and take it to the MW marker at Moses' garage in Port Gellhorn."],
+      ["Scan a car with WAiNK. Moses won't take cars with trackers."],
+      ["Take the Slim Jim from the crate and unlock the brown 4x4 quietly."],
+      ["Bring a car without a tracker (not a neighbour's) and talk to Moses to register it. The first one is free."],
+      ["Moses shows the Scooter Bros delivery app: $100 per delivery, or $12,000 for three free deliveries a day."]
+    ] });
+
+  g(["side-capri-cops"], { req: "Chapter 3 per GAMES.GG; Game8 says Chapter 2 after Coffee Break. Either character. No map marker.", src: "GTA 6 Base, Rock Paper Shotgun, map pin text",
+    note: "Chapter differs: GAMES.GG says Chapter 3, Game8 says Chapter 2 after Coffee Break.",
+    steps: [
+      ["Go to the Beacon Circle pavilion in the middle of Capri."],
+      ["Let an officer stop you, keep answering back, and let them arrest you. Don't fight or run."],
+      ["Other triggers: surrender with 1–2 stars to Capri's own officers, or bump the gold street performer outside the Bean Machine."],
+      ["You wake in a locked cage. Wait until an officer takes the street performer out."],
+      ["Break the cage door with melee attacks, then take down the officer at the garage and take his keys."],
+      ["Get your gear and the CPD Moreland 850 shotgun from the open trunk of the police car outside the garage."],
+      ["Deal with the other officers. Opening the last two cages is optional."],
+      ["Leave by car or by the boat at the dock."]
+    ] });
+
+  g(["side-randy"], { req: "Chapter 3, after Clonin' Keys, Makin' Gs (gives the Key Cloner). Either character.", src: "GTA Brief, GTA.media, map pin text",
+    note: "Car count differs: 15 cars (16 with the story Zorrusso) vs 16 or 18. Payouts: GTA Base and PowerPyx about $3,150–$20,200 per car; Bloxodes says $30,000+.",
+    steps: [
+      ["Meet Randy at his showroom in Balsero, Vice City."],
+      ["Steal the cars on his wish list with the Key Cloner, in any order, and deliver them to the showroom. Damage lowers the payout."],
+      ["After about 5 deliveries: Dale Mamba, a Declasse Mamba GT from a Leaf Links mansion."],
+      ["After the full list: Mansion Thrax, a Truffade Thrax from the spa club on Dalton Island."],
+      ["Then Delivery Day and Collect the Tempesta. Supply & Demand trophy and a Tempesta."]
+    ] });
+
+  g(["side-dunk"], { req: "Lucia. Chapter 2, after Slam Dunk.", src: "GTA Scoop, The Click, map pin text", note: "Map text says Chapter 3; the guides say Chapter 2 after Slam Dunk.",
+    steps: [
+      ["Finish Slam Dunk. Dunk's trailer becomes your stolen-goods fence."],
+      ["The next day Dunk calls with robbery tips, shown as robbery markers."],
+      ["Scattered Pines: the white trailer in the middle. Four packages: one in the kitchen freezer, two on the bedroom table, one on the stool by the mattress."],
+      ["Lost Vista: green-and-white trailer. Come from the river side through the back door. Four bags: two on the coffee table, two on the bed."],
+      ["Drop the goods off at Dunk's trailer."]
+    ] });
+
+  var jose = { req: "Chapter 3.", src: "Eurogamer, GTA6Walk, map pin texts", note: "",
+    steps: [
+      ["Talk to Jose at the Friends of Freedom memorial, south of Downtown Vice City. He gives you his Little Cuba address."],
+      ["In his apartment (upstairs, second from the right), check every clue: the photos, the tape (Russo's birthday, 3 Jan 1917), the pinboard, the phone and the projector."],
+      ["Go to Sharktooth Island, north of Waning Sands. Door code 010317."],
+      ["Turn the power on with the lever, then sit at the desk, use the phone and drawer, play the recordings, and read the file."],
+      ["Safe: reorder 5297 by Protocol 2 (2341) to get 2975. Reward: Russo's 1922 pistol."],
+      ["Second bunker (IAA black site): hatch code 085355 ('OBSESS' upside down). Reward: Ridgway tank and Cold War 556."],
+      ["Project Rumba: solve the clock, phone and keypad puzzles, then the PC password.", 1],
+      ["Epilogue: give the dossier to Jose and wait a few days for Steel Drop.", 1]
+    ] };
+  g(["side-jose","nm-t-1793","nm-t-1794","nm-t-1795","ee-brainwashing-puzzle"], jose);
+
+  var alien = { req: "From Chapter 2. At night. Lucia is abducted.", src: "IGN, AlcastHQ, map pin texts",
+    note: "Keypad code: one run showed 3214, but another creator says the code differs per player. Read the light bars in your own game.",
+    steps: [
+      ["At night in Kelly County, find an abandoned car with open doors and flickering lights (the spot can vary)."],
+      ["Follow the trail of clothes to the UFO lights. Lucia is abducted."],
+      ["Sleep to have the dream, which starts the UFO puzzle."],
+      ["Work out the keypad code from the light bars, then do the panel sequence."],
+      ["Take the milk from the left room and put it in the device in the right room."],
+      ["Go to the abandoned site south of Hamlet, west of the river. Use the same code and feed the alien."],
+      ["Escape the gas. Reward: permanent health, stamina and focus boosts."]
+    ] };
+  g(["nm-t-1791","nm-t-1792","nm-find-alien-abduction-quest-part-1-abandoned-car","nm-find-alien-abduction-quest-part-3-bunker","ee-milk-as-a-key","ee-shuffled-keypad-code"], alien);
+
+  g(["nm-find-fight-with-satan-circles-of-hell"], { req: "Chapter 2 onward. Alone (the garage stays shut if your partner is with you). Late at night.", src: "GTA Brief, GTA Boom, map pin text",
+    note: "Time: the map says 0:00–4:00; GTA Boom entered at 5:34 AM and says the exact hours are unknown.",
+    steps: [
+      ["Go alone, late at night, to the Circles of Hell house ('Welcome to the Hellhole!') in north Port Gellhorn."],
+      ["Enter the red-lit garage and talk to the two metalheads."],
+      ["Ride in their van to the camp on a wooded hill in north Kelly County."],
+      ["At the bonfire, fight through the demons."],
+      ["Satan can only be hurt while his health bar is red."],
+      ["Rewards: Hellspawn Comshot 12, permanent max Health, Circles of Hell shirt and a tattoo."]
+    ] });
+
+  g(["ee-backrooms","nm-find-mushroom-maze"], { req: "Either character; only the one who starts it gets the stamina boost. Any time.", src: "RankedBoost, Bolt, map pin texts",
+    note: "Shore: RankedBoost and one source say the south-east shore of Lake Tallaloko; the map's Backrooms text says the east bank.",
+    steps: [
+      ["Find the open orange shipping container at the dig site by Lake Tallaloko, north of Millport."],
+      ["Use the ??? box on the workbench inside."],
+      ["Don't press Give Up, or the run ends with no reward."],
+      ["At the dead end, pull the lever and go back. Pass the log room, the pink hall and the dark red hall."],
+      ["Climb the stacked containers to the blue light. When the room repeats, climb again to the red EXIT sign."],
+      ["Swim through the flooded tunnel, pass the fire and purple stones, and jump off the ledge."],
+      ["Reward: permanent max stamina and the Mind Maze tattoo."]
+    ] });
+
+  g(["nm-find-mario-block"], { req: "Either character.", src: "Hold To Reset, Gfinity, map pin text", note: "",
+    steps: [
+      ["Go to the ruined Lawton Co. Paper Mill in Moreau, by the river and water wheel."],
+      ["Find the bong on the purple tarp by the graffiti wall and lock box, and use it."],
+      ["Look up: a floating '?' block appears."],
+      ["Climb the broken wall and planks to the top by the waterfall, under the block."],
+      ["Jump to hit it, or shoot it. Pick up the two caps: pink J for Jason, green L for Lucia."]
+    ] });
+
+  var crab = { req: "Boat. Either character.", src: "AlcastHQ, Leonida guide, map pin texts", note: "",
+    steps: [
+      ["Take a boat to the Pelican Valley Research Outpost island in Gullet Marsh and land at the east jetty."],
+      ["Follow the boardwalk, jump the gap, and go through the chain-link gate."],
+      ["Pull the breaker on the west wall of the house, then enter by the plank door on the east porch."],
+      ["In the west bedroom, read the carving under the floorboards. The password is CLEAVES."],
+      ["Log on at the desk computer and choose CLEAVES."],
+      ["When Karkinos drops from the ceiling, mash Square to push it off."],
+      ["Open the safe with 0072, and the boathouse lock with 0212. Rewards include the Crabshack VF5 SMG and marked bills."]
+    ] };
+  g(["nm-t-1796","nm-t-1797","ee-secret-10-000-location-in-pelican-valley"], crab);
+
+  var horse = { req: "After Chapter 2. Boat and diving gear for the underwater email (optional).", src: "Polygon, GTA6.house, Bay, map pin texts",
+    note: "Conflict: some walkthroughs say both emails are required; in Polygon's test, Marcus Fielding's photo alone was enough and Zanda Burg's alone was not.",
+    steps: [
+      ["In Watson Bay, get into the Poppers store office (snap gun, or break the door right of the entrance). Photograph Marcus Fielding's email on the computer."],
+      ["Optional: dive to the Burg facility west of Mile Zero Air Station and photograph Zanda Burg's email with the poem."],
+      ["At the Monument of Leonidan Supremacy in Manifest Canyon, read the symbols on the four horses."],
+      ["Clues: Blanco Memorial, Salton (Eros, 7); Big Entrance, Dalton Island (Harmonia, 3); the bell at the abandoned Tallaloko Amphitheater (Deimos, 0); the green horse pedestal in Manifest Canyon (Phobos, 4)."],
+      ["Go to the Evergreen Cabin on the west shore of Lake Tallaloko and enter 7304 on the upstairs ritual room keypad."],
+      ["Inside: jewels worth about $67,000 and the Tallaloko Knife."]
+    ] };
+  g(["ee-four-horsemen-mystery","nm-u-uw-tallaloko-knife"], horse);
+
+  g(["nm-t-1803","nm-t-1804"], { req: "Daylight is easier: the cat is hard to see at night. Tattoo is for Jason.", src: "GTA6Walk, GameRant, map pin texts",
+    note: "MrBossFTW couldn't trigger the quest himself; the steps come from GameRant and NicolasLoq's footage.",
+    steps: [
+      ["In Grayson, Lummox County, find the black cat in front of the bait shop or near the bike shop. It runs and fades away."],
+      ["If you only saw it once, go home, sleep and come back for the other spot."],
+      ["Go to the graffiti-covered real estate office north-east of the bait shop. The cat sits outside and the door is open."],
+      ["Go in and scan the magazine under the table with WAiNK. This unlocks the Zombie Deer tattoo."],
+      ["Follow the cat into the woods south of Grayson, toward the pet cemetery near SR-73. Use Focus to keep track of it."],
+      ["Light the last candle around the central rock. Scan the cemetery for the Curiosity."]
+    ] });
+
+  g(["nm-secret-washington-ufo-sniper-chain"], { req: "After 9 PM. Either character.", src: "GTA Boom, Magic Game World",
+    note: "Magic Game World suggests checking around midnight; GTA Boom says the scene starts any time after 9 PM.",
+    steps: [
+      ["After 9 PM, drive up the parking garage at the north end of Washington Beach, beside the Aichi Condominiums, to the top floor."],
+      ["Walk toward the man in the blue convertible and let him talk. A sniper shoots him, and a UFO rises over the red-lit tower to the east."],
+      ["Open the trunk for cash and cocaine. Police arrive quickly."],
+      ["Aichi Condominiums: elevator to the roof, stairs up, climb the wall by the air vent. Take the IAA SMS-01 Sniper, the photo and a parachute."],
+      ["Jump from the railing toward the red-lit tower (C. Palms / Crimson Palms) and parachute into its rooftop pool."],
+      ["Go up to the helipad level. The Internal Affairs FF-SR is at the north-west edge behind the rooftop equipment."],
+      ["Third high-rise south of Crimson Palms: the FIB SM-69 is behind the railing on the north side of the roof."],
+      ["You can carry two rifles, so store one in a vehicle trunk if you want all three."]
+    ] });
+
+  var nancy = { req: "First visit at night; second visit in daytime.", src: "GTA Boom, Nancy guides", note: "If the door is still locked on the second visit, sleep again; it can take two in-game days.",
+    steps: [
+      ["At night, go to the cell tower on the hilltop north-east of Port Gellhorn, in Manifest Canyon."],
+      ["Keep trying the locked door of the small building until your phone rings. Answer the call from Unknown, then leave."],
+      ["Sleep until noon and return in daytime. The door should be open."],
+      ["Log on to the computer at the far end. The Garage Lock Up note gives the code 6156."],
+      ["Go to the house on the shore north-east of Grayson, south-west of the MacAlister Gold Mine. Pick up the phone by Nancy and play the video."],
+      ["Enter 6156 on the garage side door keypad. Inside: Nancy's Crawler and a stash bag."]
+    ] };
+  g(["nm-secret-manifest-canyon-cell-tower-nancy","nm-p2-safe-moreau-trailer-crawler"], nancy);
+
+  g(["ee-scarface-chainsaw-crime-scene"], { req: "Jason alone, between noon and 2 PM (GTA Boom's route).", src: "GTA Boom, Dexerto", note: "",
+    steps: [
+      ["Go to the Sunlite Motel on Ocean Beach, opposite the gym. Take the stairs behind the motel sign."],
+      ["The first room on the right upstairs is locked at first."],
+      ["Walk along the upstairs walkway to the far stairway, go down, and follow the passage to the sidewalk by the red cafe umbrellas to trigger the scene."],
+      ["After the red convertible leaves, go back up the same stairs."],
+      ["Enter the now-open room and pick up the Little Friend W-10 just inside."]
+    ] });
+
+  var cartel = { req: "Boat or helicopter; scuba gear for the SMG.", src: "GTA6.house, cartel bunker guide", note: "",
+    steps: [
+      ["Find the crashed orange-and-white plane in the Grassrivers swamps, Pelican Valley."],
+      ["Collect the drug packages around the wreck."],
+      ["Examine the notebook in the cockpit at the nose."],
+      ["Go to the open ocean west of Bobcat Key. The yacht sits in the southern half of the darker blue oval on the map."],
+      ["Board the Undaunted and collect the cash on the first and bottom floors, and the drug packs on the upper deck."],
+      ["Dive under the yacht for the Vatra SMG on the ocean floor."]
+    ] };
+  g(["ee-colombian-cartel-easter-egg","ee-undaunted-yacht-discovery"], cartel);
+
+  g(["nm-find-ghost-ship"], { req: "After dark, before dawn. Boat, scuba gear and metal detector.", src: "GTA Boom, Droid", note: "",
+    steps: [
+      ["After dark, take a boat to the St. Lucia Lighthouse on Little Hardin Island, north-east of Vice City."],
+      ["Watch the keepers' ghosts at the lantern balcony, climb up, and flip the Old Photo to read their names."],
+      ["In the abandoned building west of the lighthouse, inspect the book by the fireplace."],
+      ["At the dock, take scuba gear and the metal detector from the boat with the orange canopy."],
+      ["Boat east of the lighthouse. When the motor cuts out and fog rolls in, dive once the detector light turns red."],
+      ["Follow the green signal to the sunken boat and pick up the Cursed Knife."],
+      ["Before dawn, climb back to the lantern balcony and look out to sea with binoculars for the green ghost ship."]
+    ] });
+
+  g(["ee-tenebrae-lux-puzzle-game","ee-laptop-bonus-game"], { req: "Jason's house, Key Lento. Unavailable during Chapter 2.", src: "GTA6Ops, StupidDope",
+    note: "The phone code changes between runs, so a code from another player's game won't work.",
+    steps: [
+      ["Use the controller by Jason's TV and select Tenebrae Lux on the JoySystem."],
+      ["On the opening island, solve at least three board puzzles."],
+      ["In the bunker phone room, note how it looks and sounds, then go through the door beside the phone and upstairs to revisit it."],
+      ["Each revisit has a date and one changed clue. Turn each clue into a digit and put the six digits in date order, then press #."],
+      ["Cross the bridge in the order of the objects in the poem."],
+      ["Find the notes (11 in all) and the lighthouse door for the secret ending, which leads to the laptop."]
+    ] });
+
+  var liv = function (veh, where) { return { req: "Phone camera or WAiNK app. No need to steal the vehicle.", src: "MetaForge liveries guide", note: "",
+    steps: [["Find the " + veh + ": " + where + "."], ["Scan it with the phone camera or the WAiNK app."], ["Buy the livery at Vice Vinyl."]] }; };
+  var liveries = {
+    "nm-sv-declasse-beach-candy-bobcat": ["Declasse Beach Candy Bobcat", "car park at Bobcat Bight, Bobcat Key"],
+    "nm-t-0578": ["Declasse Ghosts Exposed Parkland", "driveway of the Halloween house, south-east Capri"],
+    "nm-sv-nagasaki-hung-carbon-rs": ["Nagasaki Hung Carbon RS", "hanging from a tree, north-west Belville"],
+    "un-14": ["Nagasaki Smokescreen Carbon RS", "SCOOP container at a construction site, Port Gellhorn"],
+    "nm-sv-pegassi-splattered-vitello": ["Pegassi Splattered Vitello", "side yard of a mansion, Capri"],
+    "nm-sv-pegassi-gold-rope-infernus": ["Pegassi Gold Rope Infernus", "carport of a waterside house on Reservoir St, Ambrosia"],
+    "nm-sv-vapid-red-hot-hustler": ["Vapid Red Hot Hustler", "rear car park of a beachfront hotel on Vela Rota Dr, Capri"],
+    "nm-sv-annis-pixel-elegy": ["Annis Pixel Elegy", "SCOOP container at the back of a construction site, Capri"],
+    "nm-sv-declasse-flower-powered-rancher": ["Declasse Flower Powered Rancher", "big Land of Plenty barn off Forest Mill Rd, Mount Kalaga National Park"],
+    "nm-t-0563": ["Bravado Interdimensional Youga", "abandoned in Mount Kalaga National Park"],
+    "kn-car-youga": ["Bravado Tropic Dawn Youga", "boat repair warehouse, east Key Lento"],
+    "nm-sv-bravado-circles-of-hell-youga": ["Bravado Circles of Hell Youga", "outside the Circles of Hell house on Gellhorn Ave, north Port Gellhorn"],
+    "nm-sv-lcc-midnight-sun-avarus": ["LCC Midnight Sun Avarus", "backyard garage of a house, central Hamlet"],
+    "nm-sv-maibatsu-myways-manchez": ["Maibatsu MyWays Manchez", "edge of the rail bridge near Grayson"],
+    "nm-t-0571": ["Western Malibu Zombie Bobber", "the bike from the Vice City portal Easter egg"]
+  };
+  Object.keys(liveries).forEach(function (id) { B23_GUIDES[id] = liv(liveries[id][0], liveries[id][1]); });
+
+  var mural = { req: "Either character.", src: "MetaForge unlock list", note: "Where to claim the reward isn't stated in the sources checked.",
+    steps: [["Find and scan all five 1010 murals in Vice City, Vice-Dale County and Vice Beach."], ["Reward: the Artist 1010 livery and a free Cheetah."]] };
+  g(["nm-t-4045","nm-t-4046","nm-t-4047","nm-t-4048","nm-t-4049"], mural);
+
+  var pl = { req: "WAiNK app.", src: "GTA 6 unlockables guide", note: "",
+    steps: [["Scan all four playlist posters in South Leonard County with WAiNK."], ["Reward: The Sniper of La Perle radio playlist."]] };
+  g(["nm-t-3877","nm-t-3878","nm-t-3879","nm-t-3880"], pl);
+  g(["nm-t-3874"], { req: "WAiNK app.", src: "GTA 6 unlockables guide", note: "",
+    steps: [["Go inside The Vault nightclub in Vice City."], ["Scan the red poster with WAiNK."], ["Reward: The Vault Radio playlist."]] });
+})();
+
+var B23_STEP_KEY = "gta6-leonida-step-ticks-v1";
+function b23StepTicks() { try { return JSON.parse(localStorage.getItem(B23_STEP_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function b23StepsBtn(id, challenge, spoiled) {
+  if (challenge) return "";
+  var gd = B23_GUIDES[id];
+  if (!gd) return "";
+  return '<button type="button" class="lc-steps-btn" data-steps-toggle="' + esc(id) + '" aria-expanded="false"' + (spoiled ? ' data-steps-spoiled="1"' : "") + '>Steps (' + gd.steps.length + ')</button>';
+}
+function b23StepsHtml(id, spoiled) {
+  var gd = B23_GUIDES[id];
+  if (!gd) return "";
+  var ticks = b23StepTicks();
+  var guard = typeof spoilerGuardOn !== "undefined" && spoilerGuardOn;
+  var lis = gd.steps.map(function (s, i) {
+    var key = id + ":" + i, on = ticks[key] === true;
+    var txt = esc(s[0]);
+    if (s[1] && guard) txt = '<button type="button" class="lc-spoiler-btn lc-step-spoiler" data-reveal-spoiler="1">Spoiler hidden (tap to reveal): <span class="lc-blurred">' + txt + '</span></button>';
+    return '<li><label class="lc-step-row"><input type="checkbox" data-step-tick="' + esc(key) + '"' + (on ? " checked" : "") + '><span' + (on ? ' class="lc-step-done"' : "") + '>' + txt + '</span></label></li>';
+  }).join("");
+  var html = '<details class="lc-steps" data-steps="' + esc(id) + '"><summary>Steps (' + gd.steps.length + ')</summary><div class="lc-steps-title">Steps (' + gd.steps.length + ')</div>' +
+    (gd.req ? '<div class="lc-steps-req"><b>Needs:</b> ' + esc(gd.req) + '</div>' : "") +
+    '<ol>' + lis + '</ol>' +
+    (gd.note ? '<div class="lc-steps-note">' + esc(gd.note) + '</div>' : "") +
+    (gd.src ? '<div class="lc-steps-src">Sources: ' + esc(gd.src) + '</div>' : "") + '</details>';
+  if (spoiled) html = '<div class="lc-steps-locked"><button type="button" class="lc-spoiler-btn" data-reveal-spoiler="1" data-steps-reveal="1">Steps hidden (tap to reveal)</button><div class="lc-steps-hidden">' + html + '</div></div>';
+  return html;
+}
+
+
+document.addEventListener("change", function (e) {
+  var t = e.target;
+  if (!t || !t.matches || !t.matches("[data-step-tick]")) return;
+  var ticks = b23StepTicks(), key = t.getAttribute("data-step-tick");
+  if (t.checked) ticks[key] = true; else delete ticks[key];
+  try { localStorage.setItem(B23_STEP_KEY, JSON.stringify(ticks)); } catch (err) {}
+  var sp = t.parentNode && t.parentNode.querySelector("span");
+  if (sp) sp.classList.toggle("lc-step-done", t.checked);
+});
+
+var b23ClosedH = 0;
+function b23LockCard(opening) {
+  var card = document.getElementById("active-card");
+  if (!card) return;
+  if (opening) {
+    if (!card.__b23Locked) { card.__b23Locked = card.__b23Pending || card.offsetHeight; card.style.height = card.__b23Locked + "px"; }
+    delete card.__b23Pending;
+  } else if (card.__b23Locked) {
+    card.style.height = "";
+    delete card.__b23Locked;
+  }
+}
+document.addEventListener("click", function (e) {
+  var s = e.target.closest && e.target.closest(".lc-steps > summary");
+  if (!s) return;
+  var card = document.getElementById("active-card"), d = s.parentNode;
+  if (card && d && !d.open && !card.__b23Locked) card.__b23Pending = card.offsetHeight;
+}, true);
+document.addEventListener("toggle", function (e) {
+  var d = e.target;
+  if (!d || !d.classList || !d.classList.contains("lc-steps")) return;
+  b23LockCard(d.open);
+  if (d.open) { try { d.scrollIntoView({ block: "nearest" }); } catch (err) {} }
+}, true);
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-steps-reveal]");
+  if (!b) return;
+  var lock = b.parentNode;
+  setTimeout(function () {
+    var shown = b.classList.contains("revealed");
+    var d = lock.querySelector(".lc-steps");
+    if (shown && d && !d.open) { b23LockCard(true); d.open = true; }
+    if (!shown) { if (d) d.open = false; b23LockCard(false); }
+  }, 0);
+}, true);
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-steps-toggle]");
+  if (!b) return;
+  var card = document.getElementById("active-card");
+  var d = card && card.querySelector(".lc-steps");
+  if (!card || !d) return;
+  var lock = d.closest(".lc-steps-locked");
+  var opening = b.getAttribute("aria-expanded") !== "true";
+  if (opening) {
+    if (!card.__b23Locked) { card.__b23Locked = card.offsetHeight; card.style.height = card.__b23Locked + "px"; }
+    d.open = true;
+    b.setAttribute("aria-expanded", "true");
+    try { d.scrollIntoView({ block: "nearest" }); } catch (err) {}
+  } else {
+    d.open = false;
+    if (lock) lock.classList.remove("revealed");
+    b.setAttribute("aria-expanded", "false");
+    card.style.height = "";
+    delete card.__b23Locked;
+  }
+});
   function drawCompactCard(item, challenge) {
     var box = $("active-card"), layer = $("public-card-layer");
     try {
@@ -4049,17 +4618,18 @@ function leonidaCardSetGroups(rows) {
       var wpBtn = (roadState && roadState.on && !challenge && item && item.x !== undefined && item.y !== undefined) ? '<button type="button" class="lc-wp" data-card-waypoint="' + esc(id) + '">+ Waypoint</button>' : '';
       var tripBtn = (!challenge && item && item.x !== undefined && item.y !== undefined) ? '<button type="button" class="lc-wp" data-card-addtrip="' + esc(id) + '">+ Add to trip</button>' : '';
       var sbSame = box.getAttribute('data-card-id') === id && !box.hidden;
+      var b23Open = sbSame && !!box.querySelector('.lc-steps[open]'); var b23Rev = sbSame ? Array.prototype.map.call(box.querySelectorAll('.lc-steps-locked [data-reveal-spoiler].revealed, .lc-step-spoiler.revealed'), function (b) { return b.textContent; }) : [];
       var sbOldContent = sbSame ? box.querySelector('.lc-content') : null;
       var sbScroll = sbOldContent ? sbOldContent.scrollTop : 0;
       var sbOpen = sbSame && sbShow ? Array.prototype.map.call(box.querySelectorAll('[data-sb-vehicle][aria-expanded="true"]'), function (b) { return b.getAttribute('data-sb-vehicle'); }) : [];
       box.innerHTML = '<div class="lc-head" data-card-header=""><div class="lc-row"><span class="lc-cat"><span class="lc-icon" aria-hidden="true">' + icon + '</span><span>' + esc(progress.category + " · " + m.label.split(" & ")[0]) + '</span></span>' +
-        '<span class="lc-count" data-card-count="" aria-live="polite">' + progress.count + ' / ' + progress.total + ' collected</span></div>' +
+        b23StepsBtn(id, challenge, disp.spoiled) + '<span class="lc-count" data-card-count="" aria-live="polite">' + progress.count + ' / ' + progress.total + ' collected</span></div>' +
         '<div class="lc-track" role="progressbar" aria-label="' + esc(progress.category + ' collected') + '" aria-valuemin="0" aria-valuemax="' + progress.total + '" aria-valuenow="' + progress.count + '"><div style="width:' + (progress.total ? Math.min(100, progress.count / progress.total * 100) : 0) + '%"></div></div></div>' +
         '<div class="lc-body"><div class="lc-content" data-card-content=""><div class="lc-name active-name" title="' + esc(data.name) + '">' + esc(data.name) + '</div>' +
         (!challenge && item && item.cat === 0 && !disp.spoiled ? '<div class="lc-set" data-card-set-detail="' + esc(id) + '">' + esc(leonidaCardSetText(id, done, m)) + (leonidaCardSetOverall(id, done, m) ? '<span class="lc-set-overall">' + esc(leonidaCardSetOverall(id, done, m)) + '</span>' : '') + '</div>' : '') +
         (!challenge && item && SCAN_UNLOCK_BY_ITEM[item.id] && !disp.spoiled ? '<div class="lc-unlock" data-unlock-detail="">' + esc(leonidaUnlockText(item.id)) + '</div>' : '') +
         '<div class="lc-loc"><svg class="lc-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lc-location-full">' + location + '</span></div>' +
-        reqTagsHtml + spoilerHtml + sbVehicleHtml + seeitHtml + sbDetailsHtml +
+        reqTagsHtml + spoilerHtml + (!challenge && item ? b23StepsHtml(id, disp.spoiled) : "") + sbVehicleHtml + seeitHtml + sbDetailsHtml +
         (leonidaCardTags(item, challenge).length ? '<div class="lc-tags" data-card-tags="">' + leonidaCardTags(item, challenge).map(function (tag) { return '<span class="lc-tag">' + esc(tag) + '</span>'; }).join("") + '</div>' : '') + '</div>' +
         '<div class="lc-actions"><button type="button" class="lc-collect" aria-pressed="' + String(checked) + '" ' + attr + '="' + esc(id) + '">' + collectButtonInner(checked) + '</button>' +
         wpBtn +
@@ -4077,7 +4647,10 @@ function leonidaCardSetGroups(rows) {
       box.setAttribute("aria-label", data.name);
       box.hidden = false;
       layer.hidden = false;
+      box.style.height = ""; delete box.__b23Locked;
       leonidaFitCardSet(box.querySelector("[data-card-set-detail]"));
+      if (sbSame) { var b23c = box.querySelector('.lc-content'); if (b23Open) { var b23d = box.querySelector('.lc-steps'); if (b23d) b23d.open = true; } if (b23Rev.length) box.querySelectorAll('[data-reveal-spoiler]').forEach(function (b) { if (b23Rev.indexOf(b.textContent) >= 0) b.classList.add('revealed'); }); if (b23c && (b23Open || sbShow)) b23c.scrollTop = sbScroll; }
+      if (b23Open && box.querySelector('.lc-steps[open]')) { b23LockCard(true); var b23b = box.querySelector('[data-steps-toggle]'); if (b23b) b23b.setAttribute('aria-expanded','true'); }
       if (sbShow && sbSame) {
         sbOpen.forEach(function (key) {
           var info = document.getElementById(key), btn = box.querySelector('[data-sb-vehicle="' + key + '"]');
@@ -5640,6 +6213,8 @@ function leonidaSaveSections(next) {
   $("active-card").addEventListener("click", function (e) {
     var z = e.target.closest("[data-media-zoom]");
     if (z) { $("lm-img").src = z.getAttribute("data-media-zoom"); $("lm-title").textContent = z.getAttribute("data-media-title") || ""; mediaModal.hidden = false; return; }
+    var st = e.target.closest("[data-step-tick]");
+    if (st) { return; }
     var sp = e.target.closest("[data-reveal-spoiler]");
     if (sp) { sp.classList.toggle("revealed"); return; }
     var wp = e.target.closest("[data-card-waypoint]");
@@ -7109,7 +7684,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20270101-b22";
+ var BUILD_ID="20270101-b23";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
