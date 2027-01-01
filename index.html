@@ -807,7 +807,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20270101-b27</p>
+<p class="small muted" id="build-info">Build 20270101-b28</p>
 </footer>
 </div>
 
@@ -1001,7 +1001,7 @@ const SUMMARY_ROWS = [
   ["Weapons discovered", "66 standard weapons", "50 standard weapons", "Buy at Ammu-Nation or pick up dropped weapons; unique variants are a separate collection"],
   ["Stunt jumps","130","Counts toward 300 of 397 stunts","Landing the jump is enough; bonus challenges are optional. 50 jumps: Unlimited Nitrous cheat. All 130: Berserker Sanchez at Sundown Private Airfield, Waning Sands."],
   ["Under the bridge","202","Counts toward 300 of 397 stunts","At least 105 needed for 100%. Fly underneath in a plane or helicopter; all 202 unlock the Black Dragon Maverick at Sundown Private Airfield, Waning Sands."],
-  ["Gold doubloons", "99", "85 of 99", "Needed for the Underwater Treasures challenge; the header counts up to 85"],
+  ["Gold doubloons", "99", "Not req. separately", "85 of 99 complete the Underwater Treasures challenge, one of the 80 challenges"],
   ["LPL Portal (Vice City)", "12 substations + tower", "Easter egg", "Tommy Vercetti's Hawaiian shirt & motorcycle (strict order)"]
 ];
 PALETTE.category.push({ light: "#b45309", dark: "#fbbf24" });
@@ -2393,40 +2393,115 @@ function leonidaCountTicked(items, state, weight) {
   for (var i = 0; i < items.length; i++) if (state[items[i].id] === true) n += weight ? weight(items[i]) : 1;
   return n;
 }
-function leonidaHundredPercent(done, challenges) {
-  var reqs = [];
-  function add(name, have, need) {
-    var clamped = Math.min(have, need);
-    var frac = need > 0 ? clamped / need : 0;
-    reqs.push({ name: name, have: clamped, need: need, frac: frac });
-  }
-  add("Collectible cards", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 0; }), done), 480);
-  add("Magazines, books & swaps", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 1 || i.cat === 3; }), done), 30);
-  add("Style magazines", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 2; }), done), 45);
-  add("Basketball hoops", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 4; }), done), 90);
-  add("Illegal operations", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 6 && (/^nm-t-\d+$/.test(i.id) || i.id === "b25-op-exotic-animals-front"); }), done), 39);
-  add("Cocaine flamingos", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 7 && i.id !== "sh-flamingo-ride"; }), done), 100);
-  add("Luxury watches", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 11 && (/watch|crowex|novak|vacheron|haute|ambassador|argonaut|chronograph/i.test(i.name + " " + i.how) || /^b25-watch-/.test(i.id)); }), done), 34);
-  add("Underwater discoveries", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 13 && (/underwater discovery/i.test(i.how) || /^ks-uw-/.test(i.id) || /^nm-uw-/.test(i.id)); }), done), 33);
-  var sites = ITEMS.filter(function (i) { return /^kenton-[1-7]$/.test(i.id); });
-  var siteDone = 0;
-  sites.forEach(function (site) {
-    var prefix = site.name.replace(/^Kenton Dive Site \d+: /, "").replace(/\s*\(\d+ treasures\)$/, "");
-    var treasures = ITEMS.filter(function (i) { return i.id.indexOf("kt-") === 0 && i.how.indexOf(prefix + " — ") === 0; });
-    var all = treasures.length > 0 && treasures.every(function (i) { return done[i.id] === true; });
-    if (done[site.id] === true || all) siteDone++;
+// Shared groups for the in-game 100% completion checklist. View-only; never alters ticks.
+let leonidaRequiredGroups = null;
+function leonidaGetRequiredGroups() {
+  if (leonidaRequiredGroups) return leonidaRequiredGroups;
+  const g = {};
+  const group = (name, key, id) => {
+    if (!g[name]) g[name] = new Map();
+    if (!g[name].has(key)) g[name].set(key, []);
+    g[name].get(key).push(id);
+  };
+  const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const titles = [
+    "Orca A Whole Different Animal", "Remote Strike", "Dicked Down in Deep Space", "RX",
+    "Off the Hook", "¡BOMBAZO!", "Special Friends Force", "Body Copy",
+    "Law and Litigation in Leonida", "Two Pricks in the Bush", "Driveshaft", "PÊCHE",
+    "High Rollerz", "Passion B.C.", "Ratface", "Ashes of Glory",
+    "Lights, Camera, Affirmative Action", "Children of Wizard Wang", "Lethal By Design",
+    "Endowed", "Help Me Help You Help Me", "The Johnsons", "11:59", "Foiled",
+    "Manly Gaze", "The Cowboy's Prayer is to Die Young", "Trigger Happy"
+  ];
+  const tattooCopies = {};
+  const tattooIds = ["nm-t-4204", "nm-t-4210", "nm-t-4213", "nm-t-4217", "nm-t-4218", "nm-t-4219"];
+  const cleanTattoo = s => norm(String(s).replace(/^Tattoo Magazine — /, "").replace(/Humantee/i, "Humanatee"));
+  tattooIds.forEach(id => {
+    const copy = ITEMS.find(i => i.id === id);
+    const main = copy && ITEMS.find(i => i.cat === 2 && cleanTattoo(i.name) === cleanTattoo(copy.name));
+    if (main) tattooCopies[id] = main.id;
   });
-  add("Kenton dive sites", siteDone, 5);
-  add("WAiNK scans", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 16; }), done), 100);
-  var meditation = [["kn-meditation", 1], ["nm-t-6084", 2], ["nm-t-6085", 2], ["nm-t-6086", 2], ["nm-t-6087", 2], ["nm-t-6088", 2], ["nm-t-6089", 2], ["nm-t-6090", 2], ["nm-t-6091", 2], ["nm-t-6094", 1]];
-  var med = 0;
-  meditation.forEach(function (m) { if (done[m[0]] === true) med += m[1]; });
-  add("Meditation sessions", med, 15);
-  add("Stunt jumps & Under the Bridge", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 23 || i.cat === 24; }), done), 300);
-  add("Gold doubloons", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 26; }), done), 85);
-  var totalHave = 0, totalNeed = 0;
-  reqs.forEach(function (r) { totalHave += r.have; totalNeed += r.need; });
-  var pct = totalNeed ? Math.round(totalHave / totalNeed * 100) : 0;
+  const extraUnderwater = ["nm-t-3900", "nm-t-3901", "nm-t-3902", "nm-t-3903", "nm-t-3927", "nm-t-3928", "nm-t-3929", "nm-t-3930"];
+  const meditation = ["kn-meditation", "nm-t-6084", "nm-t-6085", "nm-t-6086", "nm-t-6087", "nm-t-6088", "nm-t-6089", "nm-t-6090", "nm-t-6091", "nm-t-6094"];
+
+  LEONIDA_CARD_SETS.forEach(function (set, n) {
+    set[1].forEach(function (index) {
+      const item = typeof index === "number" ? ITEMS[index] : ITEMS.find(i => i.id === index);
+      if (item) group("cards", "set-" + n, item.id);
+    });
+  });
+
+  ITEMS.forEach(function (i) {
+    if (i.cat === 1) {
+      if (/^Unique playlists/i.test(i.name)) {
+        const sniper = ["nm-t-3877", "nm-t-3878", "nm-t-3879", "nm-t-3880"].indexOf(i.id) >= 0;
+        group("playlists", sniper ? "sniper" : "vault", i.id);
+      } else if (tattooCopies[i.id]) {
+        group("styleMagazines", tattooCopies[i.id], i.id);
+      } else {
+        const n = norm(i.name.replace(/^Law & Litigation/i, "Law and Litigation"));
+        const found = titles.find(t => n.indexOf(norm(t)) === 0);
+        if (found) group("reading", found, i.id);
+      }
+    }
+    if (i.cat === 2) group("styleMagazines", i.id, i.id);
+    if (i.cat === 3) group("reading", i.id, i.id);
+    if (i.cat === 4) group("hoops", i.id, i.id);
+    if (i.cat === 6 && (/^nm-t-\d+$/.test(i.id) || i.id === "b25-op-exotic-animals-front")) group("operations", i.id, i.id);
+    if (i.cat === 7 && i.id !== "sh-flamingo-ride") group("flamingos", i.id, i.id);
+    if (i.cat === 11 && (/watch/i.test(i.id + " " + i.name) || /Watch #\d+\/34/.test(i.how) || /^(Crowex|Novak Laurent|B&G Ark Royal|Ark Royal)/i.test(i.name))) {
+      const redQuantum = ["kn-watch-quantum", "b25-watch-ark-royal-quantum-red-2588", "b25-watch-b-g-ark-royal-quantum-red-west-capri-6741"];
+      group("watches", redQuantum.indexOf(i.id) >= 0 ? "quantum-red" : i.id, i.id);
+    }
+    if (i.cat === 13 && (/\(Underwater Discovery\)/i.test(i.name) || extraUnderwater.indexOf(i.id) >= 0)) group("underwater", i.id, i.id);
+    if (meditation.indexOf(i.id) >= 0) group("meditation", i.id, i.id);
+    if (i.id === "hunt-bret-decks") group("bret", i.id, i.id);
+    if (i.cat === 16) group("waink", i.id, i.id);
+    if (i.cat === 23 || i.cat === 24) group("stunts", i.id, i.id);
+  });
+
+  ITEMS.filter(i => /^kenton-[1-7]$/.test(i.id)).forEach(function (site) {
+    const prefix = site.name.replace(/^Kenton Dive Site \d+: /, "").replace(/\s*\(\d+ treasures\)$/, "");
+    group("kentonSites", site.id, site.id);
+    ITEMS.filter(i => i.id.indexOf("kt-") === 0 && i.how.indexOf(prefix + " — ") === 0).forEach(i => group("kentonTreasures", site.id, i.id));
+  });
+  leonidaRequiredGroups = g;
+  return g;
+}
+
+function leonidaHundredPercent(done, challenges) {
+  const g = leonidaGetRequiredGroups();
+  const reqs = [];
+  const entries = name => g[name] ? Array.from(g[name].values()) : [];
+  const any = ids => ids.some(id => done[id] === true);
+  const all = ids => ids.length > 0 && ids.every(id => done[id] === true);
+  const count = (name, complete) => entries(name).filter(complete ? all : any).length;
+  function add(name, have, need, total) {
+    const clamped = Math.min(Math.max(have, 0), need);
+    reqs.push({ name: name, have: clamped, need: need, total: total || need, frac: need > 0 ? clamped / need : 0 });
+  }
+  add("Collectible card sets", count("cards", true), 15, 18);
+  add("Magazines, books & swaps", count("reading"), 30, 34);
+  const playlists = g.playlists || new Map();
+  add("Unique playlists", (all(playlists.get("sniper") || []) ? 1 : 0) + (any(playlists.get("vault") || []) ? 1 : 0), 2, 2);
+  add("Discovered styles", Math.min(count("styleMagazines"), 45) + Math.min(count("watches"), 34), 70, 79);
+  add("Basketball hoops", count("hoops"), 90, 100);
+  add("Illegal operations", count("operations"), 39, 39);
+  add("Cocaine flamingos", count("flamingos"), 100, 125);
+  add("Underwater discoveries", count("underwater"), 33, 33);
+  const kenton = entries("kentonSites").filter(site => any(site) || all(g.kentonTreasures.get(site[0]) || [])).length;
+  add("Kenton dive sites", kenton, 5, 7);
+  add("WAiNK scans", count("waink"), 100, 110);
+  let med = 0;
+  entries("meditation").forEach(ids => { if (any(ids)) med += (ids[0] === "kn-meditation" || ids[0] === "nm-t-6094") ? 1 : 2; });
+  add("Meditation sessions", med, 15, 18);
+  add("Bret's target decks", count("bret") ? 15 : 0, 15, 15);
+  add("Stunts (jumps & Under the Bridge)", count("stunts"), 300, 397);
+  const ch = challenges || {};
+  add("Challenges", CHALLENGES.filter(c => ch[c.id] === true).length, 70, 80);
+  let totalHave = 0, totalNeed = 0;
+  reqs.forEach(r => { totalHave += r.have; totalNeed += r.need; });
+  const pct = totalNeed ? Math.round(totalHave / totalNeed * 100) : 0;
   return { pct: pct, have: totalHave, need: totalNeed, reqs: reqs };
 }
 
@@ -2435,57 +2510,24 @@ let leonidaHundredIds = null;
 function leonidaCountsForHundred(id) {
   if (!leonidaHundredIds) {
     const ids = new Set();
-    const add = (i) => { if (i) ids.add(i.id); };
-    ITEMS.forEach(function (i) {
-      if (i.cat === 0 || i.cat === 1 || i.cat === 2 || i.cat === 3 || i.cat === 4 ||
-          (i.cat === 6 && (/^nm-t-\d+$/.test(i.id) || i.id === "b25-op-exotic-animals-front")) ||
-          (i.cat === 7 && i.id !== "sh-flamingo-ride") ||
-          (i.cat === 11 && (/watch|crowex|novak|vacheron|haute|ambassador|argonaut|chronograph/i.test(i.name + " " + i.how) || /^b25-watch-/.test(i.id))) ||
-          (i.cat === 13 && (/underwater discovery/i.test(i.how) || /^ks-uw-/.test(i.id) || /^nm-uw-/.test(i.id))) ||
-          i.cat === 16 || i.cat === 23 || i.cat === 24 || i.cat === 26) add(i);
+    const g = leonidaGetRequiredGroups();
+    Object.keys(g).forEach(name => {
+      g[name].forEach(list => list.forEach(x => ids.add(x)));
     });
-    ITEMS.filter(function (i) { return /^kenton-[1-7]$/.test(i.id); }).forEach(function (site) {
-      add(site);
-      const prefix = site.name.replace(/^Kenton Dive Site \d+: /, "").replace(/\s*\(\d+ treasures\)$/, "");
-      ITEMS.filter(function (i) { return i.id.indexOf("kt-") === 0 && i.how.indexOf(prefix + " — ") === 0; }).forEach(add);
-    });
-    ["kn-meditation", "nm-t-6084", "nm-t-6085", "nm-t-6086", "nm-t-6087", "nm-t-6088", "nm-t-6089", "nm-t-6090", "nm-t-6091", "nm-t-6094"].forEach(function (x) { ids.add(x); });
     leonidaHundredIds = ids;
   }
   return leonidaHundredIds.has(id);
 }
 
-// View-only classification for the three Show options. Header totals remain separate.
+// View-only classification for the three Show options.
 let leonidaViewNumberedIds = null;
 function leonidaIsNumberedView(id) {
   if (!leonidaViewNumberedIds) {
     const ids = new Set();
     ITEMS.forEach(function (i) {
-      let yes = leonidaCountsForHundred(i.id);
-      const text = String(i.name || "") + " " + String(i.how || "");
-      switch (i.cat) {
-        case 0: case 1: case 2: case 3: case 4: case 9: case 16: case 17: case 19:
-        case 21: case 23: case 24: case 26:
-          yes = true; break;
-        case 5:
-          yes = !/^nm-t-t-/.test(i.id) && i.id !== "nm-p3-safe-frampton-island-bunker-hatch-code-3612"; break;
-        case 6:
-          yes = yes || /kitty[ -]litter/i.test(i.id + " " + i.name); break;
-        case 10:
-          yes = !/^Moses Request:/i.test(i.name) && !/tribute car/i.test(i.name); break;
-        case 11:
-          yes = yes || !["kn-cloth-yardsale", "ks-cloth-coastal"].includes(i.id); break;
-        case 13:
-          yes = yes || /^nm-t-\d+$/.test(i.id) || /^kt-|^kenton-/.test(i.id) || /underwater discovery/i.test(text); break;
-        case 14:
-          yes = /^fish-\d+$/.test(i.id) || /^fish-cal-/.test(i.id) || i.id === "sh-cal"; break;
-        case 15:
-          yes = i.id !== "nm-find-florida-panther-mount-kalaga"; break;
-        case 18:
-          yes = i.id !== "sh-bottle-note"; break;
-        case 7: case 8: case 12: case 20: case 22: case 25:
-          yes = leonidaCountsForHundred(i.id); break;
-      }
+      let yes = leonidaCountsForHundred(i.id) || i.cat === 0;
+      // Safes that must be looted to clear a required illegal operation or bank job.
+      if (i.cat === 5 && (i.id === "ks-safe-fleeca" || i.id === "nm-t-0502" || /key valuable/i.test(i.how))) yes = true;
       if (yes) ids.add(i.id);
     });
     leonidaViewNumberedIds = ids;
@@ -2605,7 +2647,9 @@ function leonidaIsNumberedView(id) {
     CATS.forEach(function (c, ci) {
       if (regionShown.some(function (i) { return leonidaInCat(i, ci); })) options.push(c);
     });
-    options.push("Challenges");
+    if (showMode !== "extras") options.push("Challenges");
+    var challengesPanel = $("challenges");
+    if (challengesPanel) challengesPanel.hidden = showMode === "extras";
     if (options.indexOf(cat) < 0) cat = "All categories";
     var sel = $("category");
     var current = Array.prototype.map.call(sel.options, function (o) { return o.value; });
@@ -5655,7 +5699,7 @@ document.addEventListener("click", function (e) {
     if (showMode !== "everything") {
       var shown = 0;
       CATS.forEach(function (_, ci) { var info = legendCatInfo(ci); if (info.count && info.inHundred) shown++; });
-      html += '<span>' + (showMode === "extras" ? "Showing extras only" : "Showing 100% items and numbered collections") + ' \u00b7 ' + shown + ' of ' + CATS.length + ' categories</span><button type="button" data-show-all="1">Show everything</button>';
+      html += '<span>' + (showMode === "extras" ? "Showing extras only" : "Showing items for in-game 100% completion") + ' \u00b7 ' + shown + ' of ' + CATS.length + ' categories</span><button type="button" data-show-all="1">Show everything</button>';
     }
     if (cat === "Challenges") {
       html += '<span>Challenges view \u00b7 tap a category chip to leave it</span><button type="button" data-leave-challenges="1">Show categories</button>';
@@ -6308,6 +6352,11 @@ function leonidaSaveSections(next) {
     }
   }
   function showChallenges() {
+    if (showMode === "extras") {
+      showMode = "hundred";
+      try { window.localStorage.setItem(SHOW_KEY, showMode); } catch (e) {}
+      renderAll();
+    }
     challengesSectionOpen = true;
     syncChallengesCollapse();
     renderChallenges();
@@ -6828,9 +6877,11 @@ function leonidaSaveSections(next) {
     $("checklist-progress-fill").style.width = pct + "%";
     var note = $("hundred-note");
     if (note) {
-      note.innerHTML = "<strong>Header 100% collectibles: " + hp.have + " / " + hp.need + " (" + hp.pct + "%).</strong> Counts only fixed-quantity in-game collectible categories (each capped at its required count): " +
-        hp.reqs.map(function (r) { return esc(r.name + " (" + r.have + "/" + r.need + ")"); }).join(", ") +
-        ". Gold doubloons count up to 85 of 99, the Underwater Treasures challenge requirement. Excluded from header 100% (still tracked in the Checklist bar below): Easter eggs, random events, challenges/achievements, unlockables, scan-unlocks, and unnumbered items.";
+      note.innerHTML = "<strong>Header 100%: " + hp.have + " / " + hp.need + " (" + hp.pct + "%).</strong> Counts only in-game 100% completion requirements tracked on this map, each capped at the required amount: " +
+        hp.reqs.map(function (r) { return esc(r.name + " (" + r.have + "/" + r.need + (r.total > r.need ? "; " + r.total + " available" : "") + ")"); }).join(", ") +
+        ". The In-game 100% view shows every item in these collections, including those beyond the required amount. Cards count by completed sets. Magazines, books and comics count once per unique title (Special Friends Force is not yet pinned). Styles combine 45 style magazines, including tattoo magazines, and 34 luxury watches. Bret's single map entry represents all 15 target decks. Gold doubloons and other extras are not separate 100% requirements, though some can help complete individual challenges." +
+        "<br>Also required in the game, but not included in this header because this map does not have a complete tracker for them: finish the main story; 100 optional tasks; 22 bank jobs; 7 Payday Loan jobs; 34 of 35 Smash 'N' Grabs; 50 of 91 stick-ups; 8 vaults; fence $100,000 narcotics, $100,000 jewelry, $250,000 marked bills and $200,000 vehicles; 30 of 40 unique races; 10 of 13 race challenge gold medals; 42 shooting range gold medals; 4 video games; 5 of 7 pool opponents; 2 of 3 mini golf locations; 42 drone time trials; 200 of 277 base vehicles; 50 of 66 standard weapons; 100 of 255 animals studied.";
+      $("hundred-pill").title = "In-game 100% requirements: " + hp.reqs.map(function (r) { return r.name + " " + r.need + (r.total > r.need ? " of " + r.total : ""); }).join("; ") + ". Some story, robbery, activity and discovery requirements are not tracked here; see the full details.";
     }
   }
 
@@ -7622,7 +7673,7 @@ function leonidaSaveSections(next) {
       var hay = (i.name + " " + i.how + " " + leonidaUnlockText(i.id) + " " + AREAS[i.area] + " " + CATS[i.cat] + " " + (i.pin || "")).toLowerCase();
       return hay.indexOf(q) >= 0;
     });
-    var chs = CHALLENGES.filter(function (c) { return (c.name + " " + (c.req || "") + " " + c.cat).toLowerCase().indexOf(q) >= 0; });
+    var chs = CHALLENGES.filter(function (c) { return showMode !== "extras" && (c.name + " " + (c.req || "") + " " + c.cat).toLowerCase().indexOf(q) >= 0; });
     var html = hits.slice(0, 40).map(function (i) {
       return '<button type="button" role="option" data-pqw-hit="' + esc(i.id) + '"><span class="pqw-row-name">' + (done[i.id] ? "✓ " : "") + esc(i.name) + '</span><span class="pqw-row-sub">' + esc(CATS[i.cat] + " · " + AREAS[i.area]) + "</span></button>";
     }).join("") + chs.slice(0, 8).map(function (c) {
@@ -8500,7 +8551,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20270101-b27";
+ var BUILD_ID="20270101-b28";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
@@ -9603,6 +9654,7 @@ function qsShareDialog(adapter) {
     { k: "check", i: "check", l: "Checklist", count: 1, v: function () { var m = txt("checklist-progress-text").match(/Checklist:\s*([\d,]+\s*\/\s*[\d,]+)/); return m ? m[1].replace(/\s/g, "") : ""; }, go: function () { scrollToEl($("checklist-progress")); } },
     { sep: 1 },
     { k: "challenges", i: "trophy", l: "Challenges", count: 1, v: function () { return txt("challenges-head-count").replace(/^·\s*/, ""); }, go: function () {
+      if (showMode === "extras") showChallenges();
       var b = $("challenges-collapse");
       if (b && b.getAttribute("aria-expanded") !== "true") b.click();
       scrollToEl($("challenges"));
