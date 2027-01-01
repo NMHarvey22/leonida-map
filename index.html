@@ -805,7 +805,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20270101-b25</p>
+<p class="small muted" id="build-info">Build 20270101-b26</p>
 </footer>
 </div>
 
@@ -999,6 +999,7 @@ const SUMMARY_ROWS = [
   ["Weapons discovered", "66 standard weapons", "50 standard weapons", "Buy at Ammu-Nation or pick up dropped weapons; unique variants are a separate collection"],
   ["Stunt jumps","130","Counts toward 300 of 397 stunts","Landing the jump is enough; bonus challenges are optional. 50 jumps: Unlimited Nitrous cheat. All 130: Berserker Sanchez at Sundown Private Airfield, Waning Sands."],
   ["Under the bridge","202","Counts toward 300 of 397 stunts","At least 105 needed for 100%. Fly underneath in a plane or helicopter; all 202 unlock the Black Dragon Maverick at Sundown Private Airfield, Waning Sands."],
+  ["Gold doubloons", "99", "85 of 99", "Needed for the Underwater Treasures challenge; the header counts up to 85"],
   ["LPL Portal (Vice City)", "12 substations + tower", "Easter egg", "Tommy Vercetti's Hawaiian shirt & motorcycle (strict order)"]
 ];
 PALETTE.category.push({ light: "#b45309", dark: "#fbbf24" });
@@ -2420,7 +2421,7 @@ function leonidaHundredPercent(done, challenges) {
   meditation.forEach(function (m) { if (done[m[0]] === true) med += m[1]; });
   add("Meditation sessions", med, 15);
   add("Stunt jumps & Under the Bridge", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 23 || i.cat === 24; }), done), 300);
-  add("Gold doubloons", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 26; }), done), 99);
+  add("Gold doubloons", leonidaCountTicked(ITEMS.filter(function (i) { return i.cat === 26; }), done), 85);
   var totalHave = 0, totalNeed = 0;
   reqs.forEach(function (r) { totalHave += r.have; totalNeed += r.need; });
   var pct = totalNeed ? Math.round(totalHave / totalNeed * 100) : 0;
@@ -6778,7 +6779,7 @@ function leonidaSaveSections(next) {
     if (note) {
       note.innerHTML = "<strong>Header 100% collectibles: " + hp.have + " / " + hp.need + " (" + hp.pct + "%).</strong> Counts only fixed-quantity in-game collectible categories (each capped at its required count): " +
         hp.reqs.map(function (r) { return esc(r.name + " (" + r.have + "/" + r.need + ")"); }).join(", ") +
-        ". Excluded from header 100% (still tracked in the Checklist bar below): Easter eggs, random events, challenges/achievements, unlockables, scan-unlocks, and unnumbered items.";
+        ". Gold doubloons count up to 85 of 99, the Underwater Treasures challenge requirement. Excluded from header 100% (still tracked in the Checklist bar below): Easter eggs, random events, challenges/achievements, unlockables, scan-unlocks, and unnumbered items.";
     }
   }
 
@@ -8439,7 +8440,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20270101-b25";
+ var BUILD_ID="20270101-b26";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
