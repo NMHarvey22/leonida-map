@@ -23,9 +23,6 @@
   function sync() {
     var mode = current();
     document.documentElement.setAttribute("data-theme", mode);
-    Array.prototype.forEach.call(document.querySelectorAll("[data-theme-choice]"), function (b) {
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === mode));
-    });
     var t = document.getElementById("theme-toggle");
     if (t) {
       var label = mode === "night" ? "Switch to Light mode" : "Switch to Night mode";
@@ -60,9 +57,6 @@
   });
   document.addEventListener("DOMContentLoaded", function () {
     sync();
-    Array.prototype.forEach.call(document.querySelectorAll("[data-theme-choice]"), function (b) {
-      b.addEventListener("click", function () { window.leonidaDisplayTheme.set(b.getAttribute("data-theme-choice")); });
-    });
     document.getElementById("theme-toggle").addEventListener("click", function () {
       window.leonidaDisplayTheme.set(current() === "night" ? "light" : "night");
     });
@@ -325,17 +319,14 @@ button.pin.icon-pin::before{content:"";position:absolute;inset:0}
 .lc-steps-locked:has(> .lc-spoiler-btn.revealed) > .lc-spoiler-btn{display:none}
 html[data-theme="light"]{color-scheme:light}
 html[data-theme="night"]{color-scheme:dark}
-.map-theme-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:8px 0 0}
-.map-theme-toggle{display:inline-flex;box-sizing:border-box;width:176px;max-width:100%;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel)}
-.map-theme-toggle button{flex:1 1 0;min-width:0;min-height:32px;border:0;border-radius:0;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--panel);color:var(--text)}
-.map-theme-toggle button+button{border-left:1px solid var(--border)}
-.map-theme-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.map-theme-toggle button:focus-visible{outline-offset:-3px}
 #map-scroll{background-color:#123b5a}
-html[data-theme="night"] #map-scroll{background-color:#071b33}
-#theme-toggle .theme-sun{display:none}
-html[data-theme="night"] #theme-toggle .theme-moon{display:none}
-html[data-theme="night"] #theme-toggle .theme-sun{display:block}
+.app-header #theme-toggle{position:relative;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0}
+.app-header #theme-toggle svg{position:absolute;left:50%;top:50%;width:21px;height:21px;margin:-10.5px 0 0 -10.5px;transition:opacity .22s ease,transform .22s ease}
+#theme-toggle .theme-moon{opacity:1;transform:rotate(0) scale(1)}
+#theme-toggle .theme-sun{opacity:0;transform:rotate(-90deg) scale(.65)}
+html[data-theme="night"] #theme-toggle .theme-moon{opacity:0;transform:rotate(90deg) scale(.65)}
+html[data-theme="night"] #theme-toggle .theme-sun{opacity:1;transform:rotate(0) scale(1)}
+@media(prefers-reduced-motion:reduce){.app-header #theme-toggle svg{transition:none}}
 </style>
 <style id="pqw-style">
 #pqw-cluster-list button,#pqw-backup-tools button{min-height:40px;border-radius:8px;padding:6px 10px;cursor:pointer}
@@ -583,9 +574,9 @@ html[data-theme="light"] .ach-platinum{background:var(--platinum-bg) !important;
 html[data-theme="light"] .ach-gold{background:var(--gold-bg) !important;color:var(--gold) !important;border-color:var(--gold) !important}
 html[data-theme="light"] .ach-silver{background:var(--silver-bg) !important;color:var(--silver) !important;border-color:var(--silver) !important}
 html[data-theme="light"] .ach-bronze{background:var(--bronze-bg) !important;color:var(--bronze) !important;border-color:var(--bronze) !important}
-html[data-theme="light"] .show-toggle,html[data-theme="light"] .map-theme-toggle{background:var(--panel) !important;border-color:var(--border) !important}
-html[data-theme="light"] .show-toggle button,html[data-theme="light"] .map-theme-toggle button{background:var(--panel) !important;color:var(--text) !important;border-color:var(--border) !important}
-html[data-theme="light"] .show-toggle button[aria-pressed=true],html[data-theme="light"] .map-theme-toggle button[aria-pressed=true]{background:var(--accent) !important;color:var(--on-accent) !important}
+html[data-theme="light"] .show-toggle{background:var(--panel) !important;border-color:var(--border) !important}
+html[data-theme="light"] .show-toggle button{background:var(--panel) !important;color:var(--text) !important;border-color:var(--border) !important}
+html[data-theme="light"] .show-toggle button[aria-pressed=true]{background:var(--accent) !important;color:var(--on-accent) !important}
 html[data-theme="light"] #active-card .lc-head{box-shadow:inset 4px 0 0 var(--lc-color,var(--accent)) !important}
 html[data-theme="night"]:root{--bg:#11141c;--panel:#1a1f2b;--soft:#232a38;--text:#edf0f6;--muted:#b0bacb;--faint:#8d98aa;--border:#343e50;--border-soft:#2a3242;--accent:#f28cc6;--accent-soft:#3c2236;--on-accent:#21101b;--warn:#ffda96;--warn-bg:#382d19;--warn-border:#6e572c;--checked:#f28cc6;--on-checked:#21101b;--faint:#a0abbc;--teal:#8ce7dc;--teal-bg:#12302f;--modal-bg:rgba(4,8,14,.94);--danger:#ffc2c2;--danger-bg:#4b1c23;--icon-ink:brightness(0) invert(1);--platinum:#b5ecff;--platinum-bg:#214654;--gold:#ffe28a;--gold-bg:#40351d;--silver:#edf0f6;--silver-bg:#343d48;--bronze:#ffc59d;--bronze-bg:#402d25;color-scheme:dark;accent-color:var(--accent);}
 html[data-theme="night"],html[data-theme="night"] body{background-color:var(--bg) !important;color:var(--text) !important}
@@ -660,9 +651,9 @@ html[data-theme="night"] .ach-platinum{background:var(--platinum-bg) !important;
 html[data-theme="night"] .ach-gold{background:var(--gold-bg) !important;color:var(--gold) !important;border-color:var(--gold) !important}
 html[data-theme="night"] .ach-silver{background:var(--silver-bg) !important;color:var(--silver) !important;border-color:var(--silver) !important}
 html[data-theme="night"] .ach-bronze{background:var(--bronze-bg) !important;color:var(--bronze) !important;border-color:var(--bronze) !important}
-html[data-theme="night"] .show-toggle,html[data-theme="night"] .map-theme-toggle{background:var(--panel) !important;border-color:var(--border) !important}
-html[data-theme="night"] .show-toggle button,html[data-theme="night"] .map-theme-toggle button{background:var(--panel) !important;color:var(--text) !important;border-color:var(--border) !important}
-html[data-theme="night"] .show-toggle button[aria-pressed=true],html[data-theme="night"] .map-theme-toggle button[aria-pressed=true]{background:var(--accent) !important;color:var(--on-accent) !important}
+html[data-theme="night"] .show-toggle{background:var(--panel) !important;border-color:var(--border) !important}
+html[data-theme="night"] .show-toggle button{background:var(--panel) !important;color:var(--text) !important;border-color:var(--border) !important}
+html[data-theme="night"] .show-toggle button[aria-pressed=true]{background:var(--accent) !important;color:var(--on-accent) !important}
 html[data-theme="night"] #active-card .lc-head{box-shadow:inset 4px 0 0 var(--lc-color,var(--accent)) !important}
 html[data-theme="light"] .legend-item.dimmed,html[data-theme="light"] .legend-item.cat-empty,html[data-theme="light"] .legend-item.cat-nothundred{opacity:1 !important;background:var(--panel) !important;color:var(--muted) !important;border-style:dashed !important}
 html[data-theme="light"] .legend-item .legend-count,html[data-theme="light"] .legend-item .legend-flag,html[data-theme="light"] .lc-steps-req,html[data-theme="light"] .lc-steps-note,html[data-theme="light"] .lc-steps-src,html[data-theme="light"] .lc-step-done{opacity:1 !important}
@@ -745,7 +736,6 @@ html[data-theme="night"] .challenge-progress.completed{opacity:1 !important}
     </div>
   </div>
 </div>
-<div class="map-theme-row"><div class="map-theme-toggle" role="group" aria-label="Light or Night mode"><button type="button" data-theme-choice="light" aria-pressed="true">Light</button><button type="button" data-theme-choice="night" aria-pressed="false">Night</button></div></div>
 <div id="map-settings-panel" role="region" aria-label="Settings" hidden>
   <div class="map-settings-head"><span>Settings</span><button type="button" id="map-settings-close">Close</button></div>
     <div class="toggles">
@@ -929,7 +919,7 @@ html[data-theme="night"] .challenge-progress.completed{opacity:1 !important}
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20270101-b37</p>
+<p class="small muted" id="build-info">Build 20270101-b38</p>
 </footer>
 </div>
 
@@ -1396,9 +1386,7 @@ function defaultColorPrefs() {
 function styleById(id) {
   return MAP_STYLES.find((s) => s.id === id) || MAP_STYLES[0];
 }
-const NIGHT_MAP_BASE = ["#071b33", "#0d2d48", "#164155", "#263c2c", "#5e5b50", "#70664e", "#45453d"];
 function baseForPrefs(p) {
-  if (window.leonidaDisplayTheme && window.leonidaDisplayTheme.get() === "night") return NIGHT_MAP_BASE;
   return p.style === "custom" ? p.custom || MAP_STYLES[0].base : styleById(p.style).base;
 }
 function mapIsDark(p) {
@@ -6120,7 +6108,6 @@ function leonidaSaveSections(next) {
 
   window.addEventListener("leonida-theme-change", function () {
     renderSettingsPanel();
-    scheduleRecolor();
     applyCategoryColors(colorPrefs);
     renderAll();
   });
@@ -7586,7 +7573,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20270101-b37";
+ var BUILD_ID="20270101-b38";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
