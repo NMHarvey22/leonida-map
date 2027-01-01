@@ -2526,7 +2526,9 @@ function leonidaCountsForHundred(id) {
 }
 
 const LEONIDA_SAFE_HOLDS = {"kn-safe-vr": {"content": "kn-watch-quantum", "label": "B&G Ark Royal Quantum (Red) luxury watch"}, "sh-safe-44017": {"content": "nm-t-3454", "label": "Laki Maivia (Bronze) card"}, "nm-t-0516": {"content": "nm-t-4320", "label": "Crowex Ambassador 'Breakfast' luxury watch"}, "nm-t-0524": {"content": "nm-t-4321", "label": "B&G Ark Royal Ashore (Navy) luxury watch"}, "nm-p2-safe-deserted-house-emerald": {"content": "nm-t-3359", "label": "Quinton Allen (Gold) card"}, "b25-safe-quinton-allen-bronze": {"content": "nm-t-3358", "label": "Quinton Allen (Bronze) card"}, "b25-safe-robbie-stine-gold": {"content": "nm-t-3430", "label": "Robbie Stine (Gold) card"}, "b25-safe-novak-argonaut-rose-gold": {"content": "nm-t-4322", "label": "Novak Laurent Argonaut (Rose Gold) luxury watch"}, "b25-safe-haute-grandeur-opaline": {"content": "nm-t-4323", "label": "Novak Laurent Haute Grandeur (Yellow Gold & Opaline White) luxury watch"}, "b25-safe-vanessa-gold": {"content": "nm-t-3299", "label": "Vanessa (Gold) card"}, "b25-safe-anthony-herndon-gold": {"content": "nm-t-3334", "label": "Anthony Herndon (Gold) card"}, "b25-safe-leroy-rook-gold": {"content": "nm-t-3383", "label": "Leroy Rook (Gold) card"}, "b25-safe-dominic-brizzolato-bronze": {"content": "nm-t-3406", "label": "Dominic Brizzolato (Bronze) card"}, "b25-safe-maleek-rivers-gold": {"content": "nm-t-3407", "label": "Maleek Rivers (Gold) card"}, "b25-safe-lexi-campbell-gold": {"content": "nm-t-3298", "label": "Lexi Campbell (Gold) card"}, "b25-safe-leroy-rook-silver": {"content": "nm-t-3382", "label": "Leroy Rook (Silver) card"}, "b25-safe-quinton-allen-silver": {"content": "nm-t-3360", "label": "Quinton Allen (Silver) card"}, "b25-safe-leroy-rook-bronze": {"content": "nm-t-3384", "label": "Leroy Rook (Bronze) card"}};
+const LEONIDA_EVENT_REWARDS = {"re-248": {"content": "kn-watch-quantum", "label": "B&G Ark Royal Quantum (Red) luxury watch"}, "re-309": {"content": "kn-watch-quantum", "label": "B&G Ark Royal Quantum (Red) luxury watch"}, "re-310": {"content": "kn-watch-quantum", "label": "B&G Ark Royal Quantum (Red) luxury watch"}, "re-437": {"content": "kn-watch-quantum", "label": "B&G Ark Royal Quantum (Red) luxury watch"}, "re-438": {"content": "kn-watch-quantum", "label": "B&G Ark Royal Quantum (Red) luxury watch"}, "re-439": {"content": "kn-watch-quantum", "label": "B&G Ark Royal Quantum (Red) luxury watch"}, "side-bret": {"content": "hunt-bret-decks", "label": "Bret Vogel's 15 Hunting Target Decks"}};
 function leonidaSafeHoldsText(item) {
+  if (item && item.cat === 22) return Object.prototype.hasOwnProperty.call(LEONIDA_EVENT_REWARDS,item.id) ? "Reward: " + LEONIDA_EVENT_REWARDS[item.id].label : "";
   if (!item || item.cat !== 5 || !Object.prototype.hasOwnProperty.call(LEONIDA_SAFE_HOLDS,item.id)) return "";
   return "Holds: " + LEONIDA_SAFE_HOLDS[item.id].label;
 }
@@ -2539,6 +2541,7 @@ function leonidaIsNumberedView(id) {
     ITEMS.forEach(function (i) {
       let yes = leonidaCountsForHundred(i.id) || i.cat === 0;
       // Only safes containing an item tracked by the 100% header.
+      if (i.cat === 22) yes = Object.prototype.hasOwnProperty.call(LEONIDA_EVENT_REWARDS,i.id) && leonidaCountsForHundred(LEONIDA_EVENT_REWARDS[i.id].content);
       if (i.cat === 5) yes = Object.prototype.hasOwnProperty.call(LEONIDA_SAFE_HOLDS,i.id) && leonidaCountsForHundred(LEONIDA_SAFE_HOLDS[i.id].content);
       if (yes) ids.add(i.id);
     });
