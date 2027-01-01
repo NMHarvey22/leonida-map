@@ -715,7 +715,7 @@ body.high-contrast .lc-sb,body.high-contrast .lc-sb-est,body.high-contrast .lc-s
 <footer class="site-footer">
 <p>Maps and data: <a href="https://gta6neonmap.com/" target="_blank" rel="noopener noreferrer">GTA 6 Neon Map</a>, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">gtadb.org</a> (CC BY 4.0) and other <a href="#sources">sources</a>. Fan-made, not affiliated with Rockstar Games.</p>
 <p id="offline-status" role="status"></p>
-<p class="small muted" id="build-info">Build 20261230-b15</p>
+<p class="small muted" id="build-info">Build 20261230-b16</p>
 </footer>
 </div>
 
@@ -3977,22 +3977,51 @@ const LEONIDA_OPEN_CARD_SETS = Object.create(null);
 function leonidaSetCount(s, ticks) {
   return s.ids.reduce(function (n, id) { return n + (ticks && ticks[id] ? 1 : 0); }, 0);
 }
-function leonidaCardSetText(id, ticks) {
-  var s = LEONIDA_CARD_SET_BY_ID[id];
-  if (!s) return "Set: unconfirmed";
-  var n = leonidaSetCount(s, ticks);
-  return "Set: " + s.name + " · " + n + " of " + s.ids.length + (n === s.ids.length ? " ✓" : "");
+function leonidaCardRegionRows(s, m) {
+  return ITEMS.filter(function (i) {
+    return i.cat === 0 && !!m && m.areas.indexOf(i.area) >= 0 &&
+      (s.ids.length ? LEONIDA_CARD_SET_BY_ID[i.id] === s : !LEONIDA_CARD_SET_BY_ID[i.id]);
+  });
 }
+function leonidaCardRegionCount(s, ticks, m) {
+  var rows = leonidaCardRegionRows(s, m);
+  var n = rows.filter(function (i) { return !!(ticks && ticks[i.id]); }).length;
+  return n + "/" + rows.length + (rows.length > 0 && n === rows.length ? " ✓" : "");
+}
+function leonidaCardSetText(id, ticks, m) {
+  var s = LEONIDA_CARD_SET_BY_ID[id];
+  if (!s) {
+    return "Set: unconfirmed";
+  }
+  return "Set: " + s.name + " · " + leonidaCardRegionCount(s, ticks, m);
+}
+function leonidaCardSetOverall(id, ticks, m) {
+  var s = LEONIDA_CARD_SET_BY_ID[id];
+  if (!s || !m || m.all) return "";
+  return " · " + leonidaSetCount(s, ticks) + "/" + s.ids.length + " overall";
+}
+function leonidaFitCardSet(el) {
+  if (!el) return;
+  var extra = el.querySelector(".lc-set-overall");
+  if (!extra) return;
+  extra.style.display = "";
+  var cs = window.getComputedStyle(el);
+  var canvas = document.createElement("canvas");
+  var ctx = canvas.getContext("2d");
+  if (!ctx) { extra.style.display = "none"; return; }
+  ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+  var available = el.clientWidth;
+  if (!available || ctx.measureText(el.textContent || "").width > available - 2) extra.style.display = "none";
+}
+function leonidaCardSetGroupCount(s, ticks, rows, m) {
+  return leonidaCardRegionCount(s || { ids: [] }, ticks, m);
+}
+
 function leonidaCardSetGroups(rows) {
   var groups = LEONIDA_CARD_SET_LIST.concat([{ name: "Set: unconfirmed", ids: [] }]);
   return groups.map(function (s) {
     return { name: s.name, set: s, rows: rows.filter(function (i) { return LEONIDA_CARD_SET_BY_ID[i.id] === s || (s.name === "Set: unconfirmed" && !LEONIDA_CARD_SET_BY_ID[i.id]); }) };
   }).filter(function (g) { return g.rows.length > 0; });
-}
-function leonidaCardSetGroupCount(s, ticks, rows) {
-  if (!s.ids.length) return rows.filter(function (i) { return !!ticks[i.id]; }).length + "/" + rows.length;
-  var n = leonidaSetCount(s, ticks);
-  return n + "/" + s.ids.length + (n === s.ids.length ? " ✓ Complete" : "");
 }
 
   function drawCompactCard(item, challenge) {
@@ -4030,7 +4059,7 @@ function leonidaCardSetGroupCount(s, ticks, rows) {
         '<span class="lc-count" data-card-count="" aria-live="polite">' + progress.count + ' / ' + progress.total + ' collected</span></div>' +
         '<div class="lc-track" role="progressbar" aria-label="' + esc(progress.category + ' collected') + '" aria-valuemin="0" aria-valuemax="' + progress.total + '" aria-valuenow="' + progress.count + '"><div style="width:' + (progress.total ? Math.min(100, progress.count / progress.total * 100) : 0) + '%"></div></div></div>' +
         '<div class="lc-body"><div class="lc-content" data-card-content=""><div class="lc-name active-name" title="' + esc(data.name) + '">' + esc(data.name) + '</div>' +
-        (!challenge && item && item.cat === 0 && !disp.spoiled ? '<div class="lc-set" data-card-set-detail="' + esc(id) + '">' + esc(leonidaCardSetText(id, done)) + '</div>' : '') +
+        (!challenge && item && item.cat === 0 && !disp.spoiled ? '<div class="lc-set" data-card-set-detail="' + esc(id) + '">' + esc(leonidaCardSetText(id, done, m)) + (leonidaCardSetOverall(id, done, m) ? '<span class="lc-set-overall">' + esc(leonidaCardSetOverall(id, done, m)) + '</span>' : '') + '</div>' : '') +
         '<div class="lc-loc"><svg class="lc-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lc-location-full">' + location + '</span></div>' +
         reqTagsHtml + spoilerHtml + sbVehicleHtml + seeitHtml + sbDetailsHtml +
         (leonidaCardTags(item, challenge).length ? '<div class="lc-tags" data-card-tags="">' + leonidaCardTags(item, challenge).map(function (tag) { return '<span class="lc-tag">' + esc(tag) + '</span>'; }).join("") + '</div>' : '') + '</div>' +
@@ -4050,6 +4079,7 @@ function leonidaCardSetGroupCount(s, ticks, rows) {
       box.setAttribute("aria-label", data.name);
       box.hidden = false;
       layer.hidden = false;
+      leonidaFitCardSet(box.querySelector("[data-card-set-detail]"));
       if (sbShow && sbSame) {
         sbOpen.forEach(function (key) {
           var info = document.getElementById(key), btn = box.querySelector('[data-sb-vehicle="' + key + '"]');
@@ -4079,7 +4109,7 @@ function leonidaCardSetGroupCount(s, ticks, rows) {
     drawCompactCard(item, false);
   }
   window.addEventListener("resize", function () {
-    try { alignCompactCard(); } catch (error) { console.error(error); }
+    try { leonidaFitCardSet(document.querySelector("#active-card [data-card-set-detail]")); alignCompactCard(); } catch (error) { console.error(error); }
   });
   function collectButtonInner(on) {
     return on ? '<span>Collected</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>' : '<span>Collect</span>';
@@ -4098,8 +4128,13 @@ function leonidaCardSetGroupCount(s, ticks, rows) {
       if (count && count.textContent !== label) count.textContent = label;
       var setLine = box.querySelector("[data-card-set-detail]");
       if (setLine && !challenge) {
-        var setText = leonidaCardSetText(item.id, done);
-        if (setLine.textContent !== setText) setLine.textContent = setText;
+        var setText = leonidaCardSetText(item.id, done, currentMap());
+        var setOverall = leonidaCardSetOverall(item.id, done, currentMap());
+        var setHtml = esc(setText) + (setOverall ? '<span class="lc-set-overall">' + esc(setOverall).replace(/"/g, '&quot;') + '</span>' : '');
+        var setBase = setLine.firstChild && setLine.firstChild.nodeType === 3 ? setLine.firstChild.nodeValue : "";
+        var setExtra = setLine.querySelector(".lc-set-overall");
+        if (setBase !== setText || (setExtra ? setExtra.textContent : "") !== setOverall) setLine.innerHTML = setHtml;
+        leonidaFitCardSet(setLine);
       }
       var track = box.querySelector(".lc-track");
       if (track) {
@@ -4126,9 +4161,8 @@ function leonidaCardSetGroupCount(s, ticks, rows) {
     document.querySelectorAll("#leonida-checklist-0 [data-card-set]").forEach(function (g) {
       var name = g.getAttribute("data-card-set");
       var s = LEONIDA_CARD_SET_LIST.find(function (x) { return x.name === name; });
-      var rows = Array.prototype.map.call(g.querySelectorAll(".row[data-id]"), function (r) { return { id: r.getAttribute("data-id") }; });
       var c = g.querySelector("[data-card-set-count]");
-      var text = leonidaCardSetGroupCount(s || { ids: [] }, done, rows);
+      var text = leonidaCardSetGroupCount(s || { ids: [] }, done, [], currentMap());
       if (c && c.textContent !== text) c.textContent = text;
     });
   }
@@ -4388,11 +4422,11 @@ function leonidaSaveSections(next) {
           "</button></div>";
       }
       if (ci === 0) {
-        html += '<div class="card-set-note">Set progress counts cards across all of Leonida.</div>';
+        html += '<div class="card-set-note">Counts show cards in this area.</div>';
         leonidaCardSetGroups(rows).forEach(function (g) {
           var searching = !!query.trim();
           var open = searching ? LEONIDA_OPEN_CARD_SETS["search:" + g.name] !== false : !!LEONIDA_OPEN_CARD_SETS[g.name];
-          html += '<details class="card-set-group" data-card-set="' + esc(g.name) + '" data-searching="' + (searching ? "1" : "0") + '"' + (open ? " open" : "") + '><summary><span>' + esc(g.name) + '</span><span data-card-set-count="">' + esc(leonidaCardSetGroupCount(g.set, done, g.rows)) + '</span></summary>';
+          html += '<details class="card-set-group" data-card-set="' + esc(g.name) + '" data-searching="' + (searching ? "1" : "0") + '"' + (open ? " open" : "") + '><summary><span>' + esc(g.name) + '</span><span data-card-set-count="">' + esc(leonidaCardSetGroupCount(g.set, done, g.rows, currentMap())) + '</span></summary>';
           g.rows.forEach(renderChecklistRow);
           html += '</details>';
         });
@@ -6709,7 +6743,7 @@ function leonidaSaveSections(next) {
 </script>
 <script>
 (function(){
- var BUILD_ID="20261230-b15";
+ var BUILD_ID="20261230-b16";
  var status=document.getElementById('offline-status');
  var banner=document.getElementById('update-banner');
  function ready(){status.textContent="All maps and the checklist are saved for offline use on this device.";}
